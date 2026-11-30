@@ -404,6 +404,16 @@
   <div class="card">
     <h3>📥 自分のカレンダーに追加</h3>
     <p class="note">表示している予定を、あなた専用の「LINK予定」というカレンダーにして、自分のカレンダーに追加します。予定が変わると、あとから自動でなおります（なおるまで、少し時間がかかることがあります）。</p>
+    <p class="note" id="impRange"></p>
+    <button class="go" id="impGoG" onclick="impAdd('google')">Googleカレンダーに追加</button>
+    <button class="go" id="impGoA" onclick="impAdd('apple')">iCloudカレンダー（iPhone・Mac）に追加</button>
+    <button class="go sub" id="impGoF" onclick="makeIcs()">ファイルで保存</button>
+    <div class="msg" id="impMsg"></div>
+    <div class="how" id="impHow">ファイルができました。<br>
+      ・iPhone：ダウンロードしたファイルを開き、「すべてを追加」を押します。<br>
+      ・Android：ダウンロードしたファイルを開き、Googleカレンダーを選びます。<br>
+      ・パソコン：Googleカレンダーの「設定」→「インポート」で、このファイルを選びます。</div>
+    <p class="note">※ 予定は変更になることがあります。ご注意ください。</p>
     <div id="impOff">
       <div class="sec">公式公認サイトの予定（カテゴリー）</div>
       <p class="note">（※ リアルビッグ3・オンラインビッグ3は、自動的に追加されます）</p>
@@ -416,14 +426,6 @@
     </div>
     <div class="sec" id="impCount"></div>
     <div class="list" id="impList"></div>
-    <button class="go" id="impGoG" onclick="impAdd('google')">Googleカレンダーに追加</button>
-    <button class="go" id="impGoA" onclick="impAdd('apple')">iCloudカレンダー（iPhone・Mac）に追加</button>
-    <button class="go sub" id="impGoF" onclick="makeIcs()">ファイルで保存</button>
-    <div class="msg" id="impMsg"></div>
-    <div class="how" id="impHow">ファイルができました。<br>
-      ・iPhone：ダウンロードしたファイルを開き、「すべてを追加」を押します。<br>
-      ・Android：ダウンロードしたファイルを開き、Googleカレンダーを選びます。<br>
-      ・パソコン：Googleカレンダーの「設定」→「インポート」で、このファイルを選びます。</div>
     <button class="cancel" onclick="closeImp()">とじる</button>
   </div>
 </div>
@@ -735,6 +737,8 @@ const IMP_DEF = { "LINKセミナー":1, "つなぐマルシェ":1, "成長と学
 let impSel = Object.assign({}, IMP_DEF);
 try{ const v = JSON.parse(localStorage.getItem("sky_cal_impcat") || "null"); if(v && typeof v === "object") impSel = v; }catch(e){}
 function impToday(){ return ymd(new Date()); }
+/* v1.2.182：入る範囲は、今月と来月いっぱい（来月の末日まで） */
+function impTo(){ const d = new Date(); return ymd(new Date(d.getFullYear(), d.getMonth() + 2, 0)); }
 function impHash(t){ let h = 5381; for(const ch of String(t || "")) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0; return h.toString(36); }   /* 予定ごとの番号（UID）用 */
 /* v1.2.181：リアルビッグ3・オンラインビッグ3は、カテゴリーに関係なく、いつも入れます（GASの calFeed_ も同じ言葉） */
 const IMP_BIG3 = /全国メンバーズ交流会|つなぐマルシェ[\s\u3000]*[iｉIＩ][nｎNＮ][\s\u3000]*オンライン|海外オンラインサミット|LINK[\s\u3000]*セレモニー|オリエンテーション|ウィークエンドセミナー/i;
@@ -745,10 +749,10 @@ function siteCats(x){
 }
 /* 入れる予定の一覧（{ uid, date, endDate, start, end, title, tag, memo, url }） */
 function impItems(){
-  const t = impToday(), out = [];
+  const t = impToday(), TO = impTo(), out = [];
   if(VF.off){
     ((data && data.link && data.link.items) || []).forEach(x => {
-      if((x.endDate || x.date) < t) return;
+      if((x.endDate || x.date) < t || x.date > TO) return;
       if(!siteCats(x).some(c => impSel[c]) && !IMP_BIG3.test(x.title || "")) return;
       out.push({ uid:"link-" + (x.n || x.url || x.date + x.title), date:x.date, endDate:x.endDate || "", start:x.start || "", end:x.end || "",
                  title:x.title || "", tag:"公式公認", url:x.url || "",
@@ -757,20 +761,20 @@ function impItems(){
   }
   if(VF.team){
     ((data && data.items) || []).filter(it => it.kind === "team" || it.kind === "shoko").forEach(it => {
-      if((it.endDate || it.date) < t) return;
+      if((it.endDate || it.date) < t || it.date > TO) return;
       out.push({ uid:"cal-" + it.cid, date:it.date, endDate:it.endDate || "", start:it.start || "", end:it.end || "",
                  title:it.title || (it.kind === "shoko" ? "チーム代表の予定" : CAT_NAME[it.cat] || "チームの予定"), tag:"チーム", url:"", memo:it.memo || "" });
     });
     ((data && data.events) || []).forEach(e => {
       const w = String(e.when || ""), d = w.slice(0, 10);
-      if(!/^\d{4}\/\d{2}\/\d{2}$/.test(d) || d < t) return;
+      if(!/^\d{4}\/\d{2}\/\d{2}$/.test(d) || d < t || d > TO) return;
       const st = e.allDay ? "" : w.slice(11, 16);
       out.push({ uid:"ev-" + (e.book || "") + "-" + w.replace(/\D/g, "") + "-" + impHash(e.title || e.label), date:d, endDate:"", start:st, end:e.allDay ? "" : String(e.end || ""),
                  title:e.title || e.label || "", tag:"チーム", url:/^https?:/.test(e.url || "") ? e.url : "", memo:e.label && e.label !== e.title ? e.label : "" });
     });
     ((godo && godo.list) || []).forEach(x => {
       const d = String(x.date || "");
-      if(!/^\d{4}\/\d{2}\/\d{2}$/.test(d) || d < t) return;
+      if(!/^\d{4}\/\d{2}\/\d{2}$/.test(d) || d < t || d > TO) return;
       out.push({ uid:"godo-" + d.replace(/\D/g, "") + "-" + String(x.start || "").replace(/\D/g, "") + "-" + impHash(x.adv || ""), date:d, endDate:"", start:x.start || "", end:x.end || "",
                  title:"LINK合同説明会（" + (x.adv || "") + "さん）", tag:"チーム", url:"", memo:"" });
     });
@@ -788,6 +792,8 @@ function openImp(){
     try{ localStorage.setItem("sky_cal_impcat", JSON.stringify(impSel)); }catch(e){}
     impPaint();
   }));
+  { const d = new Date(), e = new Date(d.getFullYear(), d.getMonth() + 2, 0);
+    $("#impRange").textContent = "入る範囲：今月と来月の予定（" + (d.getMonth() + 1) + "月1日〜" + (e.getMonth() + 1) + "月" + e.getDate() + "日）"; }
   $("#impHow").style.display = "none";
   $("#impMsg").textContent = "";
   impKeyGet();   /* ボタンを押したときすぐ開けるように、先に印をもらっておきます */
@@ -803,16 +809,29 @@ function impKeyGet(){
     .then(r => r.json()).then(j => { impKeyP = null; if(j && j.ok && j.k) impKey = j.k; return impKey; }).catch(() => { impKeyP = null; return ""; });
   return impKeyP;
 }
+/* v1.2.182：アドレスは会員ごとにいつも同じ（えらび方はGAS側に保存）。同じアドレスなので「LINK予定」が増えません */
 function impFeedUrl(){
-  const c = IMP_CATS.filter(x => impSel[x]).join("~");
   const base = String(GAS_URL).replace(/^https?:/, "webcal:");
-  return base + (base.indexOf("?") < 0 ? "?" : "&") + "action=calFeed&id=" + encodeURIComponent(member.id) + "&k=" + encodeURIComponent(impKey)
-    + "&o=" + (VF.off ? 1 : 0) + "&t=" + (VF.team ? 1 : 0) + "&cats=" + encodeURIComponent(c);   /* 項目名「c」はGoogle側で通らなかったので cats */
+  return base + (base.indexOf("?") < 0 ? "?" : "&") + "action=calFeed&id=" + encodeURIComponent(member.id) + "&k=" + encodeURIComponent(impKey);
 }
 async function impAdd(kind){
   $("#impMsg").textContent = "";
   if(!impKey) await impKeyGet();
   if(!impKey){ $("#impMsg").textContent = "うまく進みませんでした。少しおいて、もう一度お試しください。"; return; }
+  /* えらび方を保存して、中身を先に作っておきます（Googleは待ってくれる時間が短いため） */
+  const c = IMP_CATS.filter(x => impSel[x]).join("~");
+  const btns = ["impGoG","impGoA","impGoF"].map(id => $("#" + id));
+  btns.forEach(b => b.disabled = true);
+  $("#impMsg").textContent = "準備しています。少しお待ちください（1分ほどかかることがあります）…";
+  let ok = false;
+  try{
+    const j = await fetch(GAS_URL + "?action=calFeedSet&id=" + encodeURIComponent(member.id) + "&pin=" + encodeURIComponent(member.pin)
+      + "&o=" + (VF.off ? 1 : 0) + "&t=" + (VF.team ? 1 : 0) + "&cats=" + encodeURIComponent(c)).then(r => r.json());
+    if(j && j.ok){ ok = true; if(j.k) impKey = j.k; }
+  }catch(e){}
+  btns.forEach(b => b.disabled = false);
+  if(!ok){ $("#impMsg").textContent = "うまく進みませんでした。少しおいて、もう一度お試しください。"; return; }
+  $("#impMsg").textContent = "";
   const url = impFeedUrl();
   $("#impHow").style.display = "none";
   if(kind === "apple") location.href = url;   /* iPhone・Macは、カレンダーが「購読しますか」と聞いてきます */
