@@ -234,6 +234,7 @@
   .ov .go{width:100%;padding:13px;border-radius:12px;background:var(--main);color:#fff;
     font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:15px;margin-top:12px;}
   .ov .go.warnbtn{background:var(--clash);}
+  .ov .go.sub{background:#fff;color:var(--deep);border:1.5px solid var(--line);}
   .ov .go:disabled{background:#E8E0DA;color:#A9917F;}
   .ov .cancel{display:block;width:100%;text-align:center;font-size:12.5px;color:#A9917F;
     padding:11px;margin-top:4px;background:none;}
@@ -298,7 +299,7 @@
       <span class="lb">表示する予定</span>
       <button type="button" id="vfOff" onclick="toggleVf('off')"></button>
       <button type="button" id="vfTeam" onclick="toggleVf('team')"></button>
-      <button type="button" class="imp on" onclick="openImp()">📥 自分のカレンダーに取り込む</button>   <!-- v1.2.165 -->
+      <button type="button" class="imp on" onclick="openImp()">📥 自分のカレンダーに追加</button>   <!-- v1.2.165 -->
     </div>
 
     <div id="firstLoad" class="empty">読み込んでいます…</div>
@@ -401,10 +402,11 @@
 <!-- v1.2.165：自分のカレンダー（Google・iPhone）に取り込む -->
 <div class="ov" id="imp">
   <div class="card">
-    <h3>📥 自分のカレンダーに取り込む</h3>
-    <p class="note">表示している予定から、今日から先の予定を、GoogleカレンダーやiPhoneのカレンダーに入れるファイルを作ります。</p>
+    <h3>📥 自分のカレンダーに追加</h3>
+    <p class="note">表示している予定を、あなた専用の「LINK予定」というカレンダーにして、自分のカレンダーに追加します。予定が変わると、あとから自動でなおります（なおるまで、少し時間がかかることがあります）。</p>
     <div id="impOff">
       <div class="sec">公式公認サイトの予定（カテゴリー）</div>
+      <p class="note">（※ リアルビッグ3・オンラインビッグ3は、自動的に追加されます）</p>
       <div class="cats" id="impCats"></div>
       <p class="note">いくつかのカテゴリーに入っている予定は、どれか1つでもオンなら入ります。</p>
     </div>
@@ -414,7 +416,10 @@
     </div>
     <div class="sec" id="impCount"></div>
     <div class="list" id="impList"></div>
-    <button class="go" id="impGo" onclick="makeIcs()">📅 カレンダー用のファイルを作る</button>
+    <button class="go" id="impGoG" onclick="impAdd('google')">Googleカレンダーに追加</button>
+    <button class="go" id="impGoA" onclick="impAdd('apple')">iCloudカレンダー（iPhone・Mac）に追加</button>
+    <button class="go sub" id="impGoF" onclick="makeIcs()">ファイルで保存</button>
+    <div class="msg" id="impMsg"></div>
     <div class="how" id="impHow">ファイルができました。<br>
       ・iPhone：ダウンロードしたファイルを開き、「すべてを追加」を押します。<br>
       ・Android：ダウンロードしたファイルを開き、Googleカレンダーを選びます。<br>
@@ -719,7 +724,7 @@ async function loadGodo(fresh){
   godoBusy = false;
 }
 /* ================================================================
-   v1.2.165：自分のカレンダーに取り込む（.ics のファイルを作ります）
+   v1.2.165：自分のカレンダーに取り込む／v1.2.179：「自分のカレンダーに追加」（Google・iCloudは、GASが作る購読用のアドレスをひらきます。ファイルは3つ目の選択肢）
    ・公式公認サイトの予定 … カテゴリーごとにオン・オフ（いくつかに入っている予定は、どれか1つでもオンなら入ります）
    ・チーム独自の予定 … その方が見られるものは、すべて入れます（GASが見られる方だけ返しています）
    ・表示する予定の切りかえ（公式公認サイト／チーム独自）で、オフのほうは入れません
@@ -731,6 +736,8 @@ let impSel = Object.assign({}, IMP_DEF);
 try{ const v = JSON.parse(localStorage.getItem("sky_cal_impcat") || "null"); if(v && typeof v === "object") impSel = v; }catch(e){}
 function impToday(){ return ymd(new Date()); }
 function impHash(t){ let h = 5381; for(const ch of String(t || "")) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0; return h.toString(36); }   /* 予定ごとの番号（UID）用 */
+/* v1.2.181：リアルビッグ3・オンラインビッグ3は、カテゴリーに関係なく、いつも入れます（GASの calFeed_ も同じ言葉） */
+const IMP_BIG3 = /全国メンバーズ交流会|つなぐマルシェ[\s\u3000]*[iｉIＩ][nｎNＮ][\s\u3000]*オンライン|海外オンラインサミット|LINK[\s\u3000]*セレモニー|オリエンテーション|ウィークエンドセミナー/i;
 function siteCats(x){
   const c = String(x.cat || "").split(/[・,、\s]+/).filter(Boolean);
   if(String(x.src || "").indexOf("LINKサポート無料講座") >= 0) c.push("LINKサポート無料講座");
@@ -742,7 +749,7 @@ function impItems(){
   if(VF.off){
     ((data && data.link && data.link.items) || []).forEach(x => {
       if((x.endDate || x.date) < t) return;
-      if(!siteCats(x).some(c => impSel[c])) return;
+      if(!siteCats(x).some(c => impSel[c]) && !IMP_BIG3.test(x.title || "")) return;
       out.push({ uid:"link-" + (x.n || x.url || x.date + x.title), date:x.date, endDate:x.endDate || "", start:x.start || "", end:x.end || "",
                  title:x.title || "", tag:"公式公認", url:x.url || "",
                  memo:[x.kind ? x.kind : "", x.org ? "主催：" + x.org : "", x.cat ? "カテゴリー：" + x.cat : ""].filter(Boolean).join("\n") });
@@ -782,8 +789,34 @@ function openImp(){
     impPaint();
   }));
   $("#impHow").style.display = "none";
+  $("#impMsg").textContent = "";
+  impKeyGet();   /* ボタンを押したときすぐ開けるように、先に印をもらっておきます */
   impPaint();
   $("#imp").classList.add("show");
+}
+/* ---- v1.2.179：カレンダーごと追加（GASの calFeed を、購読のアドレスとして渡します） ---- */
+let impKey = "", impKeyP = null;
+function impKeyGet(){
+  if(impKey) return Promise.resolve(impKey);
+  if(impKeyP) return impKeyP;
+  impKeyP = fetch(GAS_URL + "?action=calFeedKey&id=" + encodeURIComponent(member.id) + "&pin=" + encodeURIComponent(member.pin))
+    .then(r => r.json()).then(j => { impKeyP = null; if(j && j.ok && j.k) impKey = j.k; return impKey; }).catch(() => { impKeyP = null; return ""; });
+  return impKeyP;
+}
+function impFeedUrl(){
+  const c = IMP_CATS.filter(x => impSel[x]).join("~");
+  const base = String(GAS_URL).replace(/^https?:/, "webcal:");
+  return base + (base.indexOf("?") < 0 ? "?" : "&") + "action=calFeed&id=" + encodeURIComponent(member.id) + "&k=" + encodeURIComponent(impKey)
+    + "&o=" + (VF.off ? 1 : 0) + "&t=" + (VF.team ? 1 : 0) + "&cats=" + encodeURIComponent(c);   /* 項目名「c」はGoogle側で通らなかったので cats */
+}
+async function impAdd(kind){
+  $("#impMsg").textContent = "";
+  if(!impKey) await impKeyGet();
+  if(!impKey){ $("#impMsg").textContent = "うまく進みませんでした。少しおいて、もう一度お試しください。"; return; }
+  const url = impFeedUrl();
+  $("#impHow").style.display = "none";
+  if(kind === "apple") location.href = url;   /* iPhone・Macは、カレンダーが「購読しますか」と聞いてきます */
+  else location.href = "https://calendar.google.com/calendar/r?cid=" + encodeURIComponent(url);
 }
 function closeImp(){ $("#imp").classList.remove("show"); }
 function impPaint(){
@@ -794,7 +827,7 @@ function impPaint(){
   $("#impList").innerHTML = list.length ? list.map(x => '<div><b>' + esc(mdw(x.date)) + (x.endDate && x.endDate !== x.date ? "〜" + esc(mdw(x.endDate)) : "") + " " + esc(x.start ? x.start + (x.end ? "〜" + x.end : "") : "終日") + '</b>'
     + '<i class="' + (x.tag === "チーム" ? "t" : "") + '">' + esc(x.tag) + '</i>' + esc(x.title) + '</div>').join("") : '<div>入る予定はありません。</div>';
   $("#impList").style.display = (!VF.off && !VF.team) ? "none" : "block";
-  $("#impGo").disabled = !list.length;
+  ["impGoG","impGoA","impGoF"].forEach(id => { $("#" + id).disabled = !list.length; });
 }
 /* ---- .ics を作ります（時刻は日本時間 → 世界時に直して書きます） ---- */
 function icsEsc(t){ return String(t || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
