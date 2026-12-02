@@ -336,6 +336,7 @@ body.on-mine .top{padding-right:120px;}   /* v1.2.177：あなた専用ページ
 .f{margin-bottom:14px;}
 .f label{display:block;font-size:12px;font-weight:700;color:var(--deep);margin-bottom:6px;}
 .f label small{font-weight:500;color:var(--sub);margin-left:4px;}
+.f select{width:100%;padding:13px 14px;font-size:16px;border:2px solid var(--line);border-radius:12px;background:#fff;color:inherit;font-family:inherit;}
 .f input{width:100%;padding:13px 14px;font-size:16px;border:2px solid var(--line);border-radius:12px;
   background:var(--paper);color:var(--ink);font-family:inherit;}
 .f input:focus{outline:none;border-color:var(--g-join);}
@@ -485,6 +486,11 @@ body.on-mine .top{padding-right:120px;}   /* v1.2.177：あなた専用ページ
         <div class="f">
           <label for="jName">お名前</label>
           <input id="jName" autocomplete="name">
+        </div>
+        <div class="f">
+          <label for="jKei">系列<small>わからないときは、紹介してくれた方に聞いてください</small></label>
+          <select id="jKei"></select>
+          <input id="jKeiOther" placeholder="系列名を入れてください" style="display:none;margin-top:8px;">
         </div>
         <div class="f">
           <label>Googleアカウント か メールアドレス</label>
@@ -2204,6 +2210,11 @@ function onlyDigits(el, max){
     el.value = el.value.replace(/[０-９]/g, c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\D/g,"").slice(0, max || 99);
   });
 }
+(function(){
+  const sel = $("#jKei");
+  sel.innerHTML = '<option value="">選んでください</option>' + (window.SKY_KEIRETSU || []).map(k=>`<option value="${k}">${k}</option>`).join("") + '<option value="__other__">その他（自分で入力）</option>';
+  sel.addEventListener("change", ()=>{ $("#jKeiOther").style.display = sel.value === "__other__" ? "block" : "none"; });
+})();
 onlyDigits($("#jPin"), 4); onlyDigits($("#lPin"), 4); onlyDigits($("#jId")); onlyDigits($("#lId"));
 
 /* ---------- Google ---------- */
@@ -2297,7 +2308,9 @@ $("#jForm").addEventListener("submit", async e=>{
   const mail = gMail || $("#jMail").value.trim().toLowerCase();
   const pin  = $("#jPin").value.trim();
   const id   = $("#jId").value.trim();
+  let kei = $("#jKei").value; if(kei === "__other__") kei = $("#jKeiOther").value.trim();
   const bad = !name ? ERR.noname
+            : !kei ? "系列をえらんでください。"
             : !mail ? "Googleアカウントをつなぐか、メールアドレスを入れてください。"
             : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail) ? ERR.bademail
             : !/^\d{4}$/.test(pin) ? ERR.badpin
@@ -2308,7 +2321,7 @@ $("#jForm").addEventListener("submit", async e=>{
   const btn = $("#jGo"); btn.disabled = true;
   if(typeof skyLoading === "function") skyLoading("登録しています…");
   try{
-    const body = new URLSearchParams({ action:"join", name, email:mail, pin, id, authType: gMail ? "Google" : "メール" });
+    const body = new URLSearchParams({ action:"join", name, keiretsu:kei, email:mail, pin, id, authType: gMail ? "Google" : "メール" });
     const r = await fetch(GAS_URL, { method:"POST", body });
     const j = await r.json();
     if(typeof skyCheckMaintenance === "function" && skyCheckMaintenance(j)) return;

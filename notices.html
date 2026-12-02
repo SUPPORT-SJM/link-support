@@ -116,6 +116,7 @@ function itemHtml(x, mine){
   const who = mine ? "→ " + esc(x.toName || x.toId) + "さんへ" : esc(x.fromName || x.fromId) + "さんから";
   let acts = "";
   if(!mine && x.kind === "スキルアッププロ") acts = x.opened ? '<span style="font-size:13px;font-weight:700;color:#2E7D32;">✅ 開放ずみ</span>' : '<button type="button" data-open="' + esc(x.rel) + '">🚀 開放する</button>';
+  if(!mine && x.rel === "keiretsu-1202") acts = '<a href="touroku.html">📝 会員情報登録で系列を設定する</a>';
   if(!mine && x.kind === "新規登録の依頼") acts = '<a href="ikusei/kanri-x7k2m9.html">🔐 メンバーマネジメントルームで見る</a>';
   return '<div class="it' + (!mine && !x.read ? " new" : "") + '"><span class="k ' + kindCls(x.kind) + '">' + esc(x.kind) + '</span><span class="w">' + esc(x.at) + '　' + who + '</span>' +
     '<p class="t">' + esc(x.title) + '</p>' + (x.body ? '<p class="b">' + esc(x.body) + '</p>' : "") +

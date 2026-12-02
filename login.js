@@ -49,6 +49,7 @@
       + '#skyLoginOv .sl-f{margin-bottom:14px;}'
       + '#skyLoginOv .sl-f label{display:block;font-size:12px;font-weight:700;color:#6E5FB5;margin-bottom:6px;}'
       + '#skyLoginOv .sl-f label small{font-weight:500;color:#7A7390;margin-left:4px;}'
+      + '#skyLoginOv .sl-f select{width:100%;padding:13px 14px;font-size:16px;border:2px solid #E4E0F0;border-radius:12px;background:#FCFBFF;color:#2A2438;}'
       + '#skyLoginOv .sl-f input{width:100%;padding:13px 14px;font-size:16px;border:2px solid #E4E0F0;border-radius:12px;background:#FCFBFF;color:#2A2438;}'
       + '#skyLoginOv .sl-f input:focus{outline:none;border-color:#5FB8E6;}'
       + '#skyLoginOv .sl-f input.pin{text-align:center;font-size:26px;letter-spacing:.5em;padding-left:.5em;font-weight:700;}'
@@ -77,6 +78,7 @@
       +   '<p class="sl-err" id="slErr"></p>'
       +   '<form id="slJ" novalidate>'
       +     '<div class="sl-f"><label for="slName">お名前</label><input id="slName" autocomplete="name"></div>'
+      +     '<div class="sl-f"><label for="slKei">系列<small>わからないときは、紹介してくれた方に聞いてください</small></label><select id="slKei"></select><input id="slKeiOther" placeholder="系列名を入れてください" style="display:none;margin-top:8px;"></div>'
       +     '<div class="sl-f"><label>Googleアカウント か メールアドレス</label>'
       +       '<button type="button" class="sl-g" id="slJG"><b style="color:#4285F4;">G</b> Googleアカウントでつなぐ</button>'
       +       '<div class="sl-or">または</div><input id="slJMail" type="email" inputmode="email" autocomplete="email" placeholder="メールアドレス"></div>'
@@ -102,6 +104,11 @@
     ov.addEventListener("click", function (e) { if (e.target === ov) window.skyLoginClose(); });
     Array.prototype.forEach.call(ov.querySelectorAll("#slSeg button"), function (b) { b.addEventListener("click", function () { setMode(b.dataset.m); }); });
     Array.prototype.forEach.call(ov.querySelectorAll("#slTabs button"), function (b) { b.addEventListener("click", function () { setTab(b.dataset.t); }); });
+    (function () {
+      var sel = $("slKei"); if (!sel) return;
+      sel.innerHTML = '<option value="">選んでください</option>' + (window.SKY_KEIRETSU || []).map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join("") + '<option value="__other__">その他（自分で入力）</option>';
+      sel.addEventListener("change", function () { $("slKeiOther").style.display = sel.value === "__other__" ? "block" : "none"; });
+    })();
     ["slJPin", "slPin"].forEach(function (k) { digits($(k), 4); });
     ["slJId", "slId"].forEach(function (k) { digits($(k)); });
     $("slJG").addEventListener("click", function () { startGoogle("new"); });
@@ -224,7 +231,9 @@
     var name = $("slName").value.trim();
     var mail = gMail || $("slJMail").value.trim().toLowerCase();
     var pin = $("slJPin").value.trim(), id = $("slJId").value.trim();
+    var kei = $("slKei").value; if (kei === "__other__") kei = $("slKeiOther").value.trim();
     var bad = !name ? ERR.noname
+            : !kei ? "系列をえらんでください。"
             : !mail ? "Googleアカウントをつなぐか、メールアドレスを入れてください。"
             : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail) ? ERR.bademail
             : !/^\d{4}$/.test(pin) ? ERR.badpin
@@ -234,7 +243,7 @@
     var btn = $("slJGo"); btn.disabled = true;
     if (typeof skyLoading === "function") skyLoading("登録しています…");
     try {
-      var r = await fetch(gasUrl(), { method: "POST", body: new URLSearchParams({ action: "join", name: name, email: mail, pin: pin, id: id, authType: gMail ? "Google" : "メール" }) });
+      var r = await fetch(gasUrl(), { method: "POST", body: new URLSearchParams({ action: "join", name: name, keiretsu: kei, email: mail, pin: pin, id: id, authType: gMail ? "Google" : "メール" }) });
       var j = await r.json();
       if (typeof skyCheckMaintenance === "function" && skyCheckMaintenance(j)) return;
       if (typeof skyLoadingDone === "function") skyLoadingDone();
