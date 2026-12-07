@@ -217,6 +217,10 @@
         <input type="password" id="inPin" name="new-pin" autocomplete="new-password" inputmode="numeric" maxlength="4" placeholder="数字4桁">
         <p class="hint" id="pinHint">Skyarcのサイト内で使うパスコードです</p>
       </div>
+      <div class="f" id="newPinWrap" hidden>
+        <label>新しいパスコード(4桁の数字) <span class="hint" style="display:inline;">変えたい方だけ</span></label>
+        <input type="password" id="inNewPin" name="new-pin-2" autocomplete="new-password" inputmode="numeric" maxlength="4" placeholder="変えたい場合だけ数字4桁">
+      </div>
 
       <div class="f">
         <label>ニックネーム <span class="req">必須</span></label>
@@ -573,8 +577,14 @@ async function prefill(email){
         }
       }
       $("#submitBtn").textContent = "登録内容を更新する";
-      $("#inPin").placeholder = "今のパスコードを入力";
-      $("#pinHint").textContent = "変更しない場合は、今のパスコードを入力してください（変えたい場合は、新しいパスコードを入力）";
+      $("#newPinWrap").hidden = false;
+      if(authMode === "google"){
+        $("#inPin").placeholder = "今のパスコード（わすれた方は空欄でOK）";
+        $("#pinHint").textContent = "パスコードをわすれた方は、空欄のままで大丈夫です（Googleで確認します）。新しく決めたい方は、下の「新しいパスコード」に入れてください";
+      }else{
+        $("#inPin").placeholder = "今のパスコードを入力";
+        $("#pinHint").textContent = "ご本人の確認のため、今のパスコードを入力してください（変更しない方も入力が必要です）";
+      }
       show("すでにご登録いただいています。追加・変更したい項目があれば、書き直して下のボタンを押してください。","ok");
     }
   }catch(e){ gLookEnd(); }
@@ -698,8 +708,10 @@ function goStep2(){
   const id = v("inId"), pin = v("inPin"), name = v("inName"), kei = v("inKeiretsu");
 
   if(!id){ show("会員番号をご入力ください", "err"); document.getElementById("inId").focus(); return; }
-  if(!/^\d{4}$/.test(pin)){ show("パスコードは4桁の数字でご入力ください", "err");
+  const gUpd = isUpdate && authMode === "google";   /* Googleで更新する方は、今のパスコードが空欄でもOK（わすれた方のため） */
+  if(!(gUpd && !pin) && !/^\d{4}$/.test(pin)){ show("今のパスコード（4桁の数字）をご入力ください", "err");
     document.getElementById("inPin").focus(); return; }
+  { const np = v("inNewPin"); if(np && !/^\d{4}$/.test(np)){ show("新しいパスコードは4桁の数字でご入力ください", "err"); document.getElementById("inNewPin").focus(); return; } }
   if(!name){ show("ニックネームをご入力ください", "err"); document.getElementById("inName").focus(); return; }
   if(!kei){ show("系列をおえらびください", "err"); document.getElementById("inKeiretsu").focus(); return; }
 
@@ -722,6 +734,7 @@ function backStep1(){
 async function submitForm(){
   const id = $("#inId").value.trim();
   const pin = $("#inPin").value.trim();
+  const newPin = isUpdate ? $("#inNewPin").value.trim() : "";
   const name = $("#inName").value.trim();
   let keiretsu = $("#inKeiretsu").value;
   if(keiretsu === "__other__") keiretsu = $("#inKeiretsuOther").value.trim();
@@ -739,7 +752,8 @@ async function submitForm(){
   if(authMode === "mail" && !mailOk){ show("メールアドレスをご確認ください","err"); return; }
   if(!id){ show("会員番号を入力してください","err"); return; }
   if(!isUpdate && !/^\d{4}$/.test(pin)){ show("パスコードは4桁の数字で入力してください","err"); return; }
-  if(isUpdate && pin && !/^\d{4}$/.test(pin)){ show("パスコードは4桁の数字で入力してください","err"); return; }
+  if(isUpdate && !(authMode === "google" && !pin) && !/^\d{4}$/.test(pin)){ show("今のパスコード（4桁の数字）を入力してください","err"); return; }
+  if(isUpdate && newPin && !/^\d{4}$/.test(newPin)){ show("新しいパスコードは4桁の数字で入力してください","err"); return; }
   if(!name){ show("ニックネームを入力してください","err"); return; }
   if(!keiretsu){ show("系列を選んでください","err"); return; }
 
@@ -755,6 +769,7 @@ async function submitForm(){
       introName: pairVals("intro").nm, uplineName: pairVals("up").nm, helperName: pairVals("helper").nm
     };
     if(pin) params.pin = pin;
+    if(newPin) params.newPin = newPin;
     const res = await fetch(GAS_URL, {method:"POST", body:new URLSearchParams(params)});
     const j = await res.json();
     if(typeof skyCheckMaintenance === "function" && skyCheckMaintenance(j)) return;
@@ -765,6 +780,7 @@ async function submitForm(){
         bademail:"メールアドレスの形をご確認ください",
         emailtaken:"このメールアドレスは、すでに別の会員番号でご登録いただいています。お心当たりがない場合は担当の方にご相談ください。",
         badpin:"パスコードは4桁の数字で入力してください",
+        wrongpin:"今のパスコードが合っていません。もう一度ご確認ください。わすれた場合は、担当の方にご相談ください。",
         missing:"入力内容をご確認ください"
       }[j.error] || "登録できませんでした。もう一度お試しください。", "err");
       return;
@@ -773,7 +789,7 @@ async function submitForm(){
        (次のページで、もう一度入力していただかなくて済みます) */
     try{
       const m = {
-        id: id, pin: pin, email: email,
+        id: id, pin: (newPin || pin), email: email,
         name: name, realName: realName, area: area, keiretsu: keiretsu,
         role: "", sup: false, crie: false,
         nick: "", keiChat: "", refUrl: "",
@@ -782,7 +798,7 @@ async function submitForm(){
       localStorage.setItem("skyarc_member", JSON.stringify(m));
 
       /* 役職やバッジは、あとから静かに取りに行きます */
-      fetch(`${GAS_URL}?action=login&id=${encodeURIComponent(id)}&pin=${encodeURIComponent(pin)}`)
+      fetch(`${GAS_URL}?action=login&id=${encodeURIComponent(id)}&pin=${encodeURIComponent(newPin || pin)}`)
         .then(r=>r.json())
         .then(x=>{
           if(x && x.ok){
@@ -805,7 +821,7 @@ async function submitForm(){
     $("#dId").textContent = id;
     $("#dName").textContent = name;
     $("#dKei").textContent = keiretsu;
-    $("#dPin").textContent = pin || "(変更なし)";
+    $("#dPin").textContent = (newPin || pin) || "(変更なし)";
     $("#dMail").textContent = email;
     $("#formView").style.display = "none";
     $("#doneView").style.display = "block";
