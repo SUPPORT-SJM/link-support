@@ -573,8 +573,8 @@ async function prefill(email){
         }
       }
       $("#submitBtn").textContent = "登録内容を更新する";
-      $("#inPin").placeholder = "変更する場合だけ入力";
-      $("#pinHint").textContent = "空欄のままなら、今のパスコードが続けて使えます";
+      $("#inPin").placeholder = "今のパスコードを入力";
+      $("#pinHint").textContent = "変更しない場合は、今のパスコードを入力してください（変えたい場合は、新しいパスコードを入力）";
       show("すでにご登録いただいています。追加・変更したい項目があれば、書き直して下のボタンを押してください。","ok");
     }
   }catch(e){ gLookEnd(); }
