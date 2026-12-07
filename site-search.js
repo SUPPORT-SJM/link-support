@@ -27,22 +27,47 @@
     [/アカウント/, "ログイン 会員番号 パスコード 紹介コード プロフィール"],
     [/便利な\s*情報/, "べんり 便利"],
     [/スキルアッププロ/, "PRO プロ スキルアップ"],
-    [/SASAEAI/i, "ささえあい 支え合い マッチング プロフィール"],
-    [/LINK-?BASE/i, "リンクベース 事業掲載 事業"],
+    [/SASAEAI/i, "ささえあい 支え合い 支えあい マッチング マッチングサイト プロフィール 掲載"],
+    [/LINK-?BASE/i, "リンクベース リンクベースサイト 事業掲載 事業 ビジネス掲載"],
     [/マネジメントルーム/, "管理 名簿 会員管理"],
     [/オープンチャット|地域コミュニティ|サークル/, "オプチャ チャット 地域"],
     [/紹介/, "紹介URL 紹介用"],
+    [/PRチャット/, "ぴーあーる 告知 宣伝"],
     [/やりたいこと/, "やりたい 夢 自己PR"],
     [/動画視聴会/, "どうが 動画"],
     [/新しい仲間/, "新規 入会 最初のメッセージ"]
   ];
   const clean = (t)=>String(t == null ? "" : t).replace(/\s+/g, "");
+  /* 書き方のゆれをそろえる辞書（ひらがな・カタカナ・漢字・英語を、ひとつの形に）
+     さがす言葉・丸の名前・言いかえの、どれにも同じようにかけるので、どの書き方でも同じものに当たります。
+     ※ 長音（ー）やハイフンは先に取りのぞいた形で書きます（例：リンクベース → りんくべす） */
+  const CANON = [
+    [/(支え|ささえ)(合い|あい|合|あ)/g, "sasaeai"],
+    [/りんく/g, "link"],
+    [/link(べす|べいす|ばす|ベース)/g, "linkbase"],
+    [/(いんふぉめしよん|いんふぉめいしよん|いんふぉ)/g, "information"],
+    [/すかいあく/g, "skyarc"],
+    [/(1st|ふぁすと)/g, "first"],
+    [/(びとれ|びいとれ)/g, "bとれ"],
+    [/ぷろふぃる|ぷろふいる|ぷろふいいる/g, "profile"],
+    [/まつちんぐ|まっちんぐ/g, "matching"],
+    [/まるしぇ/g, "marche"],
+    [/かれんだ/g, "calendar"],
+    [/ぽたる/g, "portal"],
+    [/さぽた/g, "supporter"],
+    [/さぽと/g, "support"]
+  ];
   const norm = (t)=>{
     let x = String(t == null ? "" : t);
     try{ x = x.normalize("NFKC"); }catch(e){}
     x = x.toLowerCase().replace(/[ァ-ヶ]/g, c=>String.fromCharCode(c.charCodeAt(0) - 0x60));
-    return x.replace(/[\s　ー・\-_\/()（）「」『』!！?？]/g, "");
+    x = x.replace(/[\s　ー・\-_\/()（）「」『』!！?？]/g, "");
+    CANON.forEach(r=>{ x = x.replace(r[0], r[1]); });
+    return x;
   };
+  /* さがす言葉の終わりについた、よぶんな言葉（「〜サイト」「〜のページ」「〜について」…）を外した形 */
+  const FILLER = /(のぺじ|ぺじ|さいと|がめん|じようほう|について|をみたい|をみせて|をひらいて|をおしえて|おしえて|おしえてください|おねがいします|おねがい|はどこ|どこですか|どこ|ください|です)$/;
+  const trimFiller = (t)=>{ let x = t, y; do{ y = x; x = x.replace(FILLER, ""); }while(x !== y && x); return x; };
   const esc = (t)=>String(t == null ? "" : t).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
   /* ---------- 材料づくり：TREE を、たどります ---------- */
@@ -56,7 +81,8 @@
           const crumb = anc.map(a=>clean(String(a.nm || "").replace(/\n/g, ""))).filter(Boolean).join(" › ");
           const alias = ALIASES.filter(a=>a[0].test(name)).map(a=>a[1]).join(" ");
           out.push({ it: it, anc: anc.slice(), viaPick: !!viaPick, name: name, crumb: crumb,
-            nName: norm(name), nAlias: norm(alias), nCrumb: norm(crumb) });
+            nName: norm(name), nAlias: norm(alias), nCrumb: norm(crumb),
+            aWords: alias.split(/\s+/).map(norm).filter(w=>w.length >= (/^[\x00-\x7f]+$/.test(w) ? 4 : 3)) });
         }
         if(it.kids) walk(it.kids, anc.concat([it]), viaPick);
         if(it.pickKids) walk(it.pickKids, anc.concat([it]), true);
@@ -86,7 +112,7 @@
 
   /* ---------- さがす ---------- */
   let ALL = null;
-  function search(q){
+  function search(q, joined){
     if(!ALL) ALL = build();
     const toks = String(q || "").split(/[\s　]+/).map(norm).filter(Boolean);
     if(!toks.length) return [];
@@ -94,10 +120,19 @@
     ALL.forEach(e=>{
       let score = 0, all = true;
       toks.forEach(t=>{
-        if(e.nName.indexOf(t) >= 0) score += 3;
-        else if(e.nAlias.indexOf(t) >= 0) score += 2;
-        else if(e.nCrumb.indexOf(t) >= 0) score += 1;
-        else all = false;
+        const cands = [t]; const tt = trimFiller(t); if(tt && tt !== t) cands.push(tt);
+        let sc = 0;
+        for(const c of cands){
+          if(e.nName.indexOf(c) >= 0) sc = Math.max(sc, 3);
+          else if(e.nAlias.indexOf(c) >= 0) sc = Math.max(sc, 2);
+          else if(e.nCrumb.indexOf(c) >= 0) sc = Math.max(sc, 1);
+        }
+        /* 逆向き：さがす言葉の中に、丸の名前や言いかえが入っているとき（例：「リンクベースサイト」の中の「リンクベース」） */
+        if(!sc){
+          if(e.nName.length >= 3 && t.indexOf(e.nName) >= 0) sc = 3;
+          else if(e.aWords.some(w=>t.indexOf(w) >= 0)) sc = 2;
+        }
+        if(sc) score += sc; else all = false;
       });
       if(!all) return;
       const why = reasonOf(e);
@@ -113,6 +148,8 @@
       seen[key] = h; hits.push(h);
     });
     hits.sort((a,b)=> (!!a.why - !!b.why) || (b.score - a.score) || (a.depth - b.depth));
+    /* 空白で分かれて聞きとられたとき（例：「さ さえあい」）は、くっつけて、もう一度さがします */
+    if(!hits.length && !joined && toks.length > 1) return search(String(q).replace(/[\s　]+/g, ""), true);
     return hits;
   }
 
