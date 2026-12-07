@@ -179,7 +179,9 @@ async function load(m, opt){
   me = m; onChange = (opt && opt.onChange) || onChange; toast = (opt && opt.toast) || toast;
   status = "loading";
   try{
-    const j = await api({ action:"supportList" });
+    /* opt.cached：この端末にとっておいた分があれば、読みに行かずに使います／opt.onFetched：読みに行ったら、その結果をわたします */
+    const j = (opt && opt.cached) ? opt.cached : await api({ action:"supportList" });
+    if(!(opt && opt.cached) && j && j.ok === true && opt && opt.onFetched){ try{ opt.onFetched(j); }catch(e){} }
     if(!j || j.ok !== true){
       status = j && j.error === "suplayout" ? "layout" : (j && j.error === "noperm" ? "noperm" : "error");
       onChange(); return false;

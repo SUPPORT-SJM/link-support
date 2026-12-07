@@ -755,6 +755,7 @@
   </div>
 
   <div class="bar"><div class="wrap" id="scopeLine"></div></div>
+  <div class="bar" id="cacheLine" style="display:none;"><div class="wrap" style="font-size:12.5px;color:#B9B3CF;display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><span id="cacheTxt"></span><button type="button" onclick="load(false,{fresh:true})" style="padding:6px 14px;border-radius:999px;border:1px solid #8E86C8;background:transparent;color:#E4E0F5;font-size:12.5px;font-weight:700;cursor:pointer;">🔄 最新にする</button></div></div>
 
   <main>
     <div class="wrap" id="findArea" style="display:none;">
@@ -1551,7 +1552,7 @@ async function login(){
 
   if(m && m.id && m.pin){
     admin = { id:m.id, pin:m.pin, email:m.email || "" };
-    const r = await load(false);
+    const r = await load(false, { cache: true });
     if(r === true) return;              // 入れました
     if(r === "notallowed") return;      // ご案内をお出ししたので、そのままにします
     admin = null;                       // 入れなかったので、ログイン画面を出します
@@ -1889,16 +1890,28 @@ function logout(){
 }
 
 var ssReady = false;   /* v1.2.100：一覧と初期サポートの両方がそろったか */
-async function load(isLogin){
-  if(typeof skyLoading === "function") skyLoading(isLogin ? "ログインしています…" : "読み込んでいます…");
+/* ===== この端末にとっておく（自分で「最新にする」を押すまで、読みに行きません）=====
+   ・ページをひらいたとき：とっておいた分があれば、それをすぐ出します（読みに行きません）
+   ・はじめて／ログイン直後／保存したあと：読みに行って、とっておく分も新しくします
+   ・ログアウトすると、この端末の分も消えます（キー名が skyarc_ ではじまるため） */
+function kcKey(k){ return "skyarc_kanri_" + k + "_" + String((admin && admin.id) || "").replace(/^0+/, ""); }
+function kcGet(k){ try{ return JSON.parse(localStorage.getItem(kcKey(k)) || "null"); }catch(e){ return null; } }
+function kcSet(k, v){ try{ localStorage.setItem(kcKey(k), JSON.stringify(v)); }catch(e){} }
+function kcDay(t){ const d = new Date(t); return (d.getMonth()+1) + "月" + d.getDate() + "日 " + d.getHours() + ":" + String(d.getMinutes()).padStart(2,"0"); }
+async function load(isLogin, opt){
+  const useCache = !!(opt && opt.cache && !opt.fresh);
+  const cl = useCache ? kcGet("list") : null, cs = useCache ? kcGet("ss") : null;
+  const cj = (cl && cl.j && cl.j.ok === true && cs && cs.j) ? cl : null;   /* 一覧と初期サポートの両方があるときだけ使います */
+  if(typeof skyLoading === "function") skyLoading(isLogin ? "ログインしています…" : cj ? "とっておいた一覧を開いています…" : (opt && opt.fresh) ? "最新の一覧にしています…" : (opt && opt.cache) ? "はじめての読み込みです。少しお待ちください…" : "読み込んでいます…");
   /* v1.2.100：初期サポート（タブ「サポート状況」）も同時に読みはじめ、両方そろってから一覧を出します
      （前は、一覧を出したあとで読みはじめていたので、①〜④だけ1〜2秒おくれて出ていました） */
-  const ssP = window.SS ? SS.load(admin, { onChange: ()=>{ if(data && ssReady){ render(); drawPendBar(); } }, toast: toast }) : null;
+  const ssP = window.SS ? SS.load(admin, { onChange: ()=>{ if(data && ssReady){ render(); drawPendBar(); } }, toast: toast, cached: cj ? cs.j : null, onFetched: function(sj){ kcSet("ss", { t: Date.now(), j: sj }); } }) : null;
   ssReady = false;
   try{
     const url = `${GAS_URL}?action=adminList&id=${encodeURIComponent(admin.id)}&pin=${encodeURIComponent(admin.pin)}&email=${encodeURIComponent(admin.email)}`;
-    const res = await fetch(url);
-    const j = await res.json();
+    const j = cj ? cj.j : await (await fetch(url)).json();
+    if(cj) await new Promise(r=>setTimeout(r, 0));   /* ページの下のほうの用意（変数など）がそろってから動かします */
+    if(!cj && j && j.ok !== false && !j.error){ kcSet("list", { t: Date.now(), j: j }); }   /* 読みに行った分を、とっておきます */
     if(typeof skyCheckMaintenance === "function" && skyCheckMaintenance(j)) return;
     if(j.ok === false && typeof skyLoadingDone === "function") skyLoadingDone();
 
@@ -1975,8 +1988,13 @@ async function load(isLogin){
     if(typeof skyLoadingDone === "function") skyLoadingDone();
     render();
     drawPendBar();
+    {   /* 何月何日分の一覧かを、お見せします */
+      const kl = kcGet("list"), cl2 = document.getElementById("cacheLine");
+      if(cl2 && kl && kl.t){ document.getElementById("cacheTxt").textContent = "💾 " + kcDay(kl.t) + " 分の一覧です"; cl2.style.display = "block"; }
+    }
     return true;
   }catch(e){
+    try{ console.warn("kanri load:", e && e.message); }catch(_){}
     if(typeof skyLoadingDone === "function") skyLoadingDone();
     const msg = "通信できませんでした";
     if(isLogin){ $("#err").textContent = msg; $("#err").style.display="block"; }
