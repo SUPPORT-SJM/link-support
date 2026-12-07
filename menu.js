@@ -352,3 +352,22 @@
     start();
   }
 })();
+
+/* ================================================================
+   音声入力の部品（voice-part.js）と、縦長ページの下の検索バー（find-bar.js）を、全ページ共通で読み込みます
+   ・入力欄に data-voice をつけると、マイクが付きます
+   ・縦に長いページでは、下に検索バーが出ます（出したくないページは <body data-nofind>）
+================================================================ */
+(function () {
+  var cs = document.currentScript;
+  var base = ((cs && cs.src) || "").replace(/menu\.js(\?.*)?$/, "");
+  if (!base) return;
+  var v = window.SKY_VERSION ? "?v=" + window.SKY_VERSION : "";
+  function add(name, id) {
+    if (document.getElementById(id)) return;
+    var s = document.createElement("script"); s.id = id; s.src = base + name + v; document.head.appendChild(s);
+  }
+  add("voice-part.js", "svJs");
+  /* トップページには、自前の検索があるので、バーは出しません */
+  if (typeof window.skyFindSite === "undefined" && !document.getElementById("sfind")) add("find-bar.js", "sfbJs");
+})();

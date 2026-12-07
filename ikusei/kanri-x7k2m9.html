@@ -724,7 +724,7 @@
         <button type="button" id="btnSelfEdit" onclick="openSelfEdit()" style="display:none;margin-top:6px;background:rgba(255,255,255,.22);color:#fff;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:5px 13px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;">✏️ 自分の会員情報を編集する</button>
       </div>
       <div class="tools">
-        <input class="search" id="search" placeholder="名前・番号で検索" oninput="render()">
+        <input class="search" id="search" data-voice placeholder="名前・番号で検索" oninput="render()">
         <select id="sortMode" onchange="saveSort();render()" title="一覧の並べ方"
           style="flex-shrink:0;min-width:225px;padding:8px 10px;border-radius:999px;border:none;font-size:12.5px;font-family:inherit;background:#fff;color:#4A3F7A;font-weight:700;">
           <option value="">並べ方：登録順</option>

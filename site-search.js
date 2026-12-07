@@ -345,5 +345,17 @@
     if(box.hidden === on){ box.hidden = !on; if(!on){ closePanel(); inp.value = ""; } }
   }
   sync(); setInterval(sync, 1200);
+  /* ほかのページの下の検索バーから来たとき（?sq=ことば）：そのことばで、そのままさがします */
+  (function(){
+    var m = location.search.match(/[?&]sq=([^&]*)/); if(!m) return;
+    var q = ""; try{ q = decodeURIComponent(m[1].replace(/\+/g, " ")); }catch(e){}
+    try{ history.replaceState(null, "", location.pathname + location.hash); }catch(e){}
+    if(!q.trim()) return;
+    let n = 0;
+    (function w(){
+      if(box.hidden){ if(++n < 20) setTimeout(w, 200); return; }
+      inp.value = q; xb.hidden = false; render(true);
+    })();
+  })();
   window.skyFindSite = { search: search, build: build };   /* 点検用 */
 })();
