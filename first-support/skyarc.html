@@ -46,7 +46,7 @@ body{font-family:"Zen Kaku Gothic New",sans-serif;background:radial-gradient(ell
 <body>
 <div class="ttl">🌈 LINK活用法</div>
 
-<!-- まんなか：もどる／まわり：7つがぐるぐる（どの丸も、つまんで引っぱれます） -->
+<!-- まんなか：もどる／まわり：8つが、ふわふわ浮いています（回りません。どの丸も、つまんで引っぱれます） -->
 <div id="stage">
   <div class="orb" id="orb"></div>
   <a class="bub sun back-btn" href="../index.html"><span class="ball">↩️</span><span class="nm">もどる</span></a>
@@ -132,6 +132,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") closePops(); })
   N.push({ el: $(".bub.sun"), kind: "sun", ph: 0 });
   const RN = document.querySelectorAll(".bub.ring").length;   /* まわりの丸の数（v1.2.051 で5つに） */
   document.querySelectorAll(".bub.ring").forEach((el, i)=>N.push({ el, kind: "ring", k: i, ph: 1 + i * 1.7 }));
+  const TOPK = Math.max(0, Array.from(document.querySelectorAll(".bub.ring")).findIndex(el=>el.dataset.pop === "popSkyarc"));   /* いちばん上に置く丸 */
   N.forEach(n=>{ n.x = null; n.y = null; n.vx = 0; n.vy = 0; n.s = 1; n.ts = 1; n.el.draggable = false; });
   let W, H, cx, cy, R;
   function size(){
@@ -177,7 +178,7 @@ document.addEventListener("keydown", e=>{ if(e.key === "Escape") closePops(); })
     N.forEach(n=>{
       let hx = cx, hy = cy;
       if(n.kind === "ring"){
-        const a = sec * 2 * Math.PI / 40 + n.k * 2 * Math.PI / RN - Math.PI / 2;   /* 40秒でひとまわり */
+        const a = (n.k - TOPK) * 2 * Math.PI / RN - Math.PI / 2;   /* v1.2.200：回さず止める。「Skyarc専用サイト」が、いちばん上 */
         hx = cx + R.x * Math.cos(a); hy = cy + R.y * Math.sin(a);
       }
       if(n.x == null){ n.x = hx; n.y = hy; }

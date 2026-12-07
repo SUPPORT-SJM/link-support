@@ -103,13 +103,15 @@ body.on-mine .top{padding-right:120px;}   /* v1.2.177：あなた専用ページ
 .bub.fnext .ball{border-color:#FFA726;animation:fGlowY 1.8s ease-in-out infinite;}        /* 次のステップへ：黄色・オレンジに光る */
 .bub.fnext .nm{color:#E65100;font-weight:900;}
 @keyframes fGlowY{0%,100%{box-shadow:0 0 0 4px rgba(255,167,38,.4),0 0 18px rgba(255,193,7,.6)}50%{box-shadow:0 0 0 9px rgba(255,167,38,.18),0 0 32px rgba(255,193,7,.9)}}
+.bub.fgl .ball{border-color:#FFA726;animation:fGlowY 1.8s ease-in-out infinite;}        /* 3つのステップが終わったあと：LINK活用法・サポーターの部屋が黄色く光る */
+.bub.fgl .nm{color:#E65100;font-weight:900;}
 .bub.flock .ball,.bub.flock .nm{opacity:.4;}   /* 順番がまだの丸は薄く */
 .bub.fph .ball{border-style:dashed;border-color:#BDBDBD;color:#9E9E9E;}
 .bub.fph .nm{color:#9E9E9E;}
 .bub.fopt .ball{border-color:#90A4AE;}
 .bub.moon.tiny .ball{width:38px;height:38px;font-size:17px;}
 .bub.moon.tiny .nm{font-size:9.5px;}
-@media (prefers-reduced-motion: reduce){ .bub.fme .ball,.bub.fnext .ball{animation:none;} }
+@media (prefers-reduced-motion: reduce){ .bub.fme .ball,.bub.fnext .ball,.bub.fgl .ball{animation:none;} }
 .fconf{position:fixed;top:-20px;z-index:9000;font-size:20px;pointer-events:none;animation:fFall linear forwards;}
 @keyframes fFall{to{transform:translateY(110vh) rotate(540deg)}}
 /* できたのボタン：まだ＝空のチェック（できたら押してね）／できた＝青／先生の丸もついた＝虹色（ホームの丸と同じ） */
@@ -638,7 +640,7 @@ const TREE = [
      押すと、スカイアークチームのページへ（v1.216 で「チーム作り」からかわりました） */
   /* v1.2.052：「LINK活用法」（もとの「チーム情報」→「もっとLINKを活用しよう」）。はじめから出ています。
      中に「各種スケジュール情報」「SASAEAIにプロフィール掲載」「LINK-BASEに事業を掲載」なども入っています */
-  {ic:"🌈", nm:"LINK活用法", g:"team", url:B+"first-support/skyarc.html", pickKids:[
+  {ic:"🌈", nm:"LINK活用法", g:"team", glowAfterFlow:true, url:B+"first-support/skyarc.html", pickKids:[
     /* v1.2.148：あなた専用ページに置けるように、「LINK活用法」のページの中の丸も、ここに書いておきます（ホームの丸には出ません） */
     {ic:"🌱", nm:"やりたいことを\n見つける", g:"team", url:B+"first-support/yaritai.html"},
     {ic:"🌈", nm:"Skyarc\n専用サイト", g:"team", url:B+"first-support/skyarc.html#popSkyarc"},
@@ -711,7 +713,7 @@ const TREE = [
   /* 2回つづけて押すと、裏返って「サポーターとは」になります（もう一度見たくなったとき用） */
   /* 「LINKを使おう」まで終わって、まだサポーターでない方に（「もっと使いこなすには」が出るのと同時に開きます） */
   {ic:"🐣", nm:"サポーター\nとは", g:"sup", need:"supIntro", url:B+"first-support/to-supporter.html"},
-  {ic:"🐣", nm:"サポーターの\n部屋", g:"sup", need:"sup",
+  {ic:"🐣", nm:"サポーターの\n部屋", g:"sup", need:"sup", glowAfterFlow:true,
    flip:{ic:"🐣", nm:"サポーター\nとは", g:"sup", url:B+"first-support/to-supporter.html"}, kids:[
     /* v1.2.104：サポーターの部屋を、まとまりに分けました（LINKポータルの丸は外しました） */
     {ic:"🐣", nm:"サポーター\nとは", g:"sup", url:B+"first-support/to-supporter.html"},
@@ -1280,6 +1282,7 @@ function flowPaintNode(el, it){
   el.classList.toggle("fme", done && !marked);
   el.classList.toggle("fok", marked);
   el.classList.toggle("flock", !!(it.lockAfter && !flowDone(it.lockAfter)));
+  el.classList.toggle("fgl", !!(it.glowAfterFlow && me && flowAllDone()));
   const m = el.querySelector(".fmark"); if(m) m.textContent = marked ? "🌈" : done ? "✅" : "";
 }
 function flowPaintAll(){ nodes.forEach(n=>flowPaintNode(n.el, n.it)); paintPoint(); customTick(); if(!$("#cool").hidden) renderCool(); }
