@@ -5,7 +5,8 @@
    ・まだ登録・ログインしていない方には、さがす窓を出しません（ログイン後のページを見せないため）
    ・いまの権限で開けない丸は、グレーのボタンで出して、押すと理由をお知らせします
    ・「別名」（言いかえ）は ALIASES に足せば増やせます
-   ・窓の置き場所：ふだんはヘッダーの真下。?find=bottom で下の固定バー（見くらべ用）
+   ・窓の置き場所：画面の下の固定バー（?find=top でヘッダーの真下）
+   ・結果は、丸いボタンが円状にひろがって並びます（押すとそのページへ）
    ・音声入力：マイクのボタン（この端末のブラウザが対応しているときだけ出ます）
 ================================================================ */
 (function(){
@@ -112,7 +113,7 @@
       seen[key] = h; hits.push(h);
     });
     hits.sort((a,b)=> (!!a.why - !!b.why) || (b.score - a.score) || (a.depth - b.depth));
-    return hits.slice(0, 14);
+    return hits;
   }
 
   /* ---------- そこへ行く ---------- */
@@ -134,74 +135,143 @@
   }
 
   /* ---------- 画面 ---------- */
-  const mode = /[?&]find=bottom\b/.test(location.search) ? "bottom" : "top";
+  const mode = /[?&]find=top\b/.test(location.search) ? "top" : "bottom";
+  const SVG_SEARCH = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>';
+  const SVG_MIC = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg>';
+  const SVG_X = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const css = document.createElement("style");
   css.textContent = ''
-    + '.sfind{position:relative;margin:12px 0 4px;z-index:60;}'
-    + '.sfind .sf-box{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;box-shadow:var(--shadow);}'
+    + '.sfind{position:relative;margin:12px 0 4px;z-index:900;}'
+    + '.sfind .sf-box{display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;box-shadow:var(--shadow);}'
     + '.sfind .sf-box:focus-within{border-color:var(--deep);}'
-    + '.sfind .sf-ic{font-size:16px;opacity:.7;}'
-    + '.sfind input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);padding:8px 2px;}'
+    + '.sfind .sf-ic{display:grid;place-items:center;color:var(--sub);}'
+    + '.sfind input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);padding:8px 2px;-webkit-appearance:none;appearance:none;}'
     + '.sfind input::-webkit-search-cancel-button,.sfind input::-webkit-search-decoration{-webkit-appearance:none;display:none;}'
-    + '.sfind input{-webkit-appearance:none;appearance:none;}'
-    + '.sfind .sf-b{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--mist);color:var(--deep);font-size:17px;cursor:pointer;display:grid;place-items:center;}'
+    + '.sfind .sf-b{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:var(--sub);cursor:pointer;display:grid;place-items:center;}'
+    + '.sfind .sf-b:hover{background:var(--mist);}'
     + '.sfind .sf-b.on{background:#FF5252;color:#fff;animation:sfPulse 1.1s ease-in-out infinite;}'
     + '@keyframes sfPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,82,82,.45)}50%{box-shadow:0 0 0 8px rgba(255,82,82,0)}}'
-    + '.sfind .sf-panel{position:absolute;left:0;right:0;top:calc(100% + 8px);background:#fff;border-radius:18px;box-shadow:0 12px 32px rgba(60,42,110,.22);padding:8px;max-height:62vh;overflow:auto;}'
-    + '.sfind .sf-r{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:var(--mist);border-radius:14px;padding:10px 12px;margin:0 0 6px;font:inherit;color:var(--ink);cursor:pointer;}'
-    + '.sfind .sf-r .i{font-size:22px;flex:none;width:30px;text-align:center;}'
-    + '.sfind .sf-r .t{flex:1;min-width:0;}'
-    + '.sfind .sf-r b{display:block;font-size:14.5px;line-height:1.35;}'
-    + '.sfind .sf-r small{display:block;font-size:11.5px;color:var(--sub);line-height:1.4;}'
-    + '.sfind .sf-r .go{flex:none;color:var(--deep);font-weight:900;}'
-    + '.sfind .sf-r.lock{background:#EEEEF2;color:#9A97A6;}'
-    + '.sfind .sf-r.lock .i{filter:grayscale(1);opacity:.6;}'
-    + '.sfind .sf-r.lock small{color:#8C8998;}'
-    + '.sfind .sf-none{padding:14px 10px;font-size:13.5px;color:var(--sub);text-align:center;}'
+    /* 結果：画面いっぱいに、丸が円状にひろがります */
+    + '.sf-panel{position:fixed;left:0;right:0;top:0;z-index:880;background:rgba(252,251,255,.93);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overflow:hidden;}'
+    + '.sf-panel .sf-cnt{position:absolute;left:0;right:0;top:calc(14px + env(safe-area-inset-top));padding:0 84px 0 20px;text-align:left;font-size:12.5px;color:var(--sub);line-height:1.5;}'
+    + '.sf-panel .sf-none{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);text-align:center;font-size:14px;color:var(--sub);line-height:1.8;}'
+    + '.sf-bub{position:absolute;width:100px;margin-left:-50px;margin-top:-34px;border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;text-align:center;'
+    + 'transform:translate(var(--dx),var(--dy)) scale(.15);opacity:0;transition:transform .62s cubic-bezier(.34,1.45,.5,1),opacity .3s ease;transition-delay:var(--d);}'
+    + '.sf-bub.in{transform:translate(0,0) scale(1);opacity:1;}'
+    + '.sf-bub .ball{display:grid;place-items:center;width:68px;height:68px;margin:0 auto;border-radius:50%;background:#fff;border:3px solid var(--c,#9A93B0);box-shadow:var(--shadow);font-size:29px;line-height:1;position:relative;}'
+    + '.sf-bub .nm{display:block;margin-top:5px;font-size:11.5px;font-weight:700;line-height:1.3;word-break:break-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 0 6px #fff,0 0 6px #fff;}'
+    + '.sf-bub.lock .ball{background:#EEEEF2;border-color:#C9C7D2;filter:grayscale(1);opacity:.75;}'
+    + '.sf-bub.lock .nm{color:#8C8998;}'
+    + '.sf-bub .lk{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.2);filter:none;}'
+    + '.sf-bub:active .ball{transform:scale(.94);}'
     + 'body.sf-bottom .wrap{padding-bottom:96px;}'
-    + 'body.sf-bottom .sfind{position:fixed;left:0;right:0;bottom:0;margin:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));max-width:520px;margin-inline:auto;background:linear-gradient(to top,var(--paper) 70%,rgba(252,251,255,0));z-index:900;}'
-    + 'body.sf-bottom .sfind .sf-panel{top:auto;bottom:calc(100% - 4px);}';
+    + 'body.sf-bottom .sfind{position:fixed;left:0;right:0;bottom:0;margin:0 auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom));max-width:520px;background:linear-gradient(to top,var(--paper) 70%,rgba(252,251,255,0));}'
+    + '.toast{z-index:1000;}body.sf-bottom .toast{bottom:calc(92px + env(safe-area-inset-bottom));}'
+    + '@media (prefers-reduced-motion:reduce){.sf-bub{transition:none;}}';
   document.head.appendChild(css);
 
   const box = document.createElement("div");
   box.className = "sfind"; box.id = "sfind"; box.hidden = true;
-  box.innerHTML = '<div class="sf-box"><span class="sf-ic" aria-hidden="true">🔍</span>'
+  box.innerHTML = '<div class="sf-box"><span class="sf-ic">' + SVG_SEARCH + '</span>'
     + '<input id="sfIn" type="search" enterkeyhint="search" autocomplete="off" placeholder="さがす（例：マルシェ・カレンダー）" aria-label="このサイトの中をさがす">'
-    + '<button type="button" class="sf-b" id="sfX" aria-label="消す" hidden>✕</button>'
-    + '<button type="button" class="sf-b" id="sfMic" aria-label="声でさがす" hidden>🎤</button></div>'
-    + '<div class="sf-panel" id="sfPanel" hidden></div>';
+    + '<button type="button" class="sf-b" id="sfX" aria-label="消す" hidden>' + SVG_X + '</button>'
+    + '<button type="button" class="sf-b" id="sfMic" aria-label="声でさがす" hidden>' + SVG_MIC + '</button></div>';
+  const panel = document.createElement("div");
+  panel.className = "sf-panel"; panel.id = "sfPanel"; panel.hidden = true;
+  document.body.appendChild(panel);
   const top = document.querySelector(".top");
   if(mode === "bottom"){ document.body.classList.add("sf-bottom"); document.body.appendChild(box); }
   else if(top && top.parentNode) top.parentNode.insertBefore(box, top.nextSibling);
   else return;
 
-  const inp = box.querySelector("#sfIn"), panel = box.querySelector("#sfPanel"), xb = box.querySelector("#sfX"), mic = box.querySelector("#sfMic");
-  let hits = [];
-  function render(){
+  const inp = box.querySelector("#sfIn"), xb = box.querySelector("#sfX"), mic = box.querySelector("#sfMic");
+  let hits = [], more = false, lastKey = "", timer = 0;
+
+  /* 丸を置く場所（円状。多いときは外側にもう1周） */
+  /* 丸どうしが重ならないように、少しずつずらします */
+  function relax(pts, W, H){
+    const minX = 106, minY = 124, lx = 54, hx = W - 54, ly = 70, hy = H - 84;
+    for(let it=0; it<80; it++){
+      let moved = false;
+      for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){
+        const dx = pts[j][0]-pts[i][0], dy = pts[j][1]-pts[i][1];
+        const ox = minX - Math.abs(dx), oy = minY - Math.abs(dy);
+        if(ox > 0 && oy > 0){
+          moved = true;
+          if(ox/minX < oy/minY){ const m = (dx >= 0 ? 1 : -1) * ox/2; pts[i][0] -= m; pts[j][0] += m; }
+          else{ const m = (dy >= 0 ? 1 : -1) * oy/2; pts[i][1] -= m; pts[j][1] += m; }
+        }
+      }
+      pts.forEach(q=>{ q[0] = Math.max(lx, Math.min(hx, q[0])); q[1] = Math.max(ly, Math.min(hy, q[1])); });
+      if(!moved) break;
+    }
+    return pts;
+  }
+  function spots(n, W, H){
+    return relax(ringSpots(n, W, H), W, H);
+  }
+  function ringSpots(n, W, H){
+    const cx = W/2, cy = H/2 + 6, out = [];
+    const rx1 = Math.min(W/2 - 52, 112), ry1 = Math.min(H/2 - 70, 132);
+    if(n === 1) return [[cx, cy]];
+    if(n === 2) return [[cx - rx1*.75, cy], [cx + rx1*.75, cy]];
+    if(n <= 6){
+      for(let i=0;i<n;i++){ const a = -Math.PI/2 + i*2*Math.PI/n; out.push([cx + Math.cos(a)*rx1, cy + Math.sin(a)*ry1]); }
+      return out;
+    }
+    const n1 = Math.round(n*.4), n2 = n - n1;
+    const ix = rx1*.7, iy = ry1*.75, ox = Math.min(W/2 - 54, 150), oy = Math.min(H/2 - 62, 215);
+    for(let i=0;i<n1;i++){ const a = -Math.PI/4 + i*2*Math.PI/n1; out.push([cx + Math.cos(a)*ix, cy + Math.sin(a)*iy]); }
+    for(let i=0;i<n2;i++){ const a = -Math.PI/2 + Math.PI/n2 + i*2*Math.PI/n2; out.push([cx + Math.cos(a)*ox, cy + Math.sin(a)*oy]); }
+    return out;
+  }
+  function layoutPanel(){
+    const vv = window.visualViewport;
+    const off = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+    if(mode === "bottom") box.style.bottom = off + "px";
+    const r = box.getBoundingClientRect();
+    panel.style.bottom = Math.max(0, window.innerHeight - r.top) + "px";
+    if(vv) panel.style.top = vv.offsetTop + "px";
+  }
+  function render(force){
     const q = inp.value.trim();
     xb.hidden = !q;
-    if(!q){ panel.hidden = true; panel.innerHTML = ""; return; }
-    hits = search(q);
-    panel.innerHTML = hits.length ? hits.map((h,i)=>
-      '<button type="button" class="sf-r' + (h.why ? " lock" : "") + '" data-i="' + i + '">'
-      + '<span class="i">' + esc(h.e.it.ic || "•") + '</span>'
-      + '<span class="t"><b>' + esc(h.e.name) + '</b><small>' + esc(h.why ? "🔒 " + h.why : (h.e.crumb || "ホーム")) + '</small></span>'
-      + '<span class="go">' + (h.why ? "" : "›") + '</span></button>').join("")
-      : '<div class="sf-none">見つかりませんでした。<br>ほかの言葉（例：「予定」「サポーター」）でも試してみてください。</div>';
+    if(!q){ closePanel(); lastKey = ""; return; }
+    const all = search(q); more = all.length > 10; hits = all.slice(0, 10);
+    const key = q + "|" + hits.map(h=>h.e.name).join(",");
+    if(!force && key === lastKey && !panel.hidden) return;
+    lastKey = key;
+    layoutPanel();
     panel.hidden = false;
+    const W = panel.clientWidth, H = panel.clientHeight;
+    if(!hits.length){
+      panel.innerHTML = '<div class="sf-none">見つかりませんでした。<br>ほかの言葉（例：「予定」「サポーター」）でも試してみてください。</div>';
+      return;
+    }
+    const pos = spots(hits.length, W, H), ox = W/2, oy = H - 8;
+    panel.innerHTML = '<div class="sf-cnt">' + (more ? '上の10件です。言葉を足すと、しぼれます' : hits.length + '件 見つかりました') + '</div>' + hits.map((h,i)=>{
+      const col = (typeof C !== "undefined" && C[h.e.it.g]) || "#9A93B0";
+      return '<button type="button" class="sf-bub' + (h.why ? " lock" : "") + '" data-i="' + i + '" style="left:' + pos[i][0].toFixed(1) + 'px;top:' + pos[i][1].toFixed(1) + 'px;--c:' + col
+        + ';--dx:' + (ox - pos[i][0]).toFixed(1) + 'px;--dy:' + (oy - pos[i][1]).toFixed(1) + 'px;--d:' + (i*55) + 'ms" aria-label="' + esc(h.e.name + (h.why ? "（" + h.why + "）" : "")) + '">'
+        + '<span class="ball">' + esc(h.e.it.ic || "•") + (h.why ? '<span class="lk">🔒</span>' : "") + '</span><span class="nm">' + esc(h.e.name) + '</span></button>';
+    }).join("");
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ panel.querySelectorAll(".sf-bub").forEach(b=>b.classList.add("in")); }));
   }
-  function close(){ panel.hidden = true; }
-  inp.addEventListener("input", render);
-  inp.addEventListener("focus", ()=>{ if(inp.value.trim()) render(); });
+  function closePanel(){ panel.hidden = true; panel.innerHTML = ""; lastKey = ""; }
+  function later(){ clearTimeout(timer); timer = setTimeout(()=>render(false), 230); }
+  inp.addEventListener("input", later);
+  inp.addEventListener("focus", ()=>{ if(inp.value.trim()) render(true); });
+  inp.addEventListener("keydown", ev=>{ if(ev.key === "Enter"){ clearTimeout(timer); render(false); inp.blur(); } if(ev.key === "Escape"){ closePanel(); inp.blur(); } });
   xb.addEventListener("click", ()=>{ inp.value = ""; render(); inp.focus(); });
   panel.addEventListener("click", ev=>{
-    const b = ev.target.closest(".sf-r"); if(!b) return;
+    const b = ev.target.closest(".sf-bub");
+    if(!b){ closePanel(); inp.blur(); return; }   /* 丸のないところを押したら、とじます */
     const h = hits[Number(b.dataset.i)]; if(!h) return;
-    if(!h.why){ inp.value = ""; render(); inp.blur(); }
+    if(!h.why){ inp.value = ""; xb.hidden = true; closePanel(); inp.blur(); }
     go(h);
   });
-  document.addEventListener("click", ev=>{ if(!box.contains(ev.target)) close(); });
-  inp.addEventListener("keydown", ev=>{ if(ev.key === "Escape"){ close(); inp.blur(); } });
+  if(window.visualViewport){ const f = ()=>{ if(!box.hidden){ layoutPanel(); } }; visualViewport.addEventListener("resize", f); visualViewport.addEventListener("scroll", f); }
+  window.addEventListener("resize", ()=>{ if(!panel.hidden) render(true); });
 
   /* 音声入力（対応していない端末では、マイクを出しません） */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -212,9 +282,9 @@
       if(rec){ try{ rec.stop(); }catch(e){} return; }
       try{
         rec = new SR(); rec.lang = "ja-JP"; rec.interimResults = true; rec.maxAlternatives = 1;
-        rec.onresult = ev=>{ let s = ""; for(let i=0;i<ev.results.length;i++) s += ev.results[i][0].transcript; inp.value = s.replace(/[。、.,]/g, ""); render(); };
+        rec.onresult = ev=>{ let s = ""; for(let i=0;i<ev.results.length;i++) s += ev.results[i][0].transcript; inp.value = s.replace(/[。、.,]/g, ""); later(); };
         rec.onerror = ()=>{ showToast("マイクが使えませんでした（マイクの許可をご確認ください）"); };
-        rec.onend = ()=>{ rec = null; mic.classList.remove("on"); };
+        rec.onend = ()=>{ rec = null; mic.classList.remove("on"); render(true); };
         rec.start(); mic.classList.add("on");
       }catch(e){ rec = null; showToast("この端末では、声での入力が使えないようです"); }
     });
@@ -223,7 +293,7 @@
   /* ログインしている方にだけ出します */
   function sync(){
     const on = !!(typeof me !== "undefined" && me);
-    if(box.hidden === on){ box.hidden = !on; if(!on){ close(); inp.value = ""; } }
+    if(box.hidden === on){ box.hidden = !on; if(!on){ closePanel(); inp.value = ""; } }
   }
   sync(); setInterval(sync, 1200);
   window.skyFindSite = { search: search, build: build };   /* 点検用 */
