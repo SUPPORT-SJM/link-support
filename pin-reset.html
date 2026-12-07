@@ -76,7 +76,7 @@
   function say(el, kind, html){ el.className = "msg " + kind; el.innerHTML = html; }
 
   async function post(params){
-    const r = await fetch(window.GAS_URL, { method:"POST", body:new URLSearchParams(params) });
+    const r = await fetch(window.SKY_GAS_URL, { method:"POST", body:new URLSearchParams(params) });
     return await r.json();
   }
 
