@@ -71,9 +71,9 @@
     const chain = e.anc.concat([e.it]);
     for(const x of chain){
       if(x.need === "hashOnly") continue;
-      if(x.lockAfter && !flowDone(x.lockAfter)) return "先の「" + clean(flowPageItem(x.lockAfter).nm.replace(/\n/g, "")) + "」を進めると開きます";
+      if(x.lockAfter && !flowDone(x.lockAfter)){ e.lockNeed = "step"; return "先の「" + clean(flowPageItem(x.lockAfter).nm.replace(/\n/g, "")) + "」を進めると開きます"; }
       if(!ok(x)){
-        const n = String(x.need || "");
+        const n = String(x.need || ""); e.lockNeed = n;
         if(n === "sup") return "サポーターになると使えます";
         if(n === "crie") return "クリエになると使えます";
         if(n === "adv") return "アドバンス以上の方向けです";
@@ -116,10 +116,37 @@
     return hits;
   }
 
+  /* ---------- 開けない丸を押したとき：だれが見られるかと、なり方 ---------- */
+  function lockPopup(h){
+    const nm = h.e.name, n = h.e.lockNeed || "";
+    if(n === "sup"){
+      openNote({ title: "🔒 サポーター以上の方が見られます",
+        html: '<p>「<b>' + esc(nm) + '</b>」は、サポーター以上の方が見られる場所です。</p>'
+          + '<p><b>サポーターになるには</b><br>アップのクリエの方（または初期サポートライン・上のサポーターの方）に、<b>「サポーターやりたいです」</b>と伝えるだけでOKです。確認がすむと、トップに「サポーターの部屋」が開きます。</p>'
+          + '<p>くわしくは、下のボタンから見られます。</p>',
+        btn: "🐣 サポーターとは・なり方を見る", same: true }, "first-support/to-supporter.html");
+    }else if(n === "crie"){
+      openNote({ title: "🔒 クリエ（クリエイターズ）以上の方が見られます",
+        html: '<p>「<b>' + esc(nm) + '</b>」は、クリエ（クリエイターズ）以上の方が見られる場所です。</p>'
+          + '<p><b>クリエとは</b><br>サポーターとして、影響力が上がる貢献を重ねていった先にある立場です。</p>'
+          + '<p><b>なるには</b><br>まず、サポーターとして貢献していきます。興味がある方は、<b>アップラインやクリエの方</b>に聞いてみてください。</p>',
+        noGo: true }, "");
+    }else if(n === "adv"){
+      openNote({ title: "🔒 アドバンス以上の方が見られます",
+        html: '<p>「<b>' + esc(nm) + '</b>」は、アドバンス以上の権限がある方が見られる場所です。</p>', noGo: true }, "");
+    }else if(n === "cal"){
+      openNote({ title: "🔒 権限のある方が見られます",
+        html: '<p>「<b>' + esc(nm) + '</b>」は、予定のかぶりチェックなどの権限がある方（アドバンス以上、または部門に入っている方）が見られる場所です。</p>', noGo: true }, "");
+    }else{
+      openNote({ title: "🔒 まだ開けません",
+        html: '<p>「<b>' + esc(nm) + '</b>」は、' + esc(h.why) + '。</p>', noGo: true }, "");
+    }
+  }
+
   /* ---------- そこへ行く ---------- */
   function go(h){
     const e = h.e;
-    if(h.why){ showToast(h.why); return; }
+    if(h.why){ lockPopup(h); return; }
     if(e.viaPick){   /* ホームの丸には出ない（ページの中の丸）ものは、ページを直接ひらく */
       const url = linkOf(e.it);
       if(url){ if(/^https?:\/\//.test(url)) window.open(url, "_blank", "noopener"); else { saveReturn(); location.href = url; } return; }
