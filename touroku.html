@@ -215,7 +215,7 @@
       <div class="f">
         <label>パスコード(4桁の数字) <span class="req">必須</span></label>
         <input type="password" id="inPin" name="new-pin" autocomplete="new-password" inputmode="numeric" maxlength="4" placeholder="数字4桁">
-        <p class="hint"><span id="pinHint">Skyarcのサイト内で使うパスコードです</span> <a id="pinForgot" href="pin-reset.html" style="color:inherit;text-decoration:underline;white-space:nowrap;">（パスコードがわからない方はこちら）</a></p>
+        <p class="hint"><span id="pinHint">Skyarcのサイト内で使うパスコードです</span> <a id="pinForgot" href="pin-reset.html" style="color:inherit;text-decoration:underline;white-space:nowrap;">（パスコードがわからない方・変えたい方はこちら）</a></p>
       </div>
       <div class="f" id="newPinWrap" hidden>
         <label>新しいパスコード(4桁の数字) <span class="hint" style="display:inline;">変えたい方だけ</span></label>
@@ -780,7 +780,7 @@ async function submitForm(){
         bademail:"メールアドレスの形をご確認ください",
         emailtaken:"このメールアドレスは、すでに別の会員番号でご登録いただいています。お心当たりがない場合は担当の方にご相談ください。",
         badpin:"パスコードは4桁の数字で入力してください",
-        wrongpin:"今のパスコードが合っていません。もう一度ご確認ください。わからない場合は、パスコード欄の下の「パスコードがわからない方はこちら」から、メールで再設定できます。",
+        wrongpin:"今のパスコードが合っていません。もう一度ご確認ください。わからない場合は、パスコード欄の下の「パスコードがわからない方・変えたい方はこちら」から、メールで再設定できます。",
         missing:"入力内容をご確認ください"
       }[j.error] || "登録できませんでした。もう一度お試しください。", "err");
       return;
