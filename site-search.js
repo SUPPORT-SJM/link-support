@@ -165,6 +165,7 @@
   const mode = /[?&]find=top\b/.test(location.search) ? "top" : "bottom";
   const SVG_SEARCH = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>';
   const SVG_MIC = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg>';
+  const SVG_OK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const SVG_X = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const css = document.createElement("style");
   css.textContent = ''
@@ -177,6 +178,8 @@
     + '.sfind .sf-b{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:var(--sub);cursor:pointer;display:grid;place-items:center;}'
     + '.sfind .sf-b:hover{background:var(--mist);}'
     + '.sfind .sf-b.on{background:#FF5252;color:#fff;animation:sfPulse 1.1s ease-in-out infinite;}'
+    + '.sfind .sf-ok{background:var(--deep);color:#fff;}.sfind .sf-ok:hover{background:var(--deep);}'
+    + '.sfind.sf-listen .sf-box{border-color:#FF5252;box-shadow:0 0 0 4px rgba(255,82,82,.18),var(--shadow);}'
     + '@keyframes sfPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,82,82,.45)}50%{box-shadow:0 0 0 8px rgba(255,82,82,0)}}'
     /* 結果：画面いっぱいに、丸が円状にひろがります */
     + '.sf-panel{position:fixed;left:0;right:0;top:0;z-index:880;background:rgba(252,251,255,.93);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overflow:hidden;}'
@@ -202,7 +205,9 @@
   box.innerHTML = '<div class="sf-box"><span class="sf-ic">' + SVG_SEARCH + '</span>'
     + '<input id="sfIn" type="search" enterkeyhint="search" autocomplete="off" placeholder="さがす（例：マルシェ・カレンダー）" aria-label="このサイトの中をさがす">'
     + '<button type="button" class="sf-b" id="sfX" aria-label="消す" hidden>' + SVG_X + '</button>'
-    + '<button type="button" class="sf-b" id="sfMic" aria-label="声でさがす" hidden>' + SVG_MIC + '</button></div>';
+    + '<button type="button" class="sf-b" id="sfMic" aria-label="声でさがす" hidden>' + SVG_MIC + '</button>'
+    + '<button type="button" class="sf-b" id="sfNo" aria-label="やめる" hidden>' + SVG_X + '</button>'
+    + '<button type="button" class="sf-b sf-ok" id="sfOk" aria-label="これでさがす" hidden>' + SVG_OK + '</button></div>';
   const panel = document.createElement("div");
   panel.className = "sf-panel"; panel.id = "sfPanel"; panel.hidden = true;
   document.body.appendChild(panel);
@@ -300,21 +305,38 @@
   if(window.visualViewport){ const f = ()=>{ if(!box.hidden){ layoutPanel(); } }; visualViewport.addEventListener("resize", f); visualViewport.addEventListener("scroll", f); }
   window.addEventListener("resize", ()=>{ if(!panel.hidden) render(true); });
 
-  /* 音声入力（対応していない端末では、マイクを出しません） */
+  /* 音声入力（対応していない端末では、マイクを出しません）
+     話しおわったら、✓（これでさがす）か ✕（やめる）を押します。✓ を押すまでは、さがしません */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const okb = box.querySelector("#sfOk"), nob = box.querySelector("#sfNo");
   if(SR){
     mic.hidden = false;
-    let rec = null;
+    let rec = null, before = "", pending = false;
+    function voiceUi(on){
+      pending = on;
+      okb.hidden = nob.hidden = !on;
+      mic.hidden = on;
+      xb.hidden = on || !inp.value.trim();
+      mic.classList.toggle("on", on);
+      box.classList.toggle("sf-listen", on);
+      inp.placeholder = on ? "お話しください…" : "さがす（例：マルシェ・カレンダー）";
+    }
+    function stopRec(){ if(rec){ try{ rec.abort(); }catch(e){} rec = null; } }
     mic.addEventListener("click", ()=>{
-      if(rec){ try{ rec.stop(); }catch(e){} return; }
       try{
+        before = inp.value; closePanel();
         rec = new SR(); rec.lang = "ja-JP"; rec.interimResults = true; rec.maxAlternatives = 1;
-        rec.onresult = ev=>{ let s = ""; for(let i=0;i<ev.results.length;i++) s += ev.results[i][0].transcript; inp.value = s.replace(/[。、.,]/g, ""); later(); };
-        rec.onerror = ()=>{ showToast("マイクが使えませんでした（マイクの許可をご確認ください）"); };
-        rec.onend = ()=>{ rec = null; mic.classList.remove("on"); render(true); };
-        rec.start(); mic.classList.add("on");
-      }catch(e){ rec = null; showToast("この端末では、声での入力が使えないようです"); }
+        rec.onresult = ev=>{ let t = ""; for(let i=0;i<ev.results.length;i++) t += ev.results[i][0].transcript; inp.value = t.replace(/[。、.,]/g, ""); };
+        rec.onerror = ev=>{ if(ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")){ stopRec(); voiceUi(false); inp.value = before; showToast("マイクが使えませんでした（マイクの許可をご確認ください）"); } };
+        rec.onend = ()=>{ rec = null; };   /* 話しおわっても、✓ か ✕ を押すまで、そのままにします */
+        inp.value = ""; voiceUi(true);
+        rec.start();
+      }catch(e){ rec = null; voiceUi(false); inp.value = before; showToast("この端末では、声での入力が使えないようです"); }
     });
+    okb.addEventListener("click", ()=>{ stopRec(); voiceUi(false); if(inp.value.trim()) render(true); else showToast("声が聞きとれませんでした。もう一度お試しください"); });
+    nob.addEventListener("click", ()=>{ stopRec(); voiceUi(false); inp.value = before; xb.hidden = !inp.value.trim(); });
+    inp.addEventListener("input", ()=>{ if(pending){ stopRec(); voiceUi(false); } });   /* 手で打ちはじめたら、ふつうの入力にもどります */
+    inp.addEventListener("focus", ()=>{ if(pending){ /* 声のあいだは、さがしません */ } });
   }
 
   /* ログインしている方にだけ出します */
