@@ -9,14 +9,22 @@
    ・8秒、20秒と経つにつれて、ご案内の言葉が変わります
 ================================================================ */
 (function () {
-  var box = null, showTimer = null, tick = null, sec = 0, showing = false;
+  var box = null, showTimer = null, tick = null, sec = 0, showing = false, keepSub = false;
   /* 待っている間に、豆知識（Tips）の短い動画を流します（tips.js を、このファイルと同じ場所から読みます） */
   var tipsSrc = (document.currentScript && document.currentScript.src || "").replace(/loading\.js(\?.*)?$/, "tips.js");
-  var tipsPlayer = null;
-  function startTips() {
+  var tipsPlayer = null, tipsTimer = null;
+  /* delay を入れると、その時間（ミリ秒）あとから、ふわっと出します（ログインのとき用） */
+  function startTips(delay) {
     var host = document.getElementById("sklTips"); if (!host) return;
     stopTips();
+    if (delay) { tipsTimer = setTimeout(function () { tipsTimer = null; if (showing) beginTips(true); }, delay); return; }
+    beginTips(false);
+  }
+  function beginTips(fade) {
+    var host = document.getElementById("sklTips"); if (!host) return;
     host.style.display = "block";
+    if (fade) { host.style.opacity = "0"; host.style.transition = "opacity .6s ease"; setTimeout(function () { host.style.opacity = "1"; }, 30); }
+    else { host.style.opacity = "1"; host.style.transition = "none"; }
     document.getElementById("sklCard").classList.add("tips");
     var go = function () { if (showing && window.skyTips) tipsPlayer = window.skyTips.mount(host, { random: true, loop: true }); };
     if (window.skyTips) { go(); return; }
@@ -24,6 +32,7 @@
     var sc = document.createElement("script"); sc.id = "sklTipsJs"; sc.src = tipsSrc; sc.onload = go; document.head.appendChild(sc);
   }
   function stopTips() {
+    clearTimeout(tipsTimer); tipsTimer = null;
     if (tipsPlayer) { tipsPlayer.stop(); tipsPlayer = null; }
     var host = document.getElementById("sklTips"); if (host) { host.style.display = "none"; host.innerHTML = ""; }
     var card = document.getElementById("sklCard"); if (card) card.classList.remove("tips");
@@ -60,6 +69,7 @@
       + 'background:#6E5FB5;color:#fff;font-size:14px;font-weight:700;display:none;'
       + 'font-family:inherit;}'
       + '.skl-btn.show{display:inline-block;}'
+      + '.skl-card.big .skl-msg{font-size:17px;}'
       + '.skl-card.tips{max-width:360px;padding:22px 18px 18px;}'
       + '#sklTips{display:none;margin-top:16px;}';
     document.head.appendChild(css);
@@ -93,7 +103,7 @@
       var sub = document.getElementById("sklSub");
       if (!sub) return;
       /* 待つ時間が延びたら、ご案内を変えます */
-      if (sec === 6)  sub.textContent = "もう少しかかっています。そのままお待ちください🙏";
+      if (sec === 6 && !keepSub)  sub.textContent = "もう少しかかっています。そのままお待ちください🙏";
       if (sec === 14) sub.innerHTML = "処理に時間がかかっているか、アクセスが集中しています。<br>画面を閉じずにお待ちください🙏";
       if (sec === 28) sub.innerHTML = "時間がかかっています。<br>電波のよい場所だと、早く終わることがあります。";
     }, 500);
@@ -134,6 +144,23 @@
     startTips();
   };
 
+  /* ログインのとき：すぐ「照合しています」を出し、Tips は2.5秒あとから、ふわっと下に出します */
+  window.skyLoginWait = function (message, subMessage) {
+    clearTimeout(showTimer);
+    build();
+    showing = true;
+    keepSub = true;
+    document.getElementById("sklCard").className = "skl-card big";
+    document.getElementById("sklMsg").textContent = message || "ログイン情報を照合しています";
+    document.getElementById("sklSub").textContent = subMessage || "会員番号とパスコードを、確かめています";
+    document.getElementById("sklDots").textContent = "";
+    document.getElementById("sklBtn").className = "skl-btn";
+    box.classList.add("show");
+    clearInterval(tick);
+    startTick();
+    startTips(2500);
+  };
+
   /* ページを開くまで、ぐるぐるを出したままにします */
   window.skyGoTo = function (url, label) {
     window.skyLoading(label || "ひらいています", "もうすぐです");
@@ -169,6 +196,7 @@
   window.skyBusyEnd = function (key) { busy[key] = false; };
 
   window.skyLoadingDone = function () {
+    keepSub = false;
     clearTimeout(showTimer);
     clearInterval(tick);
     stopTips();

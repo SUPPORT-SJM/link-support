@@ -2355,7 +2355,7 @@ $("#lForm").addEventListener("submit", async e=>{
   if(!/^\d{4}$/.test(pin)){ msg(ERR.badpin); return; }
   msg("");
   const btn = $("#lGo"); btn.disabled = true;
-  if(typeof skyLoading === "function") skyLoading("ログインしています…");
+  if(typeof skyLoginWait === "function") skyLoginWait("ログイン情報を照合しています", "会員番号とパスコードを、確かめています"); else if(typeof skyLoading === "function") skyLoading("ログインしています…");
   try{
     if(!id){
       const r0 = await fetch(`${GAS_URL}?action=byEmail&email=${encodeURIComponent(email)}`);

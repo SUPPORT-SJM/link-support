@@ -266,7 +266,7 @@
     if (!/^\d{4}$/.test(pin)) { msg(ERR.badpin); return; }
     msg("");
     var btn = $("slLGo"); btn.disabled = true;
-    if (typeof skyLoading === "function") skyLoading("ログインしています…");
+    if (typeof skyLoginWait === "function") skyLoginWait("ログイン情報を照合しています", "会員番号とパスコードを、確かめています"); else if (typeof skyLoading === "function") skyLoading("ログインしています…");
     try {
       if (!id) {
         var r0 = await fetch(gasUrl() + "?action=byEmail&email=" + encodeURIComponent(email));
