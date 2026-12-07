@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<script src="config.js"></script>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>パスコードの再設定|Skyarc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="64x64" href="img/gcon-icon-64.png">
+<meta name="theme-color" content="#6E5FB5">
+<style>
+  :root{ --deep:#6E5FB5; --leaf:#4FB08C; --mist:#EDEAF9; --paper:#FBF8FE; --ink:#22322A; --line:#D9D3EE;
+         --grad:linear-gradient(150deg,#9A86E0 0%,#6E5FB5 45%,#5E8FD8 100%); }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:"Zen Kaku Gothic New",sans-serif;background:var(--grad);color:var(--ink);line-height:1.75;font-size:15.5px;min-height:100vh;padding:24px 16px 48px;}
+  .card{max-width:480px;margin:0 auto;background:#fff;border-radius:22px;padding:26px 22px 24px;box-shadow:0 14px 40px rgba(50,30,110,.28);}
+  h1{font-family:"Zen Maru Gothic",sans-serif;font-size:21px;color:var(--deep);margin-bottom:6px;}
+  .lead{font-size:14px;color:#5b5670;margin-bottom:18px;}
+  .f{margin-bottom:14px;}
+  label{display:block;font-weight:700;font-size:14px;margin-bottom:4px;}
+  input{width:100%;padding:13px 14px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);}
+  input:focus{outline:0;border-color:var(--deep);}
+  .hint{font-size:12.5px;color:#7a7590;margin-top:3px;}
+  button.main{width:100%;padding:15px;border:0;border-radius:14px;background:var(--grad);color:#fff;font:inherit;font-weight:900;font-size:16px;cursor:pointer;margin-top:6px;}
+  button.main:disabled{opacity:.5;}
+  .msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:14px;display:none;}
+  .msg.err{display:block;background:#FFF1F1;color:#B3261E;}
+  .msg.ok{display:block;background:#EAF7F1;color:#216E4E;}
+  .back{display:block;text-align:center;margin-top:18px;font-size:13.5px;color:var(--deep);}
+  a{color:var(--deep);}
+</style>
+</head>
+<body>
+<div class="card">
+  <!-- ① メールを送る -->
+  <section id="reqBox" hidden>
+    <h1>パスコードの再設定</h1>
+    <p class="lead">会員番号と、ご登録のメールアドレスを入れてください。新しいパスコードを決めるためのURLを、メールでお送りします。</p>
+    <div class="f"><label for="rId">会員番号</label><input id="rId" inputmode="numeric" autocomplete="off" placeholder="頭の「000」も含めて入力"></div>
+    <div class="f"><label for="rMail">ご登録のメールアドレス</label><input id="rMail" type="email" autocomplete="email" placeholder="example@mail.com"></div>
+    <button class="main" id="rGo" type="button">再設定のメールを送る</button>
+    <div class="msg" id="rMsg"></div>
+    <p class="hint" style="margin-top:14px;">※ Googleアカウントで登録した方は、この手続きは不要です。会員情報登録のページで、Googleで確認すると、パスコードを新しく決められます。</p>
+    <a class="back" href="touroku.html">← 会員情報登録にもどる</a>
+  </section>
+
+  <!-- ② 新しいパスコードを決める（メールのURLから） -->
+  <section id="setBox" hidden>
+    <h1>新しいパスコードを決める</h1>
+    <p class="lead">4桁の数字を、2回入れてください。</p>
+    <div class="f"><label for="nPin">新しいパスコード（4桁の数字）</label><input id="nPin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"></div>
+    <div class="f"><label for="nPin2">もう一度</label><input id="nPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"></div>
+    <button class="main" id="nGo" type="button">この内容で決める</button>
+    <div class="msg" id="nMsg"></div>
+  </section>
+
+  <!-- ③ 完了 -->
+  <section id="doneBox" hidden>
+    <h1>パスコードを変更しました</h1>
+    <p class="lead">新しいパスコードで、ログインできます。</p>
+    <a class="main" style="display:block;text-align:center;text-decoration:none;padding:15px;border-radius:14px;background:var(--grad);color:#fff;font-weight:900;" href="index.html">ホームへ</a>
+  </section>
+</div>
+
+<script>
+(function(){
+  const $ = (id)=>document.getElementById(id);
+  const token = new URLSearchParams(location.search).get("t") || "";
+  /* 合言葉は、アドレス欄に残さないように、読みとったらすぐ消します */
+  if(token){ try{ history.replaceState(null, "", location.pathname); }catch(e){} }
+  const ASK = '<a href="notices.html?tab=ask">問い合わせ</a>';
+  function say(el, kind, html){ el.className = "msg " + kind; el.innerHTML = html; }
+
+  async function post(params){
+    const r = await fetch(window.GAS_URL, { method:"POST", body:new URLSearchParams(params) });
+    return await r.json();
+  }
+
+  if(token){
+    $("setBox").hidden = false;
+    $("nGo").addEventListener("click", async ()=>{
+      const a = $("nPin").value.trim(), b = $("nPin2").value.trim(), m = $("nMsg");
+      if(!/^\d{4}$/.test(a)){ say(m, "err", "パスコードは、4桁の数字で入れてください"); return; }
+      if(a === "1111"){ say(m, "err", "「1111」は使えません。ほかの数字にしてください"); return; }
+      if(a !== b){ say(m, "err", "2回の入力が合っていません"); return; }
+      $("nGo").disabled = true; say(m, "ok", "変更しています…");
+      try{
+        const j = await post({ action:"pinResetDo", token:token, pin:a });
+        if(j && j.ok){ $("setBox").hidden = true; $("doneBox").hidden = false; return; }
+        const e = (j && j.error) || "";
+        say(m, "err", e === "badtoken" ? 'このURLは、もう使えません（30分をすぎたか、すでに使われました）。<a href="pin-reset.html">もう一度、メールを送る</a>'
+          : e === "pin1111" ? "「1111」は使えません。ほかの数字にしてください"
+          : e === "busy" ? "混み合っています。少し待って、もう一度お試しください"
+          : "変更できませんでした。もう一度お試しください。うまくいかないときは、" + ASK + "からご連絡ください");
+      }catch(err){ say(m, "err", "通信できませんでした。電波のよいところで、もう一度お試しください"); }
+      $("nGo").disabled = false;
+    });
+  }else{
+    $("reqBox").hidden = false;
+    $("rGo").addEventListener("click", async ()=>{
+      const id = $("rId").value.trim(), mail = $("rMail").value.trim(), m = $("rMsg");
+      if(!id){ say(m, "err", "会員番号を入れてください"); return; }
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ say(m, "err", "メールアドレスの形をご確認ください"); return; }
+      $("rGo").disabled = true; say(m, "ok", "送っています…");
+      try{
+        const j = await post({ action:"pinResetRequest", id:id, email:mail });
+        if(j && j.ok){
+          say(m, "ok", "ご入力のとおりに登録がある場合は、メールをお送りしました。<br>届かないときは、迷惑メールのフォルダもご確認ください。URLは30分のあいだ、1回だけ使えます。");
+        }else{
+          const e = (j && j.error) || "";
+          say(m, "err", e === "quota" ? "1日に対応できる上限を超えましたので、管理者に" + ASK + "してください。"
+            : e === "badinput" ? "会員番号とメールアドレスをご確認ください"
+            : "メールを送れませんでした。時間をおいてもう一度お試しください。うまくいかないときは、" + ASK + "からご連絡ください");
+        }
+      }catch(err){ say(m, "err", "通信できませんでした。電波のよいところで、もう一度お試しください"); }
+      setTimeout(()=>{ $("rGo").disabled = false; }, 4000);
+    });
+  }
+})();
+</script>
+</body>
+</html>

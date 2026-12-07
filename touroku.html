@@ -216,6 +216,7 @@
         <label>パスコード(4桁の数字) <span class="req">必須</span></label>
         <input type="password" id="inPin" name="new-pin" autocomplete="new-password" inputmode="numeric" maxlength="4" placeholder="数字4桁">
         <p class="hint" id="pinHint">Skyarcのサイト内で使うパスコードです</p>
+        <p class="hint" id="pinForgot" hidden><a href="pin-reset.html" style="color:inherit;">パスコードがわからない方はこちら</a>（メールで再設定できます）</p>
       </div>
       <div class="f" id="newPinWrap" hidden>
         <label>新しいパスコード(4桁の数字) <span class="hint" style="display:inline;">変えたい方だけ</span></label>
@@ -582,6 +583,9 @@ async function prefill(email){
         $("#inPin").placeholder = "今のパスコード（わすれた方は空欄でOK）";
         $("#pinHint").textContent = "パスコードをわすれた方は、空欄のままで大丈夫です（Googleで確認します）。新しく決めたい方は、下の「新しいパスコード」に入れてください";
       }else{
+        /* v1.2.194：サーバーのメール送信の許可がおわったら、次の1行を有効にします
+        $("#pinForgot").hidden = false;
+        */
         $("#inPin").placeholder = "今のパスコードを入力";
         $("#pinHint").textContent = "ご本人の確認のため、今のパスコードを入力してください（変更しない方も入力が必要です）";
       }
@@ -780,7 +784,7 @@ async function submitForm(){
         bademail:"メールアドレスの形をご確認ください",
         emailtaken:"このメールアドレスは、すでに別の会員番号でご登録いただいています。お心当たりがない場合は担当の方にご相談ください。",
         badpin:"パスコードは4桁の数字で入力してください",
-        wrongpin:"今のパスコードが合っていません。もう一度ご確認ください。わすれた場合は、担当の方にご相談ください。",
+        wrongpin:"今のパスコードが合っていません。もう一度ご確認ください。わからない場合は、担当の方にご相談ください。",
         missing:"入力内容をご確認ください"
       }[j.error] || "登録できませんでした。もう一度お試しください。", "err");
       return;
