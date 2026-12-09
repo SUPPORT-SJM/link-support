@@ -69,11 +69,14 @@ h2:nth-of-type(3n+3) .num{background:linear-gradient(135deg,#8fdc9f,#ffd96e)}
 .flow .st:nth-child(3){border-color:var(--sky-line)}.flow .st:nth-child(5){border-color:#bfe8c5}
 .flow .ar{align-self:center;color:#b79ad8;flex:none}
 .red{color:#e5384f;font-weight:700}
-.intro{margin:0 0 26px;font-size:16px;line-height:1.95;color:var(--ink)}
+.intro{margin:58px 0 26px;font-size:16px;line-height:1.95;color:var(--ink)}
 .memo{margin:4px 0 14px 0;background:#f1f7ff;border:2px dashed var(--sky-line);border-radius:22px;padding:14px 18px;font-size:15px;line-height:1.85}
 .memo b{display:block;color:#2f7fc4;margin-bottom:2px}
 .memo ul{margin:6px 0 0;padding-left:1.3em}
 .pill{display:inline-block;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;background:#ff9a3c;color:#fff;line-height:1.8}
+/* 動画 */
+.video{margin:22px 0 30px;border-radius:24px;overflow:hidden;border:2px solid var(--lav-line);background:#000;box-shadow:0 10px 26px rgba(150,130,200,.22)}
+.video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
 /* 画面の写真 */
 .shots{display:grid;gap:22px 18px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));justify-items:center;margin:26px 0 8px}
 .shots.one{grid-template-columns:1fr}
@@ -132,6 +135,13 @@ footer .rb{height:6px;border-radius:999px;background:var(--rainbow);max-width:22
  <div class="kicker">Skyarc LINKサポート</div>
  <h1>初めてこのサイトを使い始めた方へ</h1>
 </header>
+
+<section class="video" aria-label="Skyarc LINKサポートの使い方がわかる動画 入門編">
+ <video controls preload="none" playsinline poster="img/video-poster.jpg">
+  <source src="video/intro.mp4" type="video/mp4">
+  お使いのブラウザでは、動画を再生できません。
+ </video>
+</section>
 
 <section class="about" aria-label="Skyarcについて">
  <h2>Skyarcは、空にかかる虹</h2>
@@ -267,7 +277,7 @@ footer .rb{height:6px;border-radius:999px;background:var(--rainbow);max-width:22
   <div class="row me"><div class="av hiyo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-hiyo"/></svg></div><div class="col"><div class="nm">ひよこさん</div><div class="bub">ありがとうございます。やってみます！</div></div></div>
   <div class="row niji"><div class="av niji"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></div><div class="col"><div class="nm">虹野さん</div><div class="bub">ひよこさんが、一人でもLINKを自由に歩いていけるようになるために、チーム全体でもサポートしていきます。みんなで一緒に進んでいきましょう。</div></div></div>
 </div>
-<footer><div class="rb"></div>これは仮の下書きです。内容は、まだ確認中です。</footer>
+<footer><div class="rb"></div>この記事は、日々ブラッシュアップされています。</footer>
 </div>
 
 </body>
