@@ -27,6 +27,7 @@
   .qr img{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:8px;}
   .qr p{font-size:12.5px;color:#6E6890;line-height:1.7;margin-top:6px;}
   .msg{background:#fff;border:2px solid var(--c);border-radius:14px;padding:14px;font-size:14px;line-height:1.85;white-space:pre-wrap;word-break:break-all;}
+  .msg a{color:var(--c);font-weight:700;text-decoration:underline;word-break:break-all;}
   .copy{display:block;width:100%;margin-top:12px;border:none;border-radius:14px;padding:16px;background:linear-gradient(135deg,#8A7DD0,#6E5FB5);
         color:#fff !important;-webkit-text-fill-color:#fff;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(60,42,110,.22);}
   .copy.done{background:#3FA98A;}
@@ -92,7 +93,9 @@ ${URL_BLOG}
 わからないところがあれば、いつでも気軽に声をかけてくださいね😊
 これから、どうぞよろしくお願いします🌈`;
 const $ = (id)=>document.getElementById(id);
-$("msg").textContent = MESSAGE;
+/* 表示では、URLをタップして開けるようにします（コピーするのは、ふつうの文字のままです） */
+$("msg").innerHTML = MESSAGE.replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))
+  .replace(/https:\/\/[^\s<]+/g, u=>'<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>');
 $("copyBtn").addEventListener("click", async ()=>{
   let ok = false;
   try{ await navigator.clipboard.writeText(MESSAGE); ok = true; }
