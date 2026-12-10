@@ -27,9 +27,12 @@
     { ic:"💌", nm:"新規の方への最初のメッセージ",
       sub:"新しく入会した方に、このサイトを教える",
       url: up+"ikusei/first-message.html", need:"" },
-    { ic:"📖", nm:"使い方",
-      sub:"このサイトの使い方を、絵で見る",
-      url: up+"howto.html", need:"" },
+    /* v1.2.216：「使い方」は、押すと下にふたつ出る入れ子にしました（kids） */
+    { ic:"📖", nm:"使い方", need:"",
+      kids:[
+        { nm:"使い方 簡易版", sub:"このサイトの使い方を、絵で見る", url: up+"howto.html", match:"howto.html" },
+        { nm:"初めてサイトを使う人", url: up+"blog/start/", match:"/blog/start/" }
+      ] },
     { ic:"💡", nm:"Tips一覧",
       sub:"LINKの豆知識を、短い動画で見る",
       url: up+"tips.html", need:"" },
@@ -141,6 +144,17 @@
       + '.skym .sec{font-size:10.5px;font-weight:700;color:#9A93B0;letter-spacing:.06em;margin:14px 0 6px;}'
       + '.skym a.it{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:12px;'
       + 'font-size:14px;font-weight:500;color:#2A2438;text-decoration:none;}'
+      + '.skym button.it{width:100%;border:0;background:none;text-align:left;font-family:inherit;cursor:pointer;'
+      + 'display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:12px;font-size:14px;font-weight:500;color:#2A2438;}'
+      + '.skym button.it:active{background:#F0EDF9;}'
+      + '.skym button.it .ic{font-size:17px;width:23px;text-align:center;flex-shrink:0;}'
+      + '.skym button.it .tx{flex:1;line-height:1.5;}'
+      + '.skym button.it .ar{color:#C8C2DC;font-size:12px;flex-shrink:0;transition:transform .25s ease;}'
+      + '.skym button.it.on .ar{transform:rotate(90deg);}'
+      + '.skym .kids{max-height:0;opacity:0;overflow:hidden;margin-left:34px;border-left:2px solid #E6E1F4;padding-left:6px;'
+      + 'transition:max-height .3s ease,opacity .25s ease;}'
+      + '.skym .kids.on{max-height:220px;opacity:1;}'
+      + '.skym a.it.kid{padding:9px 11px;font-size:13.5px;}'
       + '.skym a.it:active{background:#F0EDF9;}'
       + '.skym a.it .ic{font-size:17px;width:23px;text-align:center;flex-shrink:0;}'
       + '.skym a.it .tx{flex:1;line-height:1.5;}'
@@ -227,6 +241,22 @@
           return;
         }
         if (!allowed(it.need, m)) return;
+        /* 押すと下に開く入れ子（使い方） */
+        if (it.kids) {
+          var kidNow = it.kids.some(function (k) { return here.indexOf(k.match) >= 0; });
+          buf += '<button type="button" class="it grp-t' + (kidNow ? " on" : "") + '" aria-expanded="' + (kidNow ? "true" : "false") + '">'
+               + '<span class="ic">' + it.ic + '</span><span class="tx">' + it.nm + '</span><span class="ar">›</span></button>'
+               + '<div class="kids' + (kidNow ? " on" : "") + '">';
+          it.kids.forEach(function (k) {
+            var kn = here.indexOf(k.match) >= 0;
+            buf += '<a class="it kid' + (kn ? " now" : "") + '" href="' + k.url + '">'
+                 + '<span class="tx">' + k.nm + (k.sub ? '<span class="sb">' + k.sub + '</span>' : "") + '</span>'
+                 + (kn ? '<span class="bd">いま</span>' : '<span class="ar">›</span>') + '</a>';
+          });
+          buf += '</div>';
+          shown++;
+          return;
+        }
         /* いま開いているページかどうかを、ファイル名で見比べます */
         var isNow = false;
         if (!it.ext) {
@@ -265,6 +295,16 @@
               + 'justify-content:center;margin-top:12px;font-weight:700;">🌱 ログインする</a>';
       }
       sheet.innerHTML = html;
+
+      /* 「使い方」を押すと、下に「簡易版」と「初めてサイトを使う人」が開きます */
+      Array.prototype.forEach.call(sheet.querySelectorAll(".grp-t"), function (t) {
+        t.addEventListener("click", function () {
+          var kids = t.nextElementSibling;
+          var on = t.classList.toggle("on");
+          if (kids) kids.classList.toggle("on", on);
+          t.setAttribute("aria-expanded", on ? "true" : "false");
+        });
+      });
 
       var vw = document.getElementById("skymView");
       if (vw) vw.addEventListener("click", function (e) {
