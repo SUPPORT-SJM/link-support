@@ -30,8 +30,8 @@
     /* v1.2.216：「使い方」は、押すと下にふたつ出る入れ子にしました（kids） */
     { ic:"📖", nm:"使い方", need:"",
       kids:[
-        { nm:"使い方 簡易版", sub:"このサイトの使い方を、絵で見る", url: up+"howto.html", match:"howto.html" },
-        { nm:"初めてサイトを使う人", url: up+"blog/start/", match:"/blog/start/" }
+        { nm:"使い方説明（簡易版）", sub:"このサイトの使い方を、絵で見る", url: up+"howto.html", match:"howto.html" },
+        { nm:"始めてサイトを使う方へ", url: up+"blog/start/", match:"/blog/start/" }
       ] },
     { ic:"💡", nm:"Tips一覧",
       sub:"LINKの豆知識を、短い動画で見る",
