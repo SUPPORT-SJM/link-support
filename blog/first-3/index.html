@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>初期サポート・続編（4つの必須イベント）</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+<style>
+/* 明るいパステルの単一テーマ（白地）。ダークモードには切り替えない。 */
+:root{
+  --bg:#ffffff; --ink:#4a3b4d; --sub:#7d6c82; --pink:#ff7fae; --pink-soft:#ffe3ee; --pink-line:#ffc2d9;
+  --yel-soft:#fff6d1; --yel-line:#ffdf85; --lav:#f5f0ff; --lav-line:#d9ccf7; --sky:#e6f4ff; --sky-line:#b7dcff;
+  --font:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+  --rainbow:linear-gradient(90deg,#ff8fa8,#ffb677,#ffe17a,#9fe0a4,#8fd0ff,#c3a4ff);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{background:#ffffff}
+body{margin:0;background:#ffffff;color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.9;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 72px;position:relative}
+.wrap::before{content:"";position:absolute;left:-16px;right:-16px;top:0;height:420px;z-index:-1;background:radial-gradient(ellipse at 15% 0,#fff0f6 0,transparent 60%),radial-gradient(ellipse at 90% 10%,#eef7ff 0,transparent 60%)}
+.hero{text-align:center;padding:8px 0 4px}
+.hero svg.sky{width:100%;max-width:440px;height:auto;display:block;margin:0 auto}
+.kicker{display:inline-block;background:#fff;border:2px solid var(--pink-line);color:#d9578a;border-radius:999px;padding:6px 24px;font-weight:700;font-size:clamp(14px,4.1vw,28px);line-height:1.5;margin:6px 0 10px;max-width:100%;text-wrap:balance}
+h1{font-size:clamp(14px,3.6vw,18px);line-height:1.4;margin:0 0 12px;text-wrap:balance;font-weight:700;color:#5b3d68}
+.lead{color:var(--sub);margin:0 auto 22px;font-size:16px;max-width:30em}
+.about{background:linear-gradient(135deg,#fff0f6,#f1f7ff 55%,#fffbe8);border:2px solid #fff;outline:2px solid var(--pink-line);outline-offset:-2px;border-radius:32px;padding:20px 22px;margin:0 0 22px;box-shadow:0 8px 24px rgba(255,140,180,.14)}
+.about h2{margin:0 0 6px;padding:0;border:0;font-size:18px;color:#d9578a}
+.about p{margin:0;font-size:16px}
+.notice{background:#fffdf6;border:2px dashed var(--yel-line);border-radius:26px;padding:16px 22px;font-size:15px;line-height:1.85;margin:0 0 26px}
+.notice b{display:block;margin-bottom:4px;color:#b98400;text-align:center;font-size:17px}
+.cast{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:0 0 18px}
+.cast div{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sub);background:#fff;border-radius:999px;padding:5px 16px 5px 6px;border:2px solid #f3e9f7}
+.toc{margin:0 0 6px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:14px;line-height:1.5}
+.toc a{display:block;color:#6a4b7a;text-decoration:none;background:#fff;border:2px solid var(--lav-line);border-radius:999px;padding:5px 14px}
+.toc li:nth-child(3n+1) a{border-color:var(--pink-line)}
+.toc li:nth-child(3n+2) a{border-color:var(--sky-line)}
+.toc a:hover{background:var(--lav)}
+h2{display:flex;align-items:center;gap:12px;font-size:clamp(20px,5.2vw,25px);line-height:1.45;margin:58px 0 20px;text-wrap:balance;font-weight:700;color:#5b3d68}
+h2 .num{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px;background:linear-gradient(135deg,#ff8fb3,#ffb677);box-shadow:0 4px 10px rgba(255,140,170,.35)}
+h2:nth-of-type(3n+2) .num{background:linear-gradient(135deg,#7fcfff,#a9a4ff)}
+h2:nth-of-type(3n+3) .num{background:linear-gradient(135deg,#8fdc9f,#ffd96e)}
+/* 吹き出し */
+.talk{display:flex;flex-direction:column;gap:20px}
+.row{display:flex;gap:10px;align-items:flex-start}
+.row.me{flex-direction:row-reverse}
+.av{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 3px 10px rgba(180,140,200,.3)}
+.av.niji{background:#ffe3ee}.av.hiyo{background:#fff1b8}
+.av svg{width:100%;height:100%;display:block}
+.col{min-width:0;max-width:calc(100% - 64px)}
+.me .col{display:flex;flex-direction:column;align-items:flex-end}
+.nm{font-size:13px;color:var(--sub);margin:0 8px 3px;line-height:1.4;font-weight:500}
+.bub{position:relative;padding:13px 18px;border-radius:24px;border:2px solid;overflow-wrap:anywhere;box-shadow:0 5px 14px rgba(190,150,210,.14)}
+.niji .bub{background:#fff;border-color:var(--pink-line);border-top-left-radius:8px}
+.me .bub{background:var(--yel-soft);border-color:var(--yel-line);border-top-right-radius:8px}
+.bub b{font-weight:700;background:linear-gradient(transparent 62%,#ffe3a3 62%)}
+/* ここまでのまとめ */
+.sum{background:var(--lav);border:2px dashed var(--lav-line);border-radius:30px;padding:18px 22px 20px;margin:30px 0 4px}
+.sum h3{margin:0 0 10px;font-size:16px;color:#7a56b3;font-weight:700}
+.sum h3::before{content:"★ ";color:#ffb347}
+.sum ul,.sum ol{margin:0;padding-left:1.3em}
+.sum li{margin:2px 0}
+.sum p{margin:8px 0 0;font-size:15px;color:var(--sub)}
+.flow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:6px 0 0}
+.flow .st{flex:1 1 130px;min-width:0;background:#fff;border:2px solid var(--pink-line);border-radius:999px;padding:8px 12px;text-align:center;font-weight:700;font-size:15px;line-height:1.5}
+.flow .st:nth-child(3){border-color:var(--sky-line)}.flow .st:nth-child(5){border-color:#bfe8c5}
+.flow .ar{align-self:center;color:#b79ad8;flex:none}
+.red{color:#e5384f;font-weight:700}
+.intro{margin:58px 0 26px;font-size:16px;line-height:1.95;color:var(--ink)}
+.memo{margin:4px 0 14px 0;background:#f1f7ff;border:2px dashed var(--sky-line);border-radius:22px;padding:14px 18px;font-size:15px;line-height:1.85}
+.memo b{display:block;color:#2f7fc4;margin-bottom:2px}
+.memo ul{margin:6px 0 0;padding-left:1.3em}
+.pill{display:inline-block;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;background:#ff9a3c;color:#fff;line-height:1.8}
+/* 動画 */
+.video{margin:22px 0 30px;border-radius:24px;overflow:hidden;border:2px solid var(--lav-line);background:#000;box-shadow:0 10px 26px rgba(150,130,200,.22)}
+.video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+/* 画面の写真 */
+.shots{display:grid;gap:22px 18px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));justify-items:center;margin:26px 0 8px}
+.shots.one{grid-template-columns:1fr}
+.shot{margin:0;width:100%;max-width:250px;text-align:center}
+.phone{position:relative;border:6px solid #fff;border-radius:34px;box-shadow:0 10px 28px rgba(160,130,220,.3),0 0 0 2px #eadfff;background:#fff}
+.phone img{display:block;width:100%;height:auto;border-radius:28px}
+.shot figcaption{font-size:14px;line-height:1.7;color:var(--sub);margin:14px auto 0;max-width:250px}
+.shot figcaption b{color:#d9578a}
+.ring{position:absolute;transform:translate(-50%,-50%);border-radius:999px;border:3px solid #ff5f9e;box-shadow:0 0 0 4px rgba(255,95,158,.2);pointer-events:none}
+.ring .tag{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;line-height:1}
+.ring .tag.b{bottom:100%;margin-bottom:8px}
+.ring .tag.a{top:100%;margin-top:8px}
+.tag i{font-style:normal;display:block;font-size:12.5px;font-weight:700;line-height:1;color:#fff;background:#ff5f9e;border-radius:999px;padding:5px 10px;box-shadow:0 3px 8px rgba(255,95,158,.4)}
+@media (prefers-reduced-motion:no-preference){
+ html{scroll-behavior:smooth}
+ .ring{animation:pulse 1.8s ease-in-out infinite}
+ @keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(255,95,158,.2)}50%{box-shadow:0 0 0 9px rgba(255,95,158,.08)}}
+}
+.deki{background:linear-gradient(160deg,#fff4f9,#f1f8ff 60%,#f6fff3);border:2px solid #fff;outline:2px solid var(--sky-line);outline-offset:-2px;border-radius:34px;padding:20px 14px 14px;margin:26px 0 8px;box-shadow:0 10px 26px rgba(120,160,230,.14)}
+.deki-h{text-align:center;margin-bottom:4px}
+.deki-t{display:block;font-weight:700;font-size:20px;color:#d9578a;line-height:1.5}
+.deki-s{display:block;font-size:14px;color:var(--sub);line-height:1.6}
+.deki .shots{margin-top:16px}
+/* サイトへのボタン */
+.go{margin:52px 0 0;text-align:center}
+.go a{display:inline-block;max-width:100%;box-sizing:border-box;padding:16px 24px;border-radius:999px;background:linear-gradient(135deg,#ff8fb4,#ffa56e);color:#fff;font-weight:700;text-wrap:balance;font-size:clamp(14px,4vw,20px);line-height:1.5;text-decoration:none;box-shadow:0 10px 22px rgba(255,130,150,.32)}
+.go a:hover{filter:brightness(1.05)}
+.go a:active{transform:translateY(1px)}
+footer{margin-top:56px;font-size:13px;color:var(--sub);text-align:center}
+footer .rb{height:6px;border-radius:999px;background:var(--rainbow);max-width:220px;margin:0 auto 14px}
+@media (max-width:480px){body{font-size:16px}.bub{padding:12px 15px}.av{width:46px;height:46px}.col{max-width:calc(100% - 58px)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+ <defs>
+  <symbol id="face-niji" viewBox="0 0 100 100"><image href="../start/img/face-niji.png" x="0" y="0" width="100" height="100"/></symbol>
+  <symbol id="face-hiyo" viewBox="0 0 100 100"><image href="../start/img/face-hiyo.png" x="0" y="0" width="100" height="100"/></symbol>
+  <symbol id="cloud" viewBox="0 0 120 60"><path d="M22 52a16 16 0 0 1 2-32 22 22 0 0 1 42-6 20 20 0 0 1 30 14 14 14 0 0 1 2 24z" fill="#fff"/></symbol>
+ </defs>
+</svg>
+
+<div class="wrap">
+<header class="hero">
+ <svg class="sky" viewBox="0 0 440 252" role="img" aria-label="空にかかる虹と、雲の上の虹野さんとひよこさん">
+  <g fill="none" stroke-linecap="round" stroke-width="13">
+   <path d="M50 190A170 170 0 0 1 390 190" stroke="#ffb3c4"/>
+   <path d="M64 190A156 156 0 0 1 376 190" stroke="#ffd0a0"/>
+   <path d="M78 190A142 142 0 0 1 362 190" stroke="#fff0a0"/>
+   <path d="M92 190A128 128 0 0 1 348 190" stroke="#bfeec4"/>
+   <path d="M106 190A114 114 0 0 1 334 190" stroke="#a9dcff"/>
+   <path d="M120 190A100 100 0 0 1 320 190" stroke="#d3bcff"/>
+  </g>
+  <g fill="#ffd45e"><path d="M215 60l4 9 10 1-7.500 7 2 10-8.500-5-8.500 5 2-10-7.500-7 10-1z" transform="translate(-4 8) scale(.9)"/></g>
+  <g opacity=".9"><path d="M110 40l3 6 6 .8-4.500 4 1.200 6-5.700-3-5.700 3 1.200-6-4.500-4 6-.8z" fill="#ffc0d6"/><path d="M330 44l3 6 6 .8-4.500 4 1.200 6-5.700-3-5.700 3 1.200-6-4.500-4 6-.8z" fill="#bfe0ff"/></g>
+  <g style="filter:drop-shadow(0 6px 8px rgba(150,170,230,.35))"><use href="#cloud" x="4" y="150" width="190" height="95"/><use href="#cloud" x="246" y="150" width="190" height="95"/><use href="#cloud" x="150" y="186" width="140" height="48"/></g>
+  <svg x="36" y="92" width="108" height="108" viewBox="0 0 100 100"><use href="#face-niji"/></svg>
+  <svg x="296" y="92" width="108" height="108" viewBox="0 0 100 100"><use href="#face-hiyo"/></svg>
+ </svg>
+ <div class="kicker">入会直後のフォロー｜1の3</div>
+ <h1>初期サポート・続編（4つの必須イベント）</h1>
+</header>
+
+<div class="cast">
+  <div><span class="av hiyo" style="width:38px;height:38px"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-hiyo"/></svg></span>ひよこさん（入会したばかりの会員）</div>
+  <div><span class="av niji" style="width:38px;height:38px"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></span>虹野さん（初期サポートする会員）</div>
+</div>
+
+<div class="talk">
+<div class="row niji"><div class="av niji"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></div><div class="col"><div class="nm">虹野さん</div><div class="bub">説明を受けたときなどに、「優先順位を上げて、最初にやっておいたほうがいい4つのこと」や、「最初にロードマップがあるので、その通りに進んでみてください」と言われたと思います。それを早くやることで、どうなるのか。準備できていると、どうなるのか。そのお話をしていきますね。</div></div></div>
+<div class="row me"><div class="av hiyo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-hiyo"/></svg></div><div class="col"><div class="nm">ひよこさん</div><div class="bub">わかりました。お願いします。</div></div></div>
+</div>
+<h2><span class="num">1</span>ユーザーサポート会</h2>
+<div class="talk">
+<div class="row niji"><div class="av niji"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></div><div class="col"><div class="nm">虹野さん</div><div class="bub">1つ目は、ユーザーサポート会というものがあります。ご自身のプロフィールや、事業の載せ方を教えてくれます。転校初日に、学校案内をしてもらうイメージですね。ここで、最低限の使い方とルールやマナーを覚えられるので、その後の活動が、とてもやりやすくなります。</div></div></div>
+</div>
+<h2><span class="num">2</span>LINKセミナー</h2>
+<div class="talk">
+<div class="row niji"><div class="av niji"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></div><div class="col"><div class="nm">虹野さん</div><div class="bub">2つ目は、LINKセミナーです。せっかくLINKに入ったなら、LINKのことを知っている人たちがいる場所なので、その人たちと、共通の話題、共通の好きなところがあったら、よくないですか？</div></div></div>
+<div class="row me"><div class="av hiyo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-hiyo"/></svg></div><div class="col"><div class="nm">ひよこさん</div><div class="bub">確かに。</div></div></div>
+<div class="row niji"><div class="av niji"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></div><div class="col"><div class="nm">虹野さん</div><div class="bub">野球好きの人たちが集まる場所で、ご自身の事業や講座など、広げたいものを伝えたいときに、サッカーの話をしながら言っても、仲良くなれないじゃないですか。野球の知識や、その人たちがどんな話をしたら楽しめるかに絡めて、ご自身の夢ややりたいこと、事業のPRをすると思うんです。</div></div></div>
+<div class="row me"><div class="av hiyo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-hiyo"/></svg></div><div class="col"><div class="nm">ひよこさん</div><div class="bub">確かにそうですね。</div></div></div>
+<div class="row niji"><div class="av niji"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></div><div class="col"><div class="nm">虹野さん</div><div class="bub">だとしたら、LINKセミナーを5種類コンプリートするだけで、LINKの中の、LINK好きの人たち、LINKの良さを分かっている人たちへの、PRの仕方が、より分かります。そして、LINKというコミュニティの理念も分かるので、とても大切なセミナーです。全部受けても、8時間ちょっとです。大学生がアルバイトで1日分働いたのと、同じくらいの時間ですよね。</div></div></div>
+<div class="row me"><div class="av hiyo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-hiyo"/></svg></div><div class="col"><div class="nm">ひよこさん</div><div class="bub">そうですね。</div></div></div>
+<div class="row niji"><div class="av niji"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></div><div class="col"><div class="nm">虹野さん</div><div class="bub">大学生の1日のアルバイトで稼げるお金は、1万円くらいかなと思います。そのくらいの労働で、もし、ひよこさんの事業が広がって、売上が10倍になるとしたら、その8時間、使いたくないですか？</div></div></div>
+<div class="row me"><div class="av hiyo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-hiyo"/></svg></div><div class="col"><div class="nm">ひよこさん</div><div class="bub">使いたいです。</div></div></div>
+<div class="row niji"><div class="av niji"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></div><div class="col"><div class="nm">虹野さん</div><div class="bub">ぜひ、コンプリートしましょう。</div></div></div>
+<div class="row me"><div class="av hiyo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-hiyo"/></svg></div><div class="col"><div class="nm">ひよこさん</div><div class="bub">わかりました。楽しみです。</div></div></div>
+</div>
+<h2><span class="num">3</span>グルコン</h2>
+<div class="talk">
+<div class="row niji"><div class="av niji"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></div><div class="col"><div class="nm">虹野さん</div><div class="bub">3つ目は、LINKを活用している人に、話を聞きに行ける、という話です。ひよこさんは、LINKを使い始めたばかりじゃないですか。なので、分からないことが、きっとたくさんあると思います。分からないことはたくさんあるけれど、なるべく早く、活用できるようにもなりたいじゃないですか。</div></div></div>
+<div class="row me"><div class="av hiyo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-hiyo"/></svg></div><div class="col"><div class="nm">ひよこさん</div><div class="bub">はい、その通りです。</div></div></div>
+<div class="row niji"><div class="av niji"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></div><div class="col"><div class="nm">虹野さん</div><div class="bub">だとしたら、もう活用できている人に、じっくり話を聞ける時間があったら、よくないですか？</div></div></div>
+<div class="row me"><div class="av hiyo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-hiyo"/></svg></div><div class="col"><div class="nm">ひよこさん</div><div class="bub">とてもいいですね。</div></div></div>
+<div class="row niji"><div class="av niji"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></div><div class="col"><div class="nm">虹野さん</div><div class="bub">だとしたら、これから話す3つ目の、グループコンサル、略してグルコンが、すごく良い時間になります。絶対に受けたほうがいいですよ。グルコンは、実際にLINKを活用して、大きなグループを作って、バリバリ集客できている会員さんの話が聞ける場です。たとえば、バスケ部に入って、シュートがうまく打てないとします。そこで、カリスマキャプテンや、伝説の部長が、直々にシュートを教えてくれたら、嬉しくないですか？</div></div></div>
+<div class="row me"><div class="av hiyo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-hiyo"/></svg></div><div class="col"><div class="nm">ひよこさん</div><div class="bub">嬉しいですね。</div></div></div>
+<div class="row niji"><div class="av niji"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></div><div class="col"><div class="nm">虹野さん</div><div class="bub">なので、グルコンに行くときは、その時間を最大限に活用してほしいので、引率の先輩が、必ず来てくれます。急に部長さんに会いに行くのは、緊張するじゃないですか。だからこそ、受ける前に、どんな質問をしたらいいか、時間を最大限に活用するための準備をする時間と、受けた後に、じゃあ何をしていきましょうか、という作戦会議をする時間。この両方をまとめて、時間を空けて参加すると、グルコンの効果が最大限に発揮できます。ぜひ、その時間も空けて、一緒に参加しましょう。一緒に夢を叶える時間にしましょう。</div></div></div>
+<div class="row me"><div class="av hiyo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-hiyo"/></svg></div><div class="col"><div class="nm">ひよこさん</div><div class="bub">わかりました。調整します。</div></div></div>
+</div>
+<h2><span class="num">4</span>チーム交流会</h2>
+<div class="talk">
+<div class="row niji"><div class="av niji"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></div><div class="col"><div class="nm">虹野さん</div><div class="bub">4つ目です。ひよこさんも、LINKを活用して、ご自身のやりたいことを叶えていきたいと思うんですけど、ずっと一人でやっていくよりも、仲間が協力してくれたら、嬉しくないですか？</div></div></div>
+<div class="row me"><div class="av hiyo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-hiyo"/></svg></div><div class="col"><div class="nm">ひよこさん</div><div class="bub">協力してもらえたら、嬉しいです。</div></div></div>
+<div class="row niji"><div class="av niji"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></div><div class="col"><div class="nm">虹野さん</div><div class="bub">だとしたら、これから話すチーム交流会に、定期的に参加していくことも、とても大事です。LINKの中でいうと、クラスメートみたいな位置づけのメンバーが、オンラインで交流する場です。ご自身の事業のPRもできますし、その人の夢を聞いたり、いろんな人の価値観に触れたりもできます。みんな、この交流の環境で、自分を磨くこともできる。そんな時間を作れる場所なんです。同じ商品を売っている人でも、知らない人と、仲のいい人、どちらから買いたくなりますか？</div></div></div>
+<div class="row me"><div class="av hiyo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-hiyo"/></svg></div><div class="col"><div class="nm">ひよこさん</div><div class="bub">仲のいい人のほうがいいです。</div></div></div>
+<div class="row niji"><div class="av niji"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></div><div class="col"><div class="nm">虹野さん</div><div class="bub">ですよね。なので、いろんな人と仲良くなっておくことが、ひよこさんの事業が売りやすくなることにつながります。そういう人は、応援したくなるので、その先の仲間のことも、応援したくなります。交流会に定期的に出ていくことは、とても大事なことです。</div></div></div>
+</div>
+<h2><span class="num">★</span>最後に</h2>
+<div class="talk">
+<div class="row niji"><div class="av niji"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></div><div class="col"><div class="nm">虹野さん</div><div class="bub">この4つを、早くコンプリートしたほうが、圧倒的に、ひよこさんのやりたいことにつながると思いませんか？</div></div></div>
+<div class="row me"><div class="av hiyo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-hiyo"/></svg></div><div class="col"><div class="nm">ひよこさん</div><div class="bub">そうですね。つながりそうです。</div></div></div>
+<div class="row niji"><div class="av niji"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#face-niji"/></svg></div><div class="col"><div class="nm">虹野さん</div><div class="bub">「鉄は熱いうちに打て」と言うじゃないですか。いま、この4つの日程を、パパッと決めちゃいましょう。どうしても難しい日程などは、相談に乗りますので、一緒に考えましょう。</div></div></div>
+</div>
+
+<footer><div class="rb"></div>この記事は、日々ブラッシュアップされています。</footer>
+</div>
+
+</body>
+</html>
