@@ -725,7 +725,7 @@ const TREE = [
     /* v1.2.106：名前を「サポートトーク集」に変更。トークの丸を足した（中身はおいおい。今は工事中） */
     {ic:"📘", nm:"サポート\nトーク集", g:"sup", kids:[
       {ic:"🤝", nm:"入会直後の\nフォローの仕方", g:"sup", url:B+"first-support/sup-follow-talk.html"},
-      {ic:"💭", nm:"懸念解消\nトーク集", g:"sup", url:B+"first-support/kenen-talk.html"},
+      {ic:"💭", nm:"懸念解消\nトーク集", g:"sup", wip:true, wipMsg:"ただいま工事中（準備中）です。<br>できあがったら、またお伝えします。"},
       {ic:"🎉", nm:"セレモニー\n導員トーク", g:"sup", wip:true},
       {ic:"🎯", nm:"フォーカス\nトーク例", g:"sup", wip:true}
     ]},
@@ -1231,7 +1231,7 @@ function tap(n, e){
     return;
   }
   /* v1.2.081：まだできていない丸は、工事中のお知らせだけを出します */
-  if(it.wip){ openNote({ title:"🚧 " + it.nm.replace(/\n/g, ""), html:"<p>ただいま工事中です。<br>できあがるまで、しばらくお待ちください。</p>", noGo:true }, ""); return; }
+  if(it.wip){ openNote({ title:"🚧 " + it.nm.replace(/\n/g, ""), html:"<p>"+(it.wipMsg||"ただいま工事中です。<br>できあがるまで、しばらくお待ちください。")+"</p>", noGo:true }, ""); return; }
   /* 説明のある丸：先に説明を出して、「〇〇に申し込む」でシートを開きます */
   if(it.note && NOTES[it.note]){
     const url = linkOf(it);
