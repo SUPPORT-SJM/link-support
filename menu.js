@@ -149,12 +149,17 @@
       + '.skym button.it:active{background:#F0EDF9;}'
       + '.skym button.it .ic{font-size:17px;width:23px;text-align:center;flex-shrink:0;}'
       + '.skym button.it .tx{flex:1;line-height:1.5;}'
-      + '.skym button.it .ar{color:#C8C2DC;font-size:12px;flex-shrink:0;transition:transform .25s ease;}'
-      + '.skym button.it.on .ar{transform:rotate(90deg);}'
-      + '.skym .kids{max-height:0;opacity:0;overflow:hidden;margin-left:34px;border-left:2px solid #E6E1F4;padding-left:6px;'
+      + '.skym button.it .tri{font-size:10px;color:#8C84A8;margin:0 -4px 0 -5px;flex-shrink:0;transition:transform .25s ease;}'
+      + '.skym button.it.on .tri{transform:rotate(90deg);}'
+      + '.skym .kids{max-height:0;opacity:0;overflow:hidden;margin:0 0 2px 24px;'
       + 'transition:max-height .3s ease,opacity .25s ease;}'
       + '.skym .kids.on{max-height:220px;opacity:1;}'
-      + '.skym a.it.kid{padding:9px 11px;font-size:13.5px;}'
+      + '.skym a.it.kid{position:relative;padding:9px 11px 9px 30px;font-size:13.5px;}'
+      + '.skym a.it.kid::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:#D6CFEC;}'
+      + '.skym a.it.kid::after{content:"";position:absolute;left:0;top:50%;width:18px;height:2px;margin-top:-1px;background:#D6CFEC;}'
+      + '.skym a.it.kid:last-child::before{bottom:auto;height:50%;width:18px;background:none;'
+      + 'border-left:2px solid #D6CFEC;border-bottom:2px solid #D6CFEC;border-bottom-left-radius:9px;}'
+      + '.skym a.it.kid:last-child::after{display:none;}'
       + '.skym a.it:active{background:#F0EDF9;}'
       + '.skym a.it .ic{font-size:17px;width:23px;text-align:center;flex-shrink:0;}'
       + '.skym a.it .tx{flex:1;line-height:1.5;}'
@@ -245,7 +250,7 @@
         if (it.kids) {
           var kidNow = it.kids.some(function (k) { return here.indexOf(k.match) >= 0; });
           buf += '<button type="button" class="it grp-t' + (kidNow ? " on" : "") + '" aria-expanded="' + (kidNow ? "true" : "false") + '">'
-               + '<span class="ic">' + it.ic + '</span><span class="tx">' + it.nm + '</span><span class="ar">›</span></button>'
+               + '<span class="ic">' + it.ic + '</span><span class="tri">▶</span><span class="tx">' + it.nm + '</span></button>'
                + '<div class="kids' + (kidNow ? " on" : "") + '">';
           it.kids.forEach(function (k) {
             var kn = here.indexOf(k.match) >= 0;
