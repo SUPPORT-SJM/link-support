@@ -35,10 +35,10 @@
     if (ov) return;
     var css = document.createElement("style");
     css.textContent = ''
-      + '#skyLoginOv{display:none;position:fixed;inset:0;z-index:9999;background:rgba(30,22,52,.45);align-items:center;justify-content:center;padding:16px;}'
+      + '#skyLoginOv{display:none;position:fixed;inset:0;z-index:9999;background:rgba(30,22,52,.45);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px calc(16px + env(safe-area-inset-bottom));}'
       + '#skyLoginOv.show{display:flex;}'
       + '#skyLoginOv *{box-sizing:border-box;font-family:inherit;}'
-      + '#skyLoginOv .sl-card{position:relative;background:#fff;border-radius:24px;padding:24px 20px 20px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(30,22,52,.3);max-height:calc(100vh - 32px);overflow-y:auto;color:#2A2438;}'
+      + '#skyLoginOv .sl-card{position:relative;background:#fff;border-radius:24px;padding:24px 20px 20px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(30,22,52,.3);margin:auto;color:#2A2438;}'
       + '#skyLoginOv h3{margin:0 0 4px;font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:20px;text-align:center;color:#2A2438;}'
       + '#skyLoginOv .sl-lead{margin:0 0 18px;text-align:center;font-size:13px;color:#7A7390;}'
       + '#skyLoginOv .sl-x{position:absolute;top:10px;right:12px;width:36px;height:36px;border-radius:50%;border:none;background:#F0EDF9;color:#7A7390;font-size:18px;cursor:pointer;}'
