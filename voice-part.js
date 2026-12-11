@@ -74,7 +74,7 @@
     stopRec();
     if (cur) { var b = cur.btn; if (b) b.classList.remove("on"); }
     cur = null;
-    if (bar) bar.classList.remove("show");
+    if (bar) bar.classList.remove("show"); document.body.style.paddingBottom = "";
   }
 
   function finish(ok) {
@@ -109,7 +109,7 @@
       rec.onend = function () { if (cur) cur.rec = null; };   /* 話しおわっても、✓ か ✕ を押すまで、そのままにします */
       cur.rec = rec;
       inp.value = ""; say("お話しください…", true);
-      it.btn.classList.add("on"); bar.classList.add("show");
+      it.btn.classList.add("on"); bar.classList.add("show"); document.body.style.paddingBottom = "84px";
       rec.start();
     } catch (e) {
       var before = cur && cur.before; if (cur) inp.value = before;

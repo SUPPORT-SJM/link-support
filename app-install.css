@@ -76,7 +76,7 @@ body.ai-arrow-on .ai-next{margin-bottom:26px;}   /* 下の矢印と重ならな�
 
 /* v1.2.136 「ブラウザで開く」を押したときの確認（LINKサポート・LINKポータル共通） */
 .ai-ask{position:fixed;inset:0;z-index:2147483000;background:rgba(40,30,70,.45);display:flex;align-items:center;justify-content:center;padding:16px;}
-.ai-ask-box{background:#fff;border-radius:18px;max-width:360px;width:100%;padding:20px 16px 14px;text-align:center;box-shadow:0 12px 36px rgba(40,30,70,.3);}
+.ai-ask-box{max-height:calc(var(--sky-vh,100vh) - 32px);overflow-y:auto;background:#fff;border-radius:18px;max-width:360px;width:100%;padding:20px 16px 14px;text-align:center;box-shadow:0 12px 36px rgba(40,30,70,.3);}
 .ai-ask-t{font-size:16px;font-weight:900;line-height:1.55;color:var(--ink);}
 .ai-ask-m{font-size:15px;line-height:1.8;color:#4A4560;margin:4px 0 16px;}
 .ai-ask-back{display:block;text-decoration:none;border-radius:14px;padding:14px 10px;background:linear-gradient(135deg,var(--c2),var(--c));color:#fff;font-size:16px;font-weight:900;box-shadow:0 4px 12px rgba(60,42,110,.25);}

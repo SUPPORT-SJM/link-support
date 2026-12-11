@@ -126,7 +126,7 @@
       /* パソコンでは、押したボタンの近く（右側）にまとめます */
       + '.skym{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;'
       + 'padding:8px 15px calc(env(safe-area-inset-bottom) + 22px);transform:translateY(100%);'
-      + 'transition:.32s cubic-bezier(.4,0,.2,1);z-index:8002;max-height:86vh;overflow-y:auto;'
+      + 'transition:.32s cubic-bezier(.4,0,.2,1);z-index:8002;max-height:calc(var(--sky-vh,100vh)*.86);overflow-y:auto;'
       + 'font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;}'
       + '.skym.on{transform:none;}'
       /* 画面が広いときは、右側に寄せて読みやすい幅にします */

@@ -68,7 +68,7 @@
   /* アクセス解析 */
   #statsModal{display:none;position:fixed;inset:0;z-index:78;background:rgba(30,26,50,.55);align-items:center;justify-content:center;padding:16px;}
   #statsModal.show{display:flex;}
-  .st-card{background:#fff;border-radius:18px;width:100%;max-width:620px;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 14px 50px rgba(0,0,0,.3);}
+  .st-card{background:#fff;border-radius:18px;width:100%;max-width:620px;max-height:calc(var(--sky-vh,100vh)*0.88);display:flex;flex-direction:column;box-shadow:0 14px 50px rgba(0,0,0,.3);}
   .st-head{padding:20px 22px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
   .st-head h3{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;color:var(--deep);font-size:17px;}
   .st-head select{padding:6px 11px;border-radius:999px;border:1.5px solid var(--line);font-size:12px;font-family:inherit;}
@@ -197,7 +197,7 @@
     .head.headFlow .wrap{padding-right:62px;}
     /* ▼ メニュー で出すボタン類の入れもの（上の帯の下にくっついて出ます） */
     .headDrop{display:none;position:absolute;left:0;right:0;top:100%;background:var(--deep);padding:4px 0 12px;
-      max-height:65vh;overflow-y:auto;box-shadow:0 10px 22px rgba(0,0,0,.28);}
+      max-height:calc(var(--sky-vh,100vh)*0.65);overflow-y:auto;box-shadow:0 10px 22px rgba(0,0,0,.28);}
     .headDrop .wrap{padding-right:16px;}
     /* 「自分の会員情報を編集する」と「▼ メニュー／▲ とじる」は、折り返さずに1行に並べます */
     .selfLine{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-top:6px;max-width:calc(100vw - 94px);}   /* 右上のメニューのボタンにかからない幅まで */
@@ -269,7 +269,7 @@
   /* 個人詳細モーダル */
   #detailModal{display:none;position:fixed;inset:0;z-index:70;background:rgba(30,26,50,.55);align-items:center;justify-content:center;padding:16px;}
   #detailModal.show{display:flex;}
-  .dm-card{background:#fff;border-radius:18px;width:100%;max-width:560px;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 14px 50px rgba(0,0,0,.3);}
+  .dm-card{background:#fff;border-radius:18px;width:100%;max-width:560px;max-height:calc(var(--sky-vh,100vh)*0.88);display:flex;flex-direction:column;box-shadow:0 14px 50px rgba(0,0,0,.3);}
   .dm-head{padding:20px 22px 14px;border-bottom:1px solid var(--line);}
   .dm-head h3{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;color:var(--deep);font-size:17px;}
   .dm-head .sub{font-size:12px;color:#77748A;margin-top:2px;}
@@ -296,7 +296,7 @@
   /* 担当系列えらぶモーダル */
   #scopeModal{display:none;position:fixed;inset:0;z-index:60;background:rgba(30,26,50,.55);align-items:center;justify-content:center;padding:18px;}
   #scopeModal.show{display:flex;}
-  .sm-card{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:460px;max-height:82vh;overflow-y:auto;box-shadow:0 14px 50px rgba(0,0,0,.3);}
+  .sm-card{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:460px;max-height:calc(var(--sky-vh,100vh)*0.82);overflow-y:auto;box-shadow:0 14px 50px rgba(0,0,0,.3);}
   .sm-card h3{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;color:var(--deep);font-size:16px;margin-bottom:2px;}
   .sm-card .who{font-size:12px;color:#77748A;margin-bottom:14px;}
   .sm-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px;}
@@ -321,7 +321,7 @@
   /* 会員の登録・編集 */
   #memModal{display:none;position:fixed;inset:0;z-index:75;background:rgba(30,26,50,.55);align-items:center;justify-content:center;padding:16px;}
   #memModal.show{display:flex;}
-  .mm-card{background:#fff;border-radius:18px;width:100%;max-width:460px;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 14px 50px rgba(0,0,0,.3);}
+  .mm-card{background:#fff;border-radius:18px;width:100%;max-width:460px;max-height:calc(var(--sky-vh,100vh)*0.88);display:flex;flex-direction:column;box-shadow:0 14px 50px rgba(0,0,0,.3);}
   .mm-head{padding:20px 22px 14px;border-bottom:1px solid var(--line);}
   .mm-head h3{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;color:var(--deep);font-size:17px;}
   .mm-head .sub{font-size:11.5px;color:#77748A;margin-top:2px;}
@@ -347,7 +347,7 @@
   /* パスコード再設定 */
   #pinModal{display:none;position:fixed;inset:0;z-index:80;background:rgba(30,26,50,.6);align-items:center;justify-content:center;padding:18px;}
   #pinModal.show{display:flex;}
-  .pm-card{background:#fff;border-radius:20px;padding:26px 22px;width:100%;max-width:390px;box-shadow:0 14px 50px rgba(0,0,0,.3);max-height:88vh;overflow-y:auto;}
+  .pm-card{background:#fff;border-radius:20px;padding:26px 22px;width:100%;max-width:390px;box-shadow:0 14px 50px rgba(0,0,0,.3);max-height:calc(var(--sky-vh,100vh)*0.88);overflow-y:auto;}
   .pm-card h3{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:17px;margin-bottom:4px;text-align:center;}
   .pm-card .pm-lead{font-size:12px;margin-bottom:18px;text-align:center;line-height:1.7;}
   .pm-step{font-size:12px;font-weight:700;margin-bottom:7px;}
@@ -372,7 +372,7 @@
 #reqModal{display:none;position:fixed;inset:0;z-index:76;background:rgba(30,26,50,.55);
   align-items:center;justify-content:center;padding:16px;}
 #reqModal.show{display:flex;}
-#reqModal .sheet{background:#fff;border-radius:18px;width:100%;max-width:460px;max-height:88vh;
+#reqModal .sheet{background:#fff;border-radius:18px;width:100%;max-width:460px;max-height:calc(var(--sky-vh,100vh)*0.88);
   overflow-y:auto;padding:20px 18px 16px;box-shadow:0 14px 50px rgba(0,0,0,.3);}
 #reqModal h3{font-size:17px;font-weight:900;color:#4A3F7A;margin-bottom:6px;}
 #reqModal .mm-lead{font-size:12.5px;color:#6A6480;line-height:1.9;margin-bottom:14px;}
@@ -383,7 +383,7 @@
 #bulkModal{display:none;position:fixed;inset:0;z-index:77;background:rgba(30,26,50,.55);
   align-items:center;justify-content:center;padding:16px;}
 #bulkModal.show{display:flex;}
-#bulkModal .sheet{background:#fff;border-radius:18px;width:100%;max-width:760px;max-height:90vh;
+#bulkModal .sheet{background:#fff;border-radius:18px;width:100%;max-width:760px;max-height:calc(var(--sky-vh,100vh)*0.9);
   overflow-y:auto;padding:20px 18px 16px;box-shadow:0 14px 50px rgba(0,0,0,.3);}
 #bulkModal h3{font-size:17px;font-weight:900;color:#4A3F7A;margin-bottom:6px;}
 #bulkModal .lead{font-size:12.5px;color:#6A6480;line-height:1.9;margin-bottom:12px;}
@@ -418,7 +418,7 @@
 /* 系列のつながり */
 #evbModal{display:none;position:fixed;inset:0;z-index:79;background:rgba(30,26,50,.55);align-items:center;justify-content:center;padding:14px;}
 #evbModal.show{display:flex;}
-#evbModal .sheet{background:#fff;border-radius:18px;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;padding:20px 18px;}
+#evbModal .sheet{background:#fff;border-radius:18px;width:100%;max-width:640px;max-height:calc(var(--sky-vh,100vh)*0.92);overflow-y:auto;padding:20px 18px;}
 #evbModal h3{font-size:16px;font-weight:900;color:#4A3F7A;margin-bottom:6px;}
 #evbModal h4{font-size:14px;font-weight:900;color:#4A3F7A;margin-bottom:4px;}
 #evbModal .lead{font-size:12.5px;color:#6A6480;line-height:1.9;margin-bottom:10px;}
@@ -447,7 +447,7 @@
 #evbModal .ev-msg.ok{display:block;background:#EAF7F0;color:#2F7A5C;}
 #lnkModal{display:none;position:fixed;inset:0;z-index:79;background:rgba(30,26,50,.55);align-items:center;justify-content:center;padding:14px;}
 #lnkModal.show{display:flex;}
-#lnkModal .sheet{background:#fff;border-radius:18px;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;padding:20px 18px;}
+#lnkModal .sheet{background:#fff;border-radius:18px;width:100%;max-width:640px;max-height:calc(var(--sky-vh,100vh)*0.92);overflow-y:auto;padding:20px 18px;}
 #lnkModal h3{font-size:16px;font-weight:900;color:#4A3F7A;margin-bottom:6px;}
 #lnkModal h4{font-size:14px;font-weight:900;color:#4A3F7A;margin-bottom:4px;}
 #lnkModal .lead{font-size:12.5px;color:#6A6480;line-height:1.9;margin-bottom:10px;}
@@ -478,7 +478,7 @@
 #lnkModal .ln-none{color:#B3352F;font-weight:700;}
 #treeModal{display:none;position:fixed;inset:0;z-index:79;background:rgba(30,26,50,.55);align-items:center;justify-content:center;padding:14px;}
 #treeModal.show{display:flex;}
-#treeModal .sheet{background:#fff;border-radius:18px;width:100%;max-width:720px;max-height:92vh;overflow-y:auto;padding:20px 18px;}
+#treeModal .sheet{background:#fff;border-radius:18px;width:100%;max-width:720px;max-height:calc(var(--sky-vh,100vh)*0.92);overflow-y:auto;padding:20px 18px;}
 #treeModal h3{font-size:16px;font-weight:900;color:#4A3F7A;margin-bottom:6px;}
 #treeModal .lead{font-size:12.5px;color:#6A6480;line-height:1.9;margin-bottom:10px;}
 #treeModal .tr-root{font-weight:900;color:#3B3550;font-size:14px;padding:8px 10px;background:#F0EDF9;border-radius:10px;margin-top:6px;}
@@ -619,7 +619,7 @@
   .ssmsg{font-size:13px;font-weight:700;margin-top:6px;min-height:1em;}
   .ssmsg.ok{color:#2F7A5C;} .ssmsg.err{color:#B3352F;}
   .ss-modal .sheet.wide{max-width:980px;}
-  .reptbl{overflow:auto;max-height:55vh;border:1px solid #E1DCF2;border-radius:10px;margin-top:8px;}
+  .reptbl{overflow:auto;max-height:calc(var(--sky-vh,100vh)*0.55);border:1px solid #E1DCF2;border-radius:10px;margin-top:8px;}
   .reptbl table{border-collapse:collapse;font-size:12px;white-space:nowrap;}
   .reptbl th{position:sticky;top:0;background:#EDEAF9;color:#4A3F7A;padding:6px 8px;text-align:left;border-bottom:1px solid #DCD6F2;}
   .reptbl td{padding:5px 8px;border-bottom:1px solid #F0EDF9;}
@@ -635,7 +635,7 @@
   .idlechk input{width:14px;height:14px;margin:0;}
   .ss-modal{display:none;position:fixed;inset:0;z-index:70;background:rgba(30,26,50,.55);align-items:center;justify-content:center;padding:14px;}
   .ss-modal.show{display:flex;}
-  .ss-modal .sheet{background:#fff;border-radius:18px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;padding:20px 18px;}
+  .ss-modal .sheet{background:#fff;border-radius:18px;width:100%;max-width:460px;max-height:calc(var(--sky-vh,100vh)*0.9);overflow-y:auto;padding:20px 18px;}
   .ss-modal h3{font-size:16px;font-weight:900;color:#4A3F7A;}
   .ss-modal .who2{font-size:12.5px;color:#7A7390;margin-bottom:10px;}
   .ss-modal label{display:block;font-size:12px;font-weight:700;color:#4A3F7A;margin:10px 0 4px;}
@@ -983,7 +983,7 @@
 </div>
 
 <div id="bkCol" style="display:none;position:fixed;inset:0;z-index:97;background:rgba(30,26,50,.55);align-items:center;justify-content:center;padding:18px;">
-  <div style="background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px 18px;text-align:center;max-height:90vh;overflow:auto;">
+  <div style="background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px 18px;text-align:center;max-height:calc(var(--sky-vh,100vh)*0.9);overflow:auto;">
     <div style="font-size:11px;color:#9A93B0;margin-bottom:4px;">列の確認 <span id="bkColStep"></span></div>
     <h3 style="font-size:16px;font-weight:900;color:#4A3F7A;margin-bottom:10px;">この列は、どの項目ですか？</h3>
     <p id="bkColHead" style="font-size:13.5px;color:#4A4560;line-height:1.8;margin-bottom:10px;word-break:break-all;"></p>

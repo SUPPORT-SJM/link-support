@@ -8,8 +8,23 @@
      変わらないときは、URLの後ろに ?v=196 などを付けて開いてください
 ================================================================ */
 
+/* ---------------- ⓪ 画面の高さ（iPhoneの下のバーに隠れない） ----------------
+   iPhoneのSafariは、ふつうの「100vh」が下のバーまで含んだ高さになり、
+   ウィンドウの下のボタンがバーの裏に隠れて押せなくなります。
+   そこで「いま実際に見えている高さ」を --sky-vh に入れ、ウィンドウの高さはこれで決めます */
+(function () {
+  function setVh() {
+    var vv = window.visualViewport, h = vv ? vv.height * (vv.scale || 1) : window.innerHeight;
+    if (h) document.documentElement.style.setProperty("--sky-vh", Math.round(h) + "px");
+  }
+  setVh();
+  window.addEventListener("resize", setVh);
+  window.addEventListener("orientationchange", setVh);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", setVh);
+})();
+
 /* ---------------- ① バージョン ---------------- */
-window.SKY_VERSION = "v1.2.247";
+window.SKY_VERSION = "v1.2.248";
 window.SKY_VERSION_DATE = "2026/12/10";
 
 /* ---------------- ② GASのURL ----------------
@@ -338,7 +353,7 @@ window.skyDebug = (function () {
       + '@media (prefers-reduced-motion: reduce){#skyDbgBtn.adm,#skyDbgBtn.cus{animation:none;}}'
       + '#skyDbgOv{display:none;position:fixed;inset:0;z-index:9700;background:rgba(30,26,50,.55);align-items:center;justify-content:center;padding:14px;}'
       + '#skyDbgOv.show{display:flex;}'
-      + '#skyDbgOv .c{background:#fff;border-radius:18px;width:100%;max-width:410px;max-height:calc(100vh - 28px);overflow:auto;padding:18px 16px;color:#3E3A50;'
+      + '#skyDbgOv .c{background:#fff;border-radius:18px;width:100%;max-width:410px;max-height:calc(var(--sky-vh,100vh) - 28px);overflow:auto;padding:18px 16px;color:#3E3A50;'
       +   'font-family:inherit;box-shadow:0 14px 40px rgba(0,0,0,.3);text-align:left;}'
       + '#skyDbgOv h3{font-size:16px;font-weight:900;color:#3C3557;margin:0 0 4px;}'
       + '#skyDbgOv .s{font-size:11.5px;color:#77748A;line-height:1.7;margin:0 0 8px;}'
@@ -690,7 +705,7 @@ window.skyView = (function () {
     var st = document.createElement("style"); st.id = "skyViewCss";
     st.textContent =
       '#skyView{position:fixed;inset:0;z-index:9500;background:rgba(30,26,50,.5);display:flex;align-items:center;justify-content:center;padding:16px;}'
-      + '#skyView .vc{background:#fff;border-radius:22px;width:100%;max-width:380px;max-height:90vh;overflow-y:auto;padding:20px 18px 16px;'
+      + '#skyView .vc{background:#fff;border-radius:22px;width:100%;max-width:380px;max-height:calc(var(--sky-vh,100vh)*0.9);overflow-y:auto;padding:20px 18px 16px;'
       + 'box-shadow:0 16px 50px rgba(0,0,0,.3);color:#2A2438;font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;}'
       + '#skyView h3{margin:0 0 4px;text-align:center;font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:19px;color:#4A3F7A;}'
       + '#skyView .ld{margin:0 0 14px;text-align:center;font-size:12.5px;color:#7A7390;}'

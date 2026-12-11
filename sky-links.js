@@ -51,7 +51,7 @@
 #sklAll .skl-allfoot{flex:none;padding:10px 16px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid #E3E8F0}
 #sklAll .skl-allfoot button{display:block;width:100%;padding:12px;border-radius:12px;border:2px solid #CFD8DC;background:#fff;color:#455A64;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
 #sklConf{position:fixed;inset:0;z-index:99999;background:rgba(20,25,60,.45);display:flex;align-items:center;justify-content:center;padding:16px}
-#sklConf .p{background:#fff;border-radius:16px;max-width:360px;width:100%;padding:16px;font-size:15px;line-height:1.7}
+#sklConf .p{max-height:calc(var(--sky-vh,100vh) - 32px);overflow-y:auto;background:#fff;border-radius:16px;max-width:360px;width:100%;padding:16px;font-size:15px;line-height:1.7}
 #sklConf .r{display:flex;gap:8px;margin-top:12px}
 #sklConf button{flex:1;border-radius:12px;padding:11px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
 `;
