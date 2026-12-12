@@ -20,9 +20,6 @@
   .hero h1{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-size:20px;font-weight:900;color:#3A3060;margin:8px 0 6px;line-height:1.5;}
   .hero p{font-size:13.5px;color:#4A4560;line-height:1.85;}
   .hero .only{font-size:12.5px;color:#8A6D00;margin-top:4px;}
-  .steps{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:13.5px;line-height:1.8;}
-  .steps b{color:var(--c);}
-  .steps small{display:block;font-size:12px;color:var(--sub);line-height:1.7;margin:0 0 4px 1.5em;}
   .qr{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px 10px;margin-top:14px;text-align:center;}
   .qr img{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:8px;}
   .qr p{font-size:12.5px;color:#6E6890;line-height:1.7;margin-top:6px;}
@@ -32,10 +29,6 @@
         color:#fff !important;-webkit-text-fill-color:#fff;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(60,42,110,.22);}
   .copy.done{background:#3FA98A;}
   .hint{font-size:12px;color:var(--sub);text-align:center;margin-top:8px;line-height:1.7;}
-  .zoom{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin-top:14px;}
-  .zoom h2{font-size:14px;font-weight:700;color:var(--c);margin-bottom:6px;}
-  .zoom p{font-size:13px;line-height:1.8;}
-  .zoom .say{background:var(--mist);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px;line-height:1.85;}
   .verTag{display:block;text-align:center;font-size:10.5px;color:#B5AFC8;margin-top:22px;font-family:monospace;}
 </style>
 </head>
@@ -47,47 +40,28 @@
     <p>新しくLINKに登録された方に、<br>このメッセージを送ってあげてください。</p>
     <p class="only">※ Skyarc専用です</p>
   </div>
-  <div class="steps">
-    <b>①</b> 下のメッセージをコピーして、LINEで送る<br>
-    <small>目の前の方には、下のQRコードを読みとってもらえます</small>
-    <b>②</b> 2つのサイトを、ホーム画面に置いてもらう<br>
-    <b>③</b> 置けたら、使い方の記事を見てもらう
-  </div>
   <div class="msg" id="msg"></div>
   <button class="copy" id="copyBtn">📋 メッセージをコピーする</button>
   <p class="hint" id="hint">コピーしたら、LINEのトークに貼りつけて送ってください</p>
-  <!-- このサイト（app.html）のQRコード：目の前の方には、スマホで読みとってもらえます -->
+  <!-- v1.2.255：使い方の記事（blog/start/）のQRコード：目の前の方には、スマホで読みとってもらえます -->
   <div class="qr">
-    <img src="../img/app-qr.png" alt="Skyarc LINKサポートのQRコード（app.html）" width="592" height="592">
+    <img src="../img/blog-start-qr.png" alt="使い方の記事（初めてこのサイトを使い始めた方へ）のQRコード" width="592" height="592">
     <p>📱 目の前にいる方には、このQRコードを<br>スマホのカメラで読みとってもらえます</p>
-  </div>
-  <div class="zoom">
-    <h2>📱 Zoomを、スマホ1台で受けている方には</h2>
-    <p>Zoomを開いたまま、ホーム画面に置いてもらいます。次のように伝えてください。</p>
-    <div class="say">「Zoomは開いたままで大丈夫です。<br>ホーム画面に追加できたら、Zoomに戻ってきてください。」</div>
   </div>
   <span class="verTag"></span>
 </div>
 <script>
 /* 送るメッセージ（ここを書きかえると、文面が変わります） */
-const URL_APP = "https://support-sjm.github.io/link-support/app.html";
+/* v1.2.255：最初に送るのは、使い方の記事（動画つき）のURLだけにしました */
 const URL_BLOG = "https://support-sjm.github.io/link-support/blog/start/";
-const MESSAGE = `🎉 LINKへのご登録、おめでとうございます！🎉
+const MESSAGE = `🎉 LINKへのご登録、お楽しみ様です！🎉
 
 Skyarcの仲間として、これから一緒に楽しく活動していきましょう✨
 
-活動の土台を支える「お助けツール」を2つお渡しします🎁
-
-① Skyarc LINKサポート
-② LINKポータル
-
-下のURLをタップして、2つともスマートフォンのホーム画面にアイコンとして置いてください📱
-画面の案内どおりに進めるだけで、かんたんに置けます👌
+まずはこちらの記事を読んで、動画を見てみてください📖
+活動の土台を支えるサイトの使い方が分かるので、そのまま活用できる流れに乗っていってくださいね👌
 
 👇こちらをタップ
-${URL_APP}
-
-置けたら、使い方がわかる記事もどうぞ📖
 ${URL_BLOG}
 
 わからないところがあれば、いつでも気軽に声をかけてくださいね😊
