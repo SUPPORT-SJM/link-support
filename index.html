@@ -317,6 +317,7 @@ body.on-mine .top{padding-right:120px;}   /* v1.2.177：あなた専用ページ
 
 /* 申し込みの前の説明 */
 .sheet .card.note h3{margin:0 30px 12px;}
+#taskTitle{word-break:keep-all;overflow-wrap:anywhere;}   /* v1.2.252：言葉の途中ではなく、名前の改行の位置で折り返します（入りきらないときだけ途中で折り返します） */
 .nbody p{margin:0 0 10px;font-size:14px;line-height:1.85;color:var(--ink);}
 .nbody ul{margin:-4px 0 10px;padding-left:1.3em;font-size:14px;line-height:1.85;}
 .nbody .koui{background:#FFF6E5;border-radius:12px;padding:10px 12px;}
@@ -1318,7 +1319,9 @@ function flowWhere(){ return path.map(p=>p.nm.replace(/\n/g,"")).join(" › "); 
 function openTask(it){
   const done = !!FLOW[it.task];
   $("#taskWhere").textContent = flowWhere();
-  $("#taskTitle").textContent = it.ic + " " + it.nm.replace(/\n/g,"");
+  /* v1.2.252：見出しは、丸の名前の改行の位置（言葉の切れ目）で折り返します。1行に収まるときは1行のまま */
+  const tt = $("#taskTitle"); tt.textContent = it.ic + "\u00A0";
+  it.nm.split("\n").forEach((w,i)=>{ if(i) tt.appendChild(document.createElement("wbr")); tt.appendChild(document.createTextNode(w)); });
   let h = it.note2 ? `<p>${it.note2}</p>` : '';
   /* 名前のルール：「理解しました」にチェックしないと、この先が使えません */
   if(it.nameRule && !it.pass) h += '<div class="frule"><span>LINKで活動するために各種オープンチャットに入るときは、ご自身のお名前を<br><b>「名前／チーム名／系列名」</b><br>にします。文字数が多くなりすぎるときは、チーム名を省いて<br><b>「名前／系列名」</b><br>だけでも大丈夫です。</span><label class="frule-ok"><input type="checkbox" id="fRule"><b>理解しました</b></label></div><div id="fGate" class="fgate off">';
