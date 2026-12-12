@@ -190,6 +190,8 @@
     align-items:center;gap:12px;max-width:536px;margin:0 auto;
   }
   #installBanner.show{display:flex;}
+  /* v1.2.251：下に「さがす」欄があるときは、そのすぐ上に出して「追加する」と「×」が隠れないようにします */
+  body.sf-bottom #installBanner,body.sfb-pad #installBanner{bottom:calc(84px + env(safe-area-inset-bottom));}
   #installBanner img{width:44px;height:44px;border-radius:12px;flex-shrink:0;}
   #installBanner .ib-t{flex:1;line-height:1.5;}
   #installBanner .ib-t b{font-family:"Zen Maru Gothic",sans-serif;font-size:14px;color:var(--green-deep);display:block;}
@@ -205,7 +207,7 @@
     background:var(--ink);color:var(--white);font-size:13px;line-height:1;
   }
   #installModal{
-    display:none;position:fixed;inset:0;z-index:60;
+    display:none;position:fixed;inset:0;z-index:8100; /* v1.2.251：「さがす」欄やメニューの丸より手前に出して、いちばん下の「とじる」が隠れないようにします */
     background:rgba(20,40,30,.6);align-items:flex-end;justify-content:center;
   }
   #installModal.show{display:flex;}
