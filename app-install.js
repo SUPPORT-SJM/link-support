@@ -144,6 +144,10 @@
       + `<p class="ai-small">${dev === "ios" ? "Safari" : "Chrome"}などの、ふつうのブラウザで開きます。目の前にいない方には、このボタンを押してもらいます。</p>`;
   }
   const qrBlock = (lead)=>`<div class="ai-qr"><div id="aiQr"></div><p>${lead}</p></div>`;
+  /* v1.2.253：自分のスマホのふつうのブラウザ（iPhoneのSafari・AndroidのChromeなど）で開いたときは、
+     自分が置くための手順をいちばん上に出し、「ブラウザで開く」ボタンとQRコードは下の「ほかの方に教えるとき」にまとめます。
+     LINEなどのアプリの中で開いたときと、ほかの端末のタブを見ているときは、今までどおりボタンとQRが上です */
+  const tellBlock = (dev)=> '<p class="ai-lead ai-tell"><b>ほかの方に教えるとき</b></p>' + openBtn(dev) + qrBlock(qrLead);
   /* v1.2.131：どの端末のタブでも「ブラウザで開く」→「QRコード」→「その端末での置き方」の順に出します
      （目の前の人にはQRを読んでもらう／目の前にいない人には開くボタンを押してもらう） */
   const qrLead = "目の前の方には、このQRコードをスマホのカメラで読みとってもらうと、このページが開きます";
@@ -163,16 +167,18 @@
   function panelAndroid(){
     const top = openBtn("android") + qrBlock(qrLead);
     if(!isAndroid) return top + stepsAndroid;
+    if(isInApp) return top + stepsAndroid;   /* LINEなどの中：先にふつうのブラウザで開き直していただくので、ボタンが上 */
+    const tell = tellBlock("android");      /* v1.2.253：自分のスマホなので、手順が上・教えるためのボタンとQRは下 */
     if(installed){
-      return top + `<div class="ai-done">✅ ホーム画面に「${esc(C.name)}」のアイコンができました</div>`
-        + '<p class="ai-lead">これからは、ホーム画面のアイコンを押すだけで開けます。</p>';
+      return `<div class="ai-done">✅ ホーム画面に「${esc(C.name)}」のアイコンができました</div>`
+        + '<p class="ai-lead">これからは、ホーム画面のアイコンを押すだけで開けます。</p>' + tell;
     }
     if(deferred){
-      return top + `<button class="ai-big" id="aiInstall">📲 ホーム画面に追加する</button>`
+      return `<button class="ai-big" id="aiInstall">📲 ホーム画面に追加する</button>`
         + '<p class="ai-lead">押すと「インストールしますか？」と出ます。<br>「<b>インストール</b>」を押すと、ホーム画面にアイコンができます。</p>'
-        + stepsAndroid;
+        + stepsAndroid + tell;
     }
-    return top + stepsAndroid + '<p class="ai-small">すでに追加ずみのときは、ホーム画面のアイコンから開けます。</p>';
+    return stepsAndroid + '<p class="ai-small">すでに追加ずみのときは、ホーム画面のアイコンから開けます。</p>' + tell;
   }
 
   /* v1.2.140：Safariのボタンを指す「⬇」は、ホーム画面のアイコンから開いているとき（Safariのボタンがない）は出しません */
@@ -199,11 +205,11 @@
     }
     if(isIOS26){
       /* iOS 26 のSafari：右下の「・・・」→「共有」→「その他」→「ホーム画面に追加」→「追加」 */
-      return top + '<p class="ai-lead">iPhoneは、画面の右下のボタンから追加します。</p>' + stepsIOS26
+      return '<p class="ai-lead">iPhoneは、画面の右下のボタンから追加します。</p>' + stepsIOS26 + tellBlock("ios")   /* v1.2.253：手順が上 */
         + arrowIf('<div class="ai-arrow ai-arrow-r" aria-hidden="true">⬇︎</div>');
     }
     /* iOS 18 までのSafari */
-    return top + '<p class="ai-lead">iPhoneは、画面の下のボタンから追加します。</p>' + stepsIOS18
+    return '<p class="ai-lead">iPhoneは、画面の下のボタンから追加します。</p>' + stepsIOS18 + tellBlock("ios")   /* v1.2.253：手順が上 */
       + arrowIf('<div class="ai-arrow" aria-hidden="true">⬇︎</div>');
   }
 

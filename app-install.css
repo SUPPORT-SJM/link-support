@@ -84,3 +84,5 @@ body.ai-arrow-on .ai-next{margin-bottom:26px;}   /* 下の矢印と重ならな�
 .ai-ask-back{display:block;text-decoration:none;border-radius:14px;padding:14px 10px;background:linear-gradient(135deg,var(--c2),var(--c));color:#fff;font-size:16px;font-weight:900;box-shadow:0 4px 12px rgba(60,42,110,.25);}
 .ai-ask-go{display:block;text-decoration:none;margin-top:10px;border-radius:14px;padding:12px 10px;background:var(--mist);color:var(--c);font-size:14px;font-weight:700;}
 .ai-ask-x{margin-top:10px;border:none;background:none;color:var(--sub);font-family:inherit;font-size:13px;padding:6px 12px;cursor:pointer;}
+/* v1.2.253：自分のスマホで開いたとき、下にまとめた「ほかの方に教えるとき」の区切り */
+.ai-panel .ai-lead.ai-tell{margin-top:22px;padding-top:14px;border-top:1.5px dashed #D9D4E8;}
