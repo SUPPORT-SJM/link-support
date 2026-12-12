@@ -17,6 +17,8 @@ body{font-family:"Zen Kaku Gothic New",sans-serif;background:#FCFBFF;color:#2A24
 .wrap{max-width:420px;margin:0 auto}
 .back-btn{display:inline-flex;align-items:center;gap:6px;color:#6E5FB5;font-size:13px;font-weight:700;text-decoration:none;margin-bottom:14px}
 h1{font-family:"Zen Maru Gothic",sans-serif;font-size:19px;font-weight:900;color:#4A3D8F;text-align:center;margin-bottom:4px}
+/* v1.2.249：右上の「ホーム」「メニュー」の丸と題名が重ならないように、題名をボタンの下から始めます */
+h1{margin-top:calc(env(safe-area-inset-top) + 34px)}
 .lead{font-size:13px;color:#7A7390;text-align:center;line-height:1.8;margin-bottom:14px}
 #player{background:#fff;border:1px solid #E4E0F0;border-radius:18px;padding:12px;box-shadow:0 4px 14px rgba(60,42,110,.08);margin-bottom:16px}
 .list{display:flex;flex-direction:column;gap:8px}
