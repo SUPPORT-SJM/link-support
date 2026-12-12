@@ -472,7 +472,8 @@ body.on-mine .top{padding-right:120px;}   /* v1.2.177：あなた専用ページ
     <button type="button" id="pageBack" style="margin-top:10px;padding:12px;border-radius:12px;border:2px solid #CFD8DC;background:#fff;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer">← もどる</button>
   </div>
 </div>
-<div class="sheet" id="sheet" hidden>
+<!-- v1.2.250：登録の画面は、右上の「ホーム」「メニュー」の丸より上に出して、丸が欄や「とじる×」に重ならないようにします（ほかの画面と同じ高さ） -->
+<div class="sheet" id="sheet" style="z-index:8100;" hidden>
   <div class="card" role="dialog" aria-labelledby="jTitle">
     <button type="button" class="close" id="jClose" aria-label="とじる">×</button>
     <div id="jBody">
@@ -1013,6 +1014,12 @@ const ORBIT = { rx: 112, ry: 102, sec: 16 };      /* 月の通り道の大きさ
 const ORBIT_RY0 = 102;   /* 月の通り道の、もともとのたての大きさ */
 const STAGE_PAD = 60;    /* いちばん下の小さな丸の名前のための余白 */
 const RY_MIN = 185;      /* 輪をたてに縮めるときの下限（これより小さいと丸どうしが重なります） */
+/* v1.2.250：幅430以下のスマホ（iPhone・Galaxyなど）では、丸をひとまわり小さくします（大きい丸は0.82倍、小さい丸は0.8倍）。
+   そのぶん輪もたてに縮められるので、下の「さがす」欄の高さも引いて、1画面に収まりやすくします */
+var BSC = 1, TSC = 1;
+const RY_MIN_SP = 135;   /* 丸が小さいときの、輪のたての下限（写真のiPhoneの高さで、いちばん下の段が「さがす」欄にかからない大きさ） */
+function setBubScale(){ const sp = (window.innerWidth || 999) <= 430; BSC = sp ? .82 : 1; TSC = sp ? .8 : 1; }
+setBubScale();
 function homesPair(n){
   W = Math.min(stage.clientWidth || 360, 440);
   /* まん中のアカウントと、そのまわりの月（いまは2つ）をのぞいた数が、まわりの輪の丸の数です */
@@ -1028,9 +1035,12 @@ function homesPair(n){
   if(ft) ft.classList.add("inStage");
   /* 下の文字は丸の場所の下の余白に重なるので、はみ出すのは「2行ぶん − 50」だけです（バージョンの文字が入る前でも2行ぶんで考えます） */
   const footH = Math.max((ft ? Math.max(ft.offsetHeight, 44) : 44) - 50, 0);
-  const avail = (window.innerHeight || 800) - stTop - footH - 8;
-  const ryFit = (avail - STAGE_PAD - 150) / 2;
-  const ry = Math.max(Math.min(ryWant, ryFit), RY_MIN);
+  setBubScale();
+  const sfB = BSC < 1 && document.body.classList.contains("sf-bottom") ? document.querySelector(".sfind") : null;   /* スマホのときだけ */
+  const sfH = sfB ? sfB.offsetHeight : 0;   /* v1.2.250：下の「さがす」欄の高さ */
+  const avail = (window.innerHeight || 800) - stTop - footH - 8 - sfH;
+  const ryFit = (avail - STAGE_PAD*BSC - 150*BSC) / 2;
+  const ry = Math.max(Math.min(ryWant, ryFit), BSC < 1 ? RY_MIN_SP : RY_MIN);
   /* 輪がたてに縮んだぶん、月の通り道も少しだけ小さくします */
   ORBIT.ry = Math.round(ORBIT_RY0 * Math.max(Math.min(ry / ryWant, 1), .8));
   const up0 = 0;   /* v1.2.147：アカウントは元の場所にもどしました（あなた専用の丸は、月の通り道の外へ） */
@@ -1040,9 +1050,9 @@ function homesPair(n){
     const a = -Math.PI/2 + i*2*Math.PI/ring;
     pts.push([Math.cos(a)*rx, Math.sin(a)*ry]);
   }
-  H = Math.max(2*ry + 150, 170);
+  H = Math.max(2*ry + 150*BSC, 170);
   /* いちばん下に「使い方」「管理者モード」の小さな丸が来ても、名前が下の文字に重ならないよう、下に少し余白をとります */
-  stage.style.height = (H + STAGE_PAD) + "px";
+  stage.style.height = (H + STAGE_PAD*BSC) + "px";
   const k = W/360;
   /* いちばん上の段の輪は、左右対称に並べます（アカウントのまん中から、同じ楕円の上に。ゆらしはつけません） */
   return pts.map(p=>[cx + p[0], H/2 + p[1]]);
@@ -1712,7 +1722,7 @@ function frame(t){
     const fy = reduce || n === drag ? 0 : Math.sin(t/650 + n.ph)*5*amp;
     const fx = reduce || n === drag ? 0 : Math.cos(t/900 + n.ph)*2.5*amp;
     const hw = n.it.join ? 55 : 48, hh = n.it.join ? 50 : (n.it.moon ? 28 : 40);
-    n.el.style.transform = `translate(${n.x - hw + fx}px, ${n.y - hh + fy}px) scale(${n.s})`;
+    n.el.style.transform = `translate(${n.x - hw + fx}px, ${n.y - hh + fy}px) scale(${n.s * BSC})`;
     n.el.style.opacity = n.o;
   }
   placeHowto(t);
@@ -1788,7 +1798,7 @@ function stepFloater(f, t, s, o, hw, hh, amp){
   }
   const fy = reduce || f.held ? 0 : Math.sin(t/700 + f.ph)*5*amp;
   const fx = reduce || f.held ? 0 : Math.cos(t/1100 + f.ph)*3*amp;
-  f.el.style.transform = `translate(${f.x - hw + fx}px, ${f.y - hh + fy}px) scale(${f.held ? s*1.12 : s})`;
+  f.el.style.transform = `translate(${f.x - hw + fx}px, ${f.y - hh + fy}px) scale(${(f.held ? s*1.12 : s) * TSC})`;
   f.el.style.opacity = o;
 }
 
@@ -2873,8 +2883,8 @@ function placeMine(t){
   const side = below.filter(n=>center.indexOf(n) < 0);
   const orbitBottom = acc.hy + ORBIT.ry;
   let y = side.length ? Math.max(...side.map(n=>n.hy)) + 8 : orbitBottom + 60;
-  if(center.length) y = Math.min(y, Math.min(...center.map(n=>n.hy)) - 106);   /* 「カスタマイズ」の2行目のぶんも見ます */
-  y = Math.max(y, acc.hy + 75);   /* アカウントの名前には重ねません（月とは、下の「よける」で重ならないようにします） */
+  if(center.length) y = Math.min(y, Math.min(...center.map(n=>n.hy)) - 106*BSC);   /* v1.2.250：丸が小さいときは、あいだも小さく */   /* 「カスタマイズ」の2行目のぶんも見ます */
+  y = Math.max(y, acc.hy + 75*BSC);   /* アカウントの名前には重ねません（月とは、下の「よける」で重ならないようにします） */
   const dx = 0;   /* v1.2.148：月はまわらなくなったので、よけるのはやめました */
   /* よけても、左右の丸（例：サポーターの部屋）には重ならない範囲で */
   let lo = 60, hi = W - 60;

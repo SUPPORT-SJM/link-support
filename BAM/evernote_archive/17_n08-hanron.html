@@ -5804,6 +5804,9 @@ body,body *{font-family:"Noto Sans CJK JP","Noto Sans JP","Hiragino Kaku Gothic 
 en-note,.en-note,.ProseMirror{padding:0 !important;max-width:none !important;margin:0 !important}
 en-noteheader > div{padding-left:0 !important;padding-right:0 !important;max-width:none !important}
 .bam-wrap img{max-width:100% !important;height:auto !important}
+/* v1.2.250：スマホで横にはみ出していたので、画面の幅より広がらないようにします（中の画像や段も画面の幅に合わせて縮めます） */
+.bam-wrap{min-width:0;width:100%;box-sizing:border-box}
+.bam-wrap section,.bam-wrap div,.bam-wrap en-note{min-width:0;max-width:100%}
 [contenteditable]{outline:none}
 *{caret-color:transparent}
 @media print{ .bam-bar{display:none} .bam-wrap{padding:0} img{break-inside:avoid} }
