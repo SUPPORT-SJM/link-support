@@ -7,7 +7,7 @@
 <title>8日間でアポイントが簡単になるベストマニュアル(BAM)</title>
 <script src="../../config.js"></script>
 <script src="../../login.js"></script>
-<script src="bam-core.js?v=20261218-32"></script>
+<script src="bam-core.js?v=20261218-33"></script>
 <link rel="stylesheet" href="../../beta.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -49,6 +49,7 @@
 </head>
 <body>
 <div class="wrap">
+  <div id="bamWhoHost"></div>
   <div class="crumbs"><a href="../../index.html">⌂ サポートサイトに戻る</a></div>
   <p class="eyebrow">2026年12月期</p>
   <h1>8日間でアポイントが簡単になる<br>ベストマニュアル(BAM)</h1>
@@ -66,12 +67,13 @@
 
   <div id="mount"></div>
 </div>
-<script>window.BAM_V='20261218-32';</script>
+<script>window.BAM_V='20261218-33';</script>
 <script>document.write('<script src="../data/2026-12/manifest.js?v='+window.BAM_V+'"><\/script>');</script>
 <script>
 (function(){
   var mount=document.getElementById('mount'), mf=window.BAM_MANIFEST||[];
   function verTag(){ var v=document.createElement('div'); v.className='ver'; v.textContent='Skyarc LINKサポートサイト　バージョン '+window.BAM_V; return v; }
+  BAMX.who(document.getElementById('bamWhoHost'));
   BAMX.boot(mount,function(S){
     var ul=document.createElement('ul'), hidden=0;
     mf.forEach(function(m){

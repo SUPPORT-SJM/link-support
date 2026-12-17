@@ -29,12 +29,21 @@
     s.textContent = ".lc{background:#fff;border:1px solid #E4E0F0;border-radius:16px;padding:20px 18px;margin:14px auto;max-width:520px;text-align:center;color:#2A2438;box-shadow:0 4px 14px rgba(60,42,110,.08);font-family:inherit}"
       + ".lc p{margin:0 0 12px;font-size:14px;line-height:1.8}"
       + ".lc button{font-family:inherit;font-size:15px;font-weight:700;color:#fff;background:#6E5FB5;border:0;border-radius:22px;padding:12px 22px;cursor:pointer}"
-      + ".lc button.sub{background:#E4DEF6;color:#5a4fa0}";
+      + ".lc button.sub{background:#E4DEF6;color:#5a4fa0}"
+      + ".lc .need{text-align:left;background:#F6F4FC;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:13px;line-height:1.8}"
+      + ".lc .need b{color:#6E5FB5}"
+      + ".lc .spin{width:38px;height:38px;margin:4px auto 12px;border:4px solid #E4DEF6;border-top-color:#6E5FB5;border-radius:50%;animation:bamspin .9s linear infinite}"
+      + "@keyframes bamspin{to{transform:rotate(360deg)}}"
+      + ".lc .tip{font-size:12.5px;color:#7A7390;min-height:2.8em;transition:opacity .3s}"
+      + "#bamWho{display:inline-block;background:#fff;border:1px solid #E4E0F0;border-radius:14px;padding:7px 14px;margin:0 0 10px;font-size:12.5px;line-height:1.6;color:#2A2438;font-weight:700;box-shadow:0 2px 8px rgba(60,42,110,.06)}"
+      + "#bamWho small{display:block;font-weight:500;color:#7A7390;font-size:11.5px}";
     document.head.appendChild(s);
   }
   function card(host, html) { addCss(); host.innerHTML = '<div class="lc">' + html + "</div>"; }
   function showLogin(host, msg) {
-    card(host, "<p>" + (msg || "BAMを見るには、ログインが必要です。") + '</p><button type="button" id="bamLoginBtn">ログインする</button>');
+    card(host, "<p><b>" + (msg || "BAMを見るには、ログインが必要です。") + '</b></p>'
+      + '<div class="need">初めての方は「はじめての方」、登録ずみの方は「登録ずみの方」を選んでください。<br>登録に必要なのは、<b>お名前・系列・Googleアカウントかメールアドレス・パスコード（数字4桁）</b>と、分かれば<b>会員番号</b>です。<br>ログインすると、BAMの進捗が、あなた自身の記録として残っていきます。</div>'
+      + '<button type="button" id="bamLoginBtn">ログイン・登録する</button>');
     var go = function () { if (typeof window.skyLoginRequired === "function") window.skyLoginRequired(function () { location.reload(); }); };
     document.getElementById("bamLoginBtn").onclick = go;
     setTimeout(go, 250);   /* 開いたらすぐ、ログインの画面を出します */
@@ -44,9 +53,34 @@
     card(host, "<p>" + t + '</p><button type="button" class="sub" id="bamRetry">もう一度読み込む</button>');
     document.getElementById("bamRetry").onclick = function () { location.reload(); };
   }
+  var TIPS = [
+    "各ログの右の○（リアクションボタン）は、すべて押すと次に進めます。",
+    "1日分を読み終えたら、フィードバックフォームを提出します。提出すると次の日が開きます。",
+    "フィードバックは、書いている途中でも、この端末に下書きが残ります。",
+    "BAMの進捗は、あなた自身の記録として残ります。上のクリエイターズにも共有されます。",
+    "動画は、見終わってから○を押しましょう。",
+    "別の端末で続きを見るときは、同じ会員番号とパスコードでログインしてください。"
+  ];
+  var tipTimer = null;
+  function loading(host) {
+    card(host, '<div class="spin"></div><p>進捗を読み込んでいます…</p><div class="tip" id="bamTip"></div>');
+    var i = Math.floor(Math.random() * TIPS.length), el = document.getElementById("bamTip");
+    var put = function () { if (!el || !el.isConnected) { clearInterval(tipTimer); return; } el.style.opacity = 0; setTimeout(function () { el.textContent = "💡 " + TIPS[i % TIPS.length]; el.style.opacity = 1; i++; }, 200); };
+    put(); clearInterval(tipTimer); tipTimer = setInterval(put, 3200);
+  }
+  /* 左上に「会員番号・お名前・系列」を出す */
+  function who(host) {
+    var m = me(); if (!host) return;
+    if (!m) { host.innerHTML = ""; return; }
+    var nm = m.name || m.realName || "";
+    var b = document.createElement("div"); b.id = "bamWho"; addCss();
+    var l1 = document.createElement("span"); l1.textContent = (nm ? nm + " さん" : "ログイン中");
+    var l2 = document.createElement("small"); l2.textContent = "会員番号 " + m.id + (m.keiretsu ? "　系列：" + m.keiretsu : "");
+    b.appendChild(l1); b.appendChild(l2); host.innerHTML = ""; host.appendChild(b);
+  }
   function boot(host, cb) {
     if (!me()) { showLogin(host); return; }
-    card(host, "<p>読み込んでいます…</p>");
+    loading(host);
     call({ action: "bamGet" }).then(function (j) {
       if (j && j.ok && j.days) { host.innerHTML = ""; cb({ days: j.days }); return; }
       if (j && (j.error === "pin" || j.error === "nomember" || j.error === "missing")) { showLogin(host, "ログインの情報が古くなっています。もう一度ログインしてください。"); return; }
@@ -54,5 +88,5 @@
     }).catch(function (e) { console.error("BAMERR", e && e.stack || e); showErr(host); });
   }
   function save(day, kind, text) { return call({ action: "bamSave", day: day, kind: kind, text: text || "" }, true); }
-  window.BAMX = { me: me, call: call, unlocked: unlocked, boot: boot, save: save };
+  window.BAMX = { who: who, me: me, call: call, unlocked: unlocked, boot: boot, save: save };
 })();
