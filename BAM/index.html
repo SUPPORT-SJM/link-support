@@ -171,7 +171,7 @@
   var m = new URLSearchParams(location.search).get('m') || '';
   if(!/^(trial-|kansou-|lec-|lecy-)?\d{4}-\d{2}$/.test(m) || m==='2026-09') m = '';
   window.BAM_MONTH = m;
-  document.write('<script src="' + (m ? 'data/' + m + '/' : 'data/') + 'manifest.js?v=20261217-16"><\/script>');
+  document.write('<script src="' + (m ? 'data/' + m + '/' : 'data/') + 'manifest.js?v=20261217-18"><\/script>');
   var as = document.querySelectorAll('.months a');
   var hm=m, ly=/^lec-(\d{4})-\d{2}$/.exec(m); if(ly) hm='lecy-'+ly[1]+'-12';
   for(var i=0;i<as.length;i++){ if(as[i].getAttribute('data-m')===hm){ as[i].className='on'; var sec=as[i].closest?as[i].closest('details'):null; if(sec&&m) sec.open=true; } }

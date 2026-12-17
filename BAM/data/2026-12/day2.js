@@ -9,7 +9,7 @@ window.BAM_DAYS = window.BAM_DAYS || {};
 window.BAM_DAYS[2] = {
   title: "2026年 12月 2日目",
   messages: [
-    { type:"video", src:"https://drive.google.com/file/d/1puxGcE6-h_1WT9u6S4bYtrQzaaEesJbW/preview" },
+    { type:"video", src:"https://drive.google.com/file/d/15fI00wFz3MpgcdMj__QpKTy61JhOVuFu/preview" },
     { type:"text", text:"それでは{{w:boxl:#f6e08a|2}}日目です。\n\n僕が成功できた理由②\n{{r:brk:#63b667:【|『}}取り組むビジネスを知り、確信を持つ{{r:brk:#a16bb6:】|』}}\n知り、体験し、自分ごとにする。\nをやります{{r:emo::✨|✨}}\n\n\n\n僕は、過去のMLMも全て、\n『自分の人生をかけた事業』\nとしてやってきました{{r:emo::🐻|!}}\n\n\nもっと言うなら、\n{{r:brk:#63b667:【|『}}一大プロジェクト{{r:brk:#a16bb6:】|』}}\nと言う感覚を持ってきました⭐️\n\n\n\nじゃあもし 仮にLINKが、\n{{r:brk:#63b667:【|『}}人生をかけた事業や一大プロジェクト{{r:brk:#a16bb6:】|』}}\nなら、{{r:brk:#63b667:【|『}}学ぶ事は必須{{r:brk:#a16bb6:】|』}}だと感じませんか{{r:emo::❓|?}}{{r:emo::🐥|}}\n\n\nいや、もしかしたら、\n{{r:brk:#63b667:【|『}}学びたくてしょうがなくなる{{r:brk:#a16bb6:】|』}}\nのでは無いでしょうか{{r:qq:#d0508a:???|?}}" },
     { type:"text", text:"え{{r:emo::❓|？}}\n{{r:brk:#7a505e:『|『}}そんな風に \nLINKを見れていない{{r:brk:#814d62:』|』}}\n\n、、それは、違います。😆\n\n\n今回{{w:pop:#3b5bd9|1}}日目に貴方が学び\nフィードバックフォームに書いた\n{{r:brk:#7a505e:『|『}}自身の理想{{r:brk:#814d62:』|』}}が、\n\n\n例えばもし\n{{u:wavy:#3b6fd8|LINKで全て叶えられるなら？？}}\n\n{{u:double:#d0304a|LINKを真剣に学びませんか？？}}\n\n\n{{r:brk:#7a505e:『|『}}もしかしたら、\n一大プロジェクトだったとしたら、、{{r:emo::🐻|}}{{r:brk:#814d62:』|』}}\n{{u:solid:#de0007|と言う感覚で学ぶのです。}}\n\n\nそれが、\n世の中の成功者に多い。\n\n{{u:wavy:#d0304a|チャンスを掴む人の考え方です。}}" },
     { type:"image", src:"day3/S__64274446.jpg" },
