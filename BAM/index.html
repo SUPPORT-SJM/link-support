@@ -121,7 +121,7 @@
   function go(){
     var v=document.getElementById('gate-in').value;
     if(hs(v)===36941908){ try{ localStorage.setItem(K,'1'); }catch(e){} g.remove(); document.documentElement.style.overflow=''; }
-    else { document.getElementById('gate-ng').textContent='ヒント：略さずにカタカナで入力してください。そのまま読めば大丈夫です。一番良いアポが取れる説明書みたいな意味です。'; }
+    else { document.getElementById('gate-ng').textContent='ヒント：略さずにカタカナで入力してください。そのまま読めば大丈夫です👍一番良いアポが取れる説明書みたいな意味です⭐'; }
   }
   function mount(){
     document.body.appendChild(g); document.documentElement.style.overflow='hidden';
@@ -209,7 +209,7 @@
   var raw = valid ? m : '';
   var dm = (raw==='2026-09') ? '' : raw;   /* 9月期のデータは data/ 直下 */
   window.BAM_MONTH = dm;
-  if(valid) document.write('<script src="' + (dm ? 'data/' + dm + '/' : 'data/') + 'manifest.js?v=20261217-21"><\/script>');
+  if(valid) document.write('<script src="' + (dm ? 'data/' + dm + '/' : 'data/') + 'manifest.js?v=20261217-22"><\/script>');
   if(!valid){ var ab=document.getElementById('about'); if(ab) ab.open=true; var s1=document.querySelector('details.sec'); if(s1) s1.open=true; }
   m = raw;
   var as = document.querySelectorAll('.months a');
@@ -224,7 +224,7 @@
     del:function(k){try{localStorage.removeItem(k);}catch(e){}}
   };
   var mount=document.getElementById('mount');
-  var ver=document.createElement('div'); ver.className='ver'; ver.textContent='Skyarc LINKサポートサイト　バージョン 20261217-21';
+  var ver=document.createElement('div'); ver.className='ver'; ver.textContent='Skyarc LINKサポートサイト　バージョン 20261217-22';
   if(window.BAM_TOP){ mount.appendChild(ver); return; }
   var mf=window.BAM_MANIFEST;
   var MON=window.BAM_MONTH||'';

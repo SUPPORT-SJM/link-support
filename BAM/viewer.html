@@ -248,7 +248,7 @@
   function go(){
     var v=document.getElementById('gate-in').value;
     if(hs(v)===36941908){ try{ localStorage.setItem(K,'1'); }catch(e){} g.remove(); document.documentElement.style.overflow=''; }
-    else { document.getElementById('gate-ng').textContent='ヒント：略さずにカタカナで入力してください。そのまま読めば大丈夫です。一番良いアポが取れる説明書みたいな意味です。'; }
+    else { document.getElementById('gate-ng').textContent='ヒント：略さずにカタカナで入力してください。そのまま読めば大丈夫です👍一番良いアポが取れる説明書みたいな意味です⭐'; }
   }
   function mount(){
     document.body.appendChild(g); document.documentElement.style.overflow='hidden';
@@ -312,7 +312,7 @@
   window.BAM_MONTH = m;
   window.BAM_DATA_DIR = m ? 'data/' + m + '/' : 'data/';
   /* データを直したら、この番号を変える（ブラウザが古いデータを使い回さないように） */
-  window.BAM_DATA_V = '20261217-21';
+  window.BAM_DATA_V = '20261217-22';
   document.write('<script src="' + window.BAM_DATA_DIR + 'manifest.js?v=' + window.BAM_DATA_V + '"><\/script>'
                + '<script src="data/notes.js?v=' + window.BAM_DATA_V + '"><\/script>');
 })();
