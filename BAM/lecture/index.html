@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BAMレクチャー｜8日間でアポイントが簡単になるベストマニュアル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#2A2438;--sub:#7A7390;--deep:#6E5FB5;--mist:#F0EDF9;--paper:#FCFBFF;--line:#E4E0F0;
+        --f-head:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
+        --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{overflow-x:hidden}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;
+       padding:calc(env(safe-area-inset-top,0px) + 22px) 16px calc(env(safe-area-inset-bottom,0px) + 40px)}
+  .wrap{max-width:520px;margin:0 auto}
+  .crumbs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .crumbs a{color:var(--deep);text-decoration:none;font-size:13px;font-weight:700;background:var(--mist);border-radius:16px;padding:7px 14px}
+  .eyebrow{font-size:12.5px;color:var(--sub);margin:0 0 2px}
+  h1{font-family:var(--f-head);font-weight:900;font-size:21px;line-height:1.45;margin:0 0 6px;color:var(--deep)}
+  .sub{font-size:13px;color:var(--sub);margin:0 0 20px}
+  details.about{background:#fff;border:1px solid var(--line);border-radius:14px;margin:0 0 20px;box-shadow:0 4px 14px rgba(60,42,110,.07)}
+  details.about>summary{list-style:none;cursor:pointer;padding:13px 16px;font-size:14px;font-weight:700;color:var(--deep)}
+  details.about>summary::-webkit-details-marker{display:none}
+  details.about>summary::before{content:"";display:inline-block;margin-right:9px;vertical-align:middle;border-style:solid;
+    border-width:6px 0 6px 9px;border-color:transparent transparent transparent var(--deep)}
+  details.about[open]>summary::before{border-width:9px 6px 0 6px;border-color:var(--deep) transparent transparent transparent}
+  .foldbody{padding:0 18px 16px;font-size:13.5px;line-height:1.9}
+  .foldbody p{margin:0 0 10px}
+  ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .card{display:flex;align-items:center;gap:14px;background:#fff;color:var(--ink);text-decoration:none;
+        border:1px solid var(--line);border-radius:14px;padding:15px 18px;box-shadow:0 4px 14px rgba(60,42,110,.08)}
+  .num{flex:0 0 40px;height:40px;border-radius:50%;background:var(--mist);color:var(--deep);
+       display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+  .body{flex:1;min-width:0}
+  .ttl{font-weight:700;font-size:15px}
+  .state{font-size:12px;color:var(--sub);margin-top:3px}
+  .done .num{background:var(--deep);color:#fff}
+  .reset{display:block;margin:26px auto 0;background:var(--mist);color:var(--deep);border:0;border-radius:20px;
+         padding:9px 18px;font-size:13px;font-family:inherit;cursor:pointer}
+  .ver{margin:26px 0 8px;text-align:center;font-size:11px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumbs"><a href="../../index.html">⌂ サポートサイトに戻る</a></div>
+  <p class="eyebrow">2026年12月期</p>
+  <h1>BAMレクチャー</h1>
+  <p class="sub">8日間でアポイントが簡単になるベストマニュアル</p>
+
+  <!-- ===== 前提説明。文面はここを直接書き換えてください ===== -->
+  <details class="about" id="about" open>
+    <summary>このページについて</summary>
+    <div class="foldbody">
+      <p>ここは、<b>2026年12月期のBAM</b>のコンテンツを再現してある場所です。</p>
+      <p>1日ぶんを読み終わったら、その日のフィードバックをします。フィードバックがされると、次の日が開放されます。</p>
+      <p>8日間プラス1日、総括の部分まで、ぜひ走り切ってください。</p>
+      <p>当時の情報を使っているため、最新でない部分も出てくるかもしれません。ご了承ください。</p>
+    </div>
+  </details>
+
+  <div id="mount"></div>
+</div>
+<script>window.BAM_V='20261217-26';</script>
+<script>document.write('<script src="../data/2026-12/manifest.js?v='+window.BAM_V+'"><\/script>');</script>
+<script>
+(function(){
+  var KP='bam-progress-lecture-';
+  function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  var mount=document.getElementById('mount'), mf=window.BAM_MANIFEST||[];
+  if(!mf.length){ mount.innerHTML='<p>目次が読み込めませんでした。時間をおいてもう一度開いてください。</p>'; return; }
+  var ul=document.createElement('ul');
+  mf.forEach(function(m){
+    var read=parseInt(get(KP+m.day)||'0',10)||0;
+    var li=document.createElement('li'), a=document.createElement('a');
+    a.className='card'+(read>0?' done':'');
+    a.href='viewer.html?day='+m.day;
+    a.innerHTML='<div class="num">'+m.day+'</div><div class="body"><div class="ttl"></div><div class="state">'+(read>0?read+'件まで読了':'未読')+'</div></div>';
+    a.querySelector('.ttl').textContent=String(m.title||('Day '+m.day)).replace(/^2026年\s*12月\s*/,'');
+    li.appendChild(a); ul.appendChild(li);
+  });
+  mount.appendChild(ul);
+  var b=document.createElement('button'); b.className='reset'; b.textContent='読んだ記録をリセット';
+  b.onclick=function(){
+    try{ Object.keys(localStorage).filter(function(k){ return /^bam-(progress|chk|vid)-lecture-/.test(k); }).forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
+    location.reload();
+  };
+  mount.appendChild(b);
+  var v=document.createElement('div'); v.className='ver'; v.textContent='Skyarc LINKサポートサイト　バージョン '+window.BAM_V; mount.appendChild(v);
+})();
+</script>
+</body>
+</html>
