@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BAMレクチャーの使い方</title>
+<link rel="stylesheet" href="../../beta.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#2A2438;--sub:#7A7390;--deep:#6E5FB5;--dark:#5B4BA8;--mist:#F0EDF9;--paper:#FCFBFF;--line:#E4E0F0;--red:#D32F2F;--green:#2E7D32;
+        --f-head:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
+        --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{overflow-x:hidden}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.8;
+       padding:calc(env(safe-area-inset-top,0px) + 22px) 16px calc(env(safe-area-inset-bottom,0px) + 40px)}
+  .wrap{max-width:520px;margin:0 auto}
+  .crumbs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .crumbs a{color:var(--deep);text-decoration:none;font-size:13px;font-weight:700;background:var(--mist);border-radius:16px;padding:7px 14px}
+  h1{font-family:var(--f-head);font-weight:900;font-size:22px;line-height:1.45;margin:0 0 6px;color:var(--deep)}
+  .lead{font-size:13.5px;color:var(--sub);margin:0 0 18px}
+  .step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 16px 18px;margin:0 0 16px;box-shadow:0 4px 14px rgba(60,42,110,.07)}
+  .step h2{display:flex;gap:10px;align-items:center;font-family:var(--f-head);font-size:16.5px;line-height:1.4;margin:0 0 10px;color:var(--ink)}
+  .step h2 .n{flex:0 0 30px;height:30px;border-radius:50%;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+  .step p{margin:0 0 10px}
+  .step img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);margin:8px 0}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pair figure{margin:0}
+  .pair figcaption,figcaption{font-size:12.5px;font-weight:700;text-align:center;margin-top:2px}
+  .pair .off figcaption{color:var(--sub)} .pair .on figcaption{color:var(--green)}
+  .red{color:var(--red);font-weight:700}
+  .green{color:var(--green);font-weight:700}
+  .box{background:var(--mist);border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0 0}
+  .cap{font-size:12.5px;color:var(--sub);margin:-2px 0 10px}
+  a.go{display:block;text-align:center;background:var(--dark);color:#fff;text-decoration:none;font-weight:700;border-radius:24px;padding:14px;margin:22px 0 0;box-shadow:0 3px 10px rgba(91,75,168,.3)}
+  .ver{text-align:center;font-size:11.5px;color:var(--sub);margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumbs"><a href="index.html">≡ 目次に戻る</a></div>
+  <h1>BAMレクチャーの使い方</h1>
+  <p class="lead">このページの画像は、見本の画面です（お名前などは、見本の「山田 太郎」です）。上から順に、1つずつ読んでください。</p>
+
+  <section class="step">
+    <h2><span class="n">1</span>ログインして、0日目から始める</h2>
+    <p>ログインすると、画面の左上に、<b>お名前・会員番号・系列</b>が出ます。BAMの進捗は、<b>あなた自身の記録</b>として残っていきます。</p>
+    <img src="guide/s1_index.jpg" alt="目次の画面。左上にお名前と会員番号が出ています" loading="lazy">
+    <p>最初に開いているのは<b>0日目だけ</b>です。次の日は、前の日をやり終えると、自動で出てきます。</p>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">2</span>上から順に、タップして読む</h2>
+    <p>画面をタップすると、1つずつ次の内容が出てきます。動画は、見終わってから次へ進みましょう。</p>
+    <img src="guide/s2_header.jpg" alt="上のヘッダー。左に目次に戻る、右に通知音" loading="lazy">
+    <p class="cap">上のヘッダーには、「目次に戻る」と、あなたのお名前・会員番号・系列が出ています。</p>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">3</span>読んだら、右下の○（リアクションボタン）を押す</h2>
+    <p>それぞれの内容の右下に、○があります。<b>読んだ・見た印として、必ず押してください。</b>押すと、緑色の✓になります。</p>
+    <div class="pair">
+      <figure class="off"><img src="guide/s3_check_off.jpg" alt="まだ押していない○" loading="lazy"><figcaption>まだ押していない（白い○）</figcaption></figure>
+      <figure class="on"><img src="guide/s4_check_on.jpg" alt="押した後の緑の✓" loading="lazy"><figcaption>押した（緑の✓）</figcaption></figure>
+    </div>
+    <p class="red">そのページの○を、すべて押していないと、次の日へ進めません。</p>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">4</span>0日目：10のルールを確認して「了承」する</h2>
+    <p>0日目の一番下に、10のルールが文字で出ます。読んで、<b>「分かりました。約束を守ります。」にチェック</b>を入れます。</p>
+    <img src="guide/s6_ack_ready.jpg" alt="すべてのリアクションボタンを押し、チェックを入れると、了承ボタンが濃い紫になる" loading="lazy">
+    <p>○をすべて押して、チェックを入れると、「了承して、1日目へ進む」が<b>濃い紫</b>になって押せます。薄い紫のうちは、まだ押せません。</p>
+    <img src="guide/s7_ack_done.jpg" alt="了承すると1日目が開放される" loading="lazy">
+    <p>押すと、<span class="green">1日目が開放</span>されます。</p>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">5</span>1日目〜9日目：フィードバックを書いて、提出する</h2>
+    <p>1日目から9日目は、<b>フィードバックフォームを、実際に書いて提出</b>しないと、次の日が開きません。</p>
+    <img src="guide/s8_form_locked.jpg" alt="○が全部押されていないと、フォームを開くボタンが薄い紫で押せない" loading="lazy">
+    <p class="cap">○が全部押されていないと、「フォームを開く」は薄い紫で、押せません。</p>
+    <img src="guide/s9_form_open_btn.jpg" alt="○を全部押すと、フォームを開くが濃い紫になる" loading="lazy">
+    <p class="cap">○を全部押すと、「フォームを開く」が濃い紫になります。押すと、記入欄が出ます。</p>
+    <img src="guide/s10_form_q.jpg" alt="質問ごとに記入欄がある" loading="lazy">
+    <p class="cap">質問ごとに、記入欄があります。<b>すべての欄</b>に書いてください。書いている途中の内容は、この端末に下書きとして残ります。</p>
+    <img src="guide/s11_form_submit.jpg" alt="内容を確認しましたにチェックして、提出するを押す" loading="lazy">
+    <p>一番下で「<b>内容を確認しました</b>」にチェックを入れて、「<b>提出する</b>」を押します。</p>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">6</span>提出すると、次の日が開く</h2>
+    <img src="guide/s12_form_done.jpg" alt="提出済みと表示され、次の日へ進むボタンが出る" loading="lazy">
+    <p>提出すると、「提出済み」と出て、濃い紫の<b>「次の日へ進む」</b>ボタンが出ます。内容は、<span class="green">あなたの記録として保存</span>されます。</p>
+    <img src="guide/s13_index2.jpg" alt="目次に、開放された日が増える" loading="lazy">
+    <p>目次に戻ると、開放された日が増えています。この流れを、<b>8日目まで</b>続けます。8日目を提出すると、<b>9日目（総括）</b>が開きます。</p>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">7</span>覚えておいてほしいこと</h2>
+    <div class="box">
+      ・「読み終わり」と「フィードバックの提出」の記録は、アップライン（サポート担当）も確認できます。<br>
+      ・途中でやめても、<b>続きの日から</b>再開できます。同じ会員番号とパスコードで、別の端末からも続けられます。<br>
+      ・読むだけで終わらせず、<b>書いて、実践する</b>ことが、いちばん大切です。<br>
+      ・内容は、2026年12月期のBAMの記録です。外部への共有はしないでください。
+    </div>
+  </section>
+
+  <a class="go" href="index.html">≡ 目次に戻って、0日目を始める</a>
+  <div class="ver">Skyarc LINKサポートサイト　バージョン 20261218-37</div>
+</div>
+</body>
+</html>
