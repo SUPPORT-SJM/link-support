@@ -52,6 +52,18 @@
   }
   .about .warn span{opacity:.8;font-size:12.5px}
 
+  /* 折りたたみ：閉じているときは▶、開いているときは▼ */
+  details.fold>summary{list-style:none;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+  details.fold>summary::-webkit-details-marker{display:none}
+  details.fold>summary::before{content:"";display:inline-block;margin-right:9px;vertical-align:middle;
+    border-style:solid;border-width:6px 0 6px 9px;border-color:transparent transparent transparent #fff}
+  details.fold[open]>summary::before{border-width:9px 6px 0 6px;border-color:#fff transparent transparent transparent}
+  details.sec{margin:0 0 10px}
+  details.sec>summary.bar{margin:0}
+  details.sec[open]>summary.bar{margin-bottom:8px}
+  details.about{padding:0;margin:0 0 14px}
+  details.about>summary{padding:12px 16px;font-size:14px;font-weight:700;letter-spacing:.02em}
+  details.about .foldbody{padding:0 18px 16px}
   /* 診断パネル */
   /* 月の切り替え */
   .months{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
@@ -89,8 +101,9 @@
   <p class="sub">上から順番に進めてください。途中でやめても、次に開いたとき続きから読めます。</p>
 
   <!-- ===== 前提説明。文面はここを直接書き換えてください ===== -->
-  <section class="about">
-    <h2>このページについて</h2>
+  <details class="about fold">
+    <summary>このページについて</summary>
+    <div class="foldbody">
     <p>
       <b>2026年下旬</b>に行われた BAM（8日間でアポイントが簡単になるベストマニュアル）の記録です。
       <b>LINK会員育成トレーナー／AKI CEO</b> が会員向けに実施されたもので、
@@ -107,10 +120,12 @@
       URL・スクリーンショット・動画のいずれも、外部には出さないでください。<br>
       <span>大切なものを預かれる仲間同士で守り合うための、お願いです。</span>
     </p>
-  </section>
+    </div>
+  </details>
 
   <!-- ① 最終4ヶ月分の実際の内容（画像・動画つき） -->
-  <div class="bar">最終4ヶ月分の実際の内容</div>
+  <details class="sec fold"><summary class="bar">最終4ヶ月分の実際の内容</summary>
+  <div class="foldbody">
   <!-- 月の切り替え。月を足すときは、この行を1本コピーして ?m= の値を変える -->
   <nav class="months">
     <a href="index.html" data-m="">9月期</a>
@@ -118,28 +133,35 @@
     <a href="index.html?m=2026-11" data-m="2026-11">11月期</a>
     <a href="index.html?m=2026-12" data-m="2026-12">12月期</a>
   </nav>
+  </div></details>
   <!-- ② 過去のレクチャー内容（LINKのログから作成。年→月→日の順に入ります） -->
-  <div class="bar">過去のレクチャー内容</div>
+  <details class="sec fold"><summary class="bar">過去のレクチャー内容</summary>
+  <div class="foldbody">
   <p class="barnote">画像や動画などは、一部ないものもあります。</p>
   <nav class="months yr">
     <a href="index.html?m=lecy-2024-12" data-m="lecy-2024-12">2024年</a>
     <a href="index.html?m=lecy-2025-12" data-m="lecy-2025-12">2025年</a>
     <a href="index.html?m=lecy-2026-12" data-m="lecy-2026-12">2026年</a>
   </nav>
+  </div></details>
   <!-- ③ 当時のトライアル情報 -->
-  <div class="bar">当時のトライアル情報</div>
+  <details class="sec fold"><summary class="bar">当時のトライアル情報</summary>
+  <div class="foldbody">
   <nav class="months yr">
     <a href="index.html?m=trial-2024-12" data-m="trial-2024-12">2024年</a>
     <a href="index.html?m=trial-2025-12" data-m="trial-2025-12">2025年</a>
     <a href="index.html?m=trial-2026-12" data-m="trial-2026-12">2026年</a>
   </nav>
+  </div></details>
   <!-- ④ 受賞者の感想など -->
-  <div class="bar">受賞者の感想など</div>
+  <details class="sec fold"><summary class="bar">受賞者の感想など</summary>
+  <div class="foldbody">
   <nav class="months yr">
     <a href="index.html?m=kansou-2024-12" data-m="kansou-2024-12">2024年</a>
     <a href="index.html?m=kansou-2025-12" data-m="kansou-2025-12">2025年</a>
     <a href="index.html?m=kansou-2026-12" data-m="kansou-2026-12">2026年</a>
   </nav>
+  </div></details>
 
   <div id="mount"></div>
 </div>
@@ -149,10 +171,10 @@
   var m = new URLSearchParams(location.search).get('m') || '';
   if(!/^(trial-|kansou-|lec-|lecy-)?\d{4}-\d{2}$/.test(m) || m==='2026-09') m = '';
   window.BAM_MONTH = m;
-  document.write('<script src="' + (m ? 'data/' + m + '/' : 'data/') + 'manifest.js?v=20261217-15"><\/script>');
+  document.write('<script src="' + (m ? 'data/' + m + '/' : 'data/') + 'manifest.js?v=20261217-16"><\/script>');
   var as = document.querySelectorAll('.months a');
   var hm=m, ly=/^lec-(\d{4})-\d{2}$/.exec(m); if(ly) hm='lecy-'+ly[1]+'-12';
-  for(var i=0;i<as.length;i++){ if(as[i].getAttribute('data-m')===hm) as[i].className='on'; }
+  for(var i=0;i<as.length;i++){ if(as[i].getAttribute('data-m')===hm){ as[i].className='on'; var sec=as[i].closest?as[i].closest('details'):null; if(sec&&m) sec.open=true; } }
 })();
 </script>
 <script>
