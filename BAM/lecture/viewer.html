@@ -7,7 +7,7 @@
 <title>8日間でアポイントが簡単になるベストマニュアル(BAM)</title>
 <script src="../../config.js"></script>
 <script src="../../login.js"></script>
-<script src="bam-core.js?v=20261218-34"></script>
+<script src="bam-core.js?v=20261218-35"></script>
 <style>
   :root{ --bg:#7494C0; --bubble:#fff; --text:#333; --bar:#4d6a94; }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -260,6 +260,7 @@
 
 <style>
   body.pre #tap-guide, body.pre #footer{display:none}
+  #footer #next-btn{background:#5B4BA8;color:#fff;box-shadow:0 3px 10px rgba(91,75,168,.35)}
   .gridwrap{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(100%,420px)}
   .gridwrap img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;cursor:zoom-in;background:#e8e4f4}
   .msg.lcardrow{display:none;justify-content:center}
@@ -285,7 +286,7 @@
   .lcard textarea:focus{outline:none;border-color:#6E5FB5}
   .lcard textarea.bad{border-color:#E57373;background:#FFF4F4}
   .lcard .fdone{white-space:pre-wrap;background:#F6F4FC;border-radius:10px;padding:10px 12px;font-size:13px;max-height:260px;overflow:auto}
-  .lcard .lc-link{display:block;text-align:center;margin-top:12px;padding:12px;border-radius:22px;background:#E4DEF6;color:#5a4fa0;font-weight:700;text-decoration:none}
+  .lcard .lc-link{display:block;text-align:center;margin-top:12px;padding:13px;border-radius:24px;background:#5B4BA8;color:#fff;font-size:15px;font-weight:700;text-decoration:none;box-shadow:0 3px 10px rgba(91,75,168,.3)}
 </style>
 </head>
 <body class="pre">
@@ -345,7 +346,7 @@
   window.BAM_MONTH = '';
   window.BAM_DATA_DIR = '../data/2026-12/';
   /* データを直したら、この番号を変える（ブラウザが古いデータを使い回さないように） */
-  window.BAM_DATA_V = '20261218-34';
+  window.BAM_DATA_V = '20261218-35';
   document.write('<script src="' + window.BAM_DATA_DIR + 'manifest.js?v=' + window.BAM_DATA_V + '"><\/script>'
                + '<script src="../data/notes.js?v=' + window.BAM_DATA_V + '"><\/script>');
 })();

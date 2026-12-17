@@ -29,7 +29,7 @@
     s.textContent = ".lc{background:#fff;border:1px solid #E4E0F0;border-radius:16px;padding:20px 18px;margin:14px auto;max-width:520px;text-align:center;color:#2A2438;box-shadow:0 4px 14px rgba(60,42,110,.08);font-family:inherit}"
       + ".lc p{margin:0 0 12px;font-size:14px;line-height:1.8}"
       + ".lc button{font-family:inherit;font-size:15px;font-weight:700;color:#fff;background:#6E5FB5;border:0;border-radius:22px;padding:12px 22px;cursor:pointer}"
-      + ".lc button.sub{background:#E4DEF6;color:#5a4fa0}"
+      + ".lc button.sub{background:#5B4BA8;color:#fff}"
       + ".lc .need{text-align:left;background:#F6F4FC;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:13px;line-height:1.8}"
       + ".lc .need b{color:#6E5FB5}"
       + ".lc .spin{width:38px;height:38px;margin:4px auto 12px;border:4px solid #E4DEF6;border-top-color:#6E5FB5;border-radius:50%;animation:bamspin .9s linear infinite}"
