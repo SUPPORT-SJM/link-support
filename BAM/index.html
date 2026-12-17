@@ -58,8 +58,10 @@
   .months a{flex:1;min-width:64px;text-align:center;text-decoration:none;color:#fff;
     background:rgba(255,255,255,.18);border-radius:20px;padding:9px 0;font-size:14px;font-weight:700}
   .months a.on{background:#fff;color:#33517a}
-  .months.sub{justify-content:center;margin-top:-8px;max-width:240px;margin-left:auto;margin-right:auto}
-  .months.sub a{flex:0 0 auto;min-width:0;font-size:12px;white-space:nowrap;padding:9px 8px}
+  .bar{margin:0 0 8px;padding:10px 12px;text-align:center;color:#fff;font-size:14px;font-weight:700;letter-spacing:.04em;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:14px}
+  .months.yr{margin-bottom:14px}
+  .months.yr a{min-width:0;font-size:14px}
 
   #diag{
     background:#fffbe6;border:1px solid #e0c060;border-radius:12px;
@@ -110,12 +112,18 @@
     <a href="index.html?m=2026-11" data-m="2026-11">11月期</a>
     <a href="index.html?m=2026-12" data-m="2026-12">12月期</a>
   </nav>
-  <!-- 2行目：トライアル情報・受賞者の感想（受賞者の感想は将来、年ごとに増やす予定） -->
-  <nav class="months sub">
-    <a href="index.html?m=trial-2026-12" data-m="trial-2026-12">トライアル情報</a>
-    <a href="index.html?m=kansou-2024-12" data-m="kansou-2024-12">2024年の感想</a>
-    <a href="index.html?m=kansou-2025-12" data-m="kansou-2025-12">2025年の感想</a>
-    <a href="index.html?m=kansou-2026-12" data-m="kansou-2026-12">2026年の感想</a>
+  <!-- 下の2つのまとまり：当時のトライアル情報／受賞者の感想など。年ごとのボタンを押すと、その年の月の一覧に入ります -->
+  <div class="bar">当時のトライアル情報</div>
+  <nav class="months yr">
+    <a href="index.html?m=trial-2024-12" data-m="trial-2024-12">2024年</a>
+    <a href="index.html?m=trial-2025-12" data-m="trial-2025-12">2025年</a>
+    <a href="index.html?m=trial-2026-12" data-m="trial-2026-12">2026年</a>
+  </nav>
+  <div class="bar">受賞者の感想など</div>
+  <nav class="months yr">
+    <a href="index.html?m=kansou-2024-12" data-m="kansou-2024-12">2024年</a>
+    <a href="index.html?m=kansou-2025-12" data-m="kansou-2025-12">2025年</a>
+    <a href="index.html?m=kansou-2026-12" data-m="kansou-2026-12">2026年</a>
   </nav>
 
   <div id="mount"></div>
@@ -126,7 +134,7 @@
   var m = new URLSearchParams(location.search).get('m') || '';
   if(!/^(trial-|kansou-)?\d{4}-\d{2}$/.test(m) || m==='2026-09') m = '';
   window.BAM_MONTH = m;
-  document.write('<script src="' + (m ? 'data/' + m + '/' : 'data/') + 'manifest.js?v=20261217-13"><\/script>');
+  document.write('<script src="' + (m ? 'data/' + m + '/' : 'data/') + 'manifest.js?v=20261217-14"><\/script>');
   var as = document.querySelectorAll('.months a');
   for(var i=0;i<as.length;i++){ if(as[i].getAttribute('data-m')===m) as[i].className='on'; }
 })();
