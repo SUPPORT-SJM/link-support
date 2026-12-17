@@ -4,7 +4,10 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>BAMレクチャー｜8日間でアポイントが簡単になるベストマニュアル</title>
+<title>8日間でアポイントが簡単になるベストマニュアル(BAM)</title>
+<script src="../../config.js"></script>
+<script src="../../login.js"></script>
+<script src="bam-core.js?v=20261217-28"></script>
 <link rel="stylesheet" href="../../beta.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -48,48 +51,48 @@
 <div class="wrap">
   <div class="crumbs"><a href="../../index.html">⌂ サポートサイトに戻る</a></div>
   <p class="eyebrow">2026年12月期</p>
-  <h1>BAMレクチャー</h1>
-  <p class="sub">8日間でアポイントが簡単になるベストマニュアル</p>
+  <h1>8日間でアポイントが簡単になる<br>ベストマニュアル(BAM)</h1>
 
   <!-- ===== 前提説明。文面はここを直接書き換えてください ===== -->
   <details class="about" id="about" open>
     <summary>このページについて</summary>
     <div class="foldbody">
       <p>ここは、<b>2026年12月期のBAM</b>のコンテンツを再現してある場所です。</p>
-      <p>1日ぶんを読み終わったら、その日のフィードバックをします。フィードバックがされると、次の日が開放されます。</p>
-      <p>8日間プラス1日、総括の部分まで、ぜひ走り切ってください。</p>
+      <p>1日分を読み終わったら、その日のフィードバックを提出します。提出すると、次の日が開放されます。</p>
+      <p>8日間プラス1日、総括の部分まで、是非走り切ってください。</p>
       <p>当時の情報を使っているため、最新でない部分も出てくるかもしれません。ご了承ください。</p>
     </div>
   </details>
 
   <div id="mount"></div>
 </div>
-<script>window.BAM_V='20261217-27';</script>
+<script>window.BAM_V='20261217-28';</script>
 <script>document.write('<script src="../data/2026-12/manifest.js?v='+window.BAM_V+'"><\/script>');</script>
 <script>
 (function(){
-  var KP='bam-progress-lecture-';
-  function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   var mount=document.getElementById('mount'), mf=window.BAM_MANIFEST||[];
-  if(!mf.length){ mount.innerHTML='<p>目次が読み込めませんでした。時間をおいてもう一度開いてください。</p>'; return; }
-  var ul=document.createElement('ul');
-  mf.forEach(function(m){
-    var read=parseInt(get(KP+m.day)||'0',10)||0;
-    var li=document.createElement('li'), a=document.createElement('a');
-    a.className='card'+(read>0?' done':'');
-    a.href='viewer.html?day='+m.day;
-    a.innerHTML='<div class="num">'+m.day+'</div><div class="body"><div class="ttl"></div><div class="state">'+(read>0?read+'件まで読了':'未読')+'</div></div>';
-    a.querySelector('.ttl').textContent=String(m.title||('Day '+m.day)).replace(/^2026年\s*12月\s*/,'');
-    li.appendChild(a); ul.appendChild(li);
+  function verTag(){ var v=document.createElement('div'); v.className='ver'; v.textContent='Skyarc LINKサポートサイト　バージョン '+window.BAM_V; return v; }
+  BAMX.boot(mount,function(S){
+    var ul=document.createElement('ul'), hidden=0;
+    mf.forEach(function(m){
+      if(!BAMX.unlocked(S,m.day)){ hidden++; return; }
+      var d=S.days[m.day]||{}, st, done=false;
+      if(m.day===0){ done=!!d.ack; st=done?'了承済み（'+d.ack+'）':'未了承（ルールを読んで、了承してください）'; }
+      else if(d.fb){ done=true; st='フィードバック提出済み（'+d.fb+'）'; }
+      else if(d.read){ st='読み終わり・フィードバック未提出'; }
+      else { st='未読'; }
+      var li=document.createElement('li'), a=document.createElement('a');
+      a.className='card'+(done?' done':''); a.href='viewer.html?day='+m.day;
+      a.innerHTML='<div class="num">'+m.day+'</div><div class="body"><div class="ttl"></div><div class="state"></div></div>';
+      a.querySelector('.ttl').textContent=String(m.title||('Day '+m.day)).replace(/^2026年\s*12月\s*/,'');
+      a.querySelector('.state').textContent=st;
+      li.appendChild(a); ul.appendChild(li);
+    });
+    mount.appendChild(ul);
+    if(hidden>0){ var n=document.createElement('p'); n.className='sub'; n.style.margin='14px 4px 0'; n.textContent='次の日は、今日のフィードバックを提出すると開放されます。'; mount.appendChild(n); }
+    mount.appendChild(verTag());
   });
-  mount.appendChild(ul);
-  var b=document.createElement('button'); b.className='reset'; b.textContent='読んだ記録をリセット';
-  b.onclick=function(){
-    try{ Object.keys(localStorage).filter(function(k){ return /^bam-(progress|chk|vid)-lecture-/.test(k); }).forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
-    location.reload();
-  };
-  mount.appendChild(b);
-  var v=document.createElement('div'); v.className='ver'; v.textContent='Skyarc LINKサポートサイト　バージョン '+window.BAM_V; mount.appendChild(v);
+  if(!BAMX.me()) mount.appendChild(verTag());
 })();
 </script>
 </body>

@@ -4,7 +4,10 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>BAMレクチャー</title>
+<title>8日間でアポイントが簡単になるベストマニュアル(BAM)</title>
+<script src="../../config.js"></script>
+<script src="../../login.js"></script>
+<script src="bam-core.js?v=20261217-28"></script>
 <style>
   :root{ --bg:#7494C0; --bubble:#fff; --text:#333; --bar:#4d6a94; }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -251,8 +254,38 @@
   #artbar button{color:#5a4fa0;background:#F0EDF9}
   .bubble a.art{background:#F6F4FC;border-color:#E4E0F0;color:#5a4fa0}
 </style>
+
+<style>
+  body.pre #tap-guide, body.pre #footer{display:none}
+  .gridwrap{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(100%,420px)}
+  .gridwrap img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;cursor:zoom-in;background:#e8e4f4}
+  .msg.lcardrow{display:none;justify-content:center}
+  .msg.lcardrow.shown{display:flex}
+  .lcard{width:100%;max-width:520px;background:#fff;border:1px solid #E4E0F0;border-radius:16px;padding:18px 16px;box-shadow:0 4px 14px rgba(60,42,110,.08);color:#2A2438;font-size:14.5px;line-height:1.75}
+  .lcard h3{margin:0 0 6px;font-size:17px;color:#6E5FB5}
+  .lcard .lc-lead{margin:0 0 12px;font-size:13.5px;color:#5a5270}
+  .lcard ol.rules{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:9px}
+  .lcard ol.rules li{background:#F6F4FC;border-radius:10px;padding:10px 12px}
+  .lcard ol.rules b{display:block;color:#6E5FB5;margin-bottom:2px}
+  .lcard .lc-prog{font-size:12.5px;color:#7A7390;margin:0 0 10px}
+  .lcard .lc-prog.ok{color:#2E7D32;font-weight:700}
+  .lcard label.lc-ck{display:flex;gap:9px;align-items:flex-start;margin:10px 0;font-size:14px;cursor:pointer}
+  .lcard label.lc-ck input{width:22px;height:22px;flex:0 0 auto;margin-top:2px}
+  .lcard button.lc-go{width:100%;font-family:inherit;font-size:15px;font-weight:700;color:#fff;background:#6E5FB5;border:0;border-radius:24px;padding:13px;cursor:pointer}
+  .lcard button.lc-go:disabled{background:#CFC9E6;cursor:not-allowed}
+  .lcard .lc-msg{margin:10px 0 0;font-size:13.5px;line-height:1.7}
+  .lcard .lc-msg.err{color:#C62828;font-weight:700}
+  .lcard .lc-msg.ok{color:#2E7D32;font-weight:700}
+  .lcard .fq{margin:0 0 14px}
+  .lcard .fq-t{white-space:pre-wrap;font-size:14px;line-height:1.7;margin:0 0 6px;font-weight:700}
+  .lcard textarea{width:100%;min-height:92px;box-sizing:border-box;font-family:inherit;font-size:16px;line-height:1.6;padding:10px 12px;border:2px solid #E4E0F0;border-radius:12px;background:#FCFBFF;color:#2A2438;resize:vertical}
+  .lcard textarea:focus{outline:none;border-color:#6E5FB5}
+  .lcard textarea.bad{border-color:#E57373;background:#FFF4F4}
+  .lcard .fdone{white-space:pre-wrap;background:#F6F4FC;border-radius:10px;padding:10px 12px;font-size:13px;max-height:260px;overflow:auto}
+  .lcard .lc-link{display:block;text-align:center;margin-top:12px;padding:12px;border-radius:22px;background:#E4DEF6;color:#5a4fa0;font-weight:700;text-decoration:none}
+</style>
 </head>
-<body>
+<body class="pre">
 
 
 <header id="bar">
@@ -308,7 +341,7 @@
   window.BAM_MONTH = '';
   window.BAM_DATA_DIR = '../data/2026-12/';
   /* データを直したら、この番号を変える（ブラウザが古いデータを使い回さないように） */
-  window.BAM_DATA_V = '20261217-27';
+  window.BAM_DATA_V = '20261217-28';
   document.write('<script src="' + window.BAM_DATA_DIR + 'manifest.js?v=' + window.BAM_DATA_V + '"><\/script>'
                + '<script src="../data/notes.js?v=' + window.BAM_DATA_V + '"><\/script>');
 })();
@@ -335,8 +368,9 @@
 </script>
 
 <script>
-(function(){
+window.__bamMain=function(S){
   "use strict";
+  document.body.classList.remove("pre");
 
   var store = {
     get:function(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } },
@@ -357,6 +391,23 @@
   var manifest = window.BAM_MANIFEST || null;
   var days     = window.BAM_DAYS || null;
   var data     = days ? days[dayNum] : null;
+  var DN = parseInt(dayNum,10);
+  var refreshers=[];
+  var RULES=[
+    ['意欲','LINKに魅力を感じてる方で、かつ、LINKで紹介を出したい方（出したいが、踏み切れない方でも結構です。）または、グループを作りたい方のみご参加出来ます。'],
+    ['成し遂げる気持ち','8日間必ずやり遂げる。最低でも1日2時間見て学び、フィードバックまでおこなう時間を作る意思のある方（価値的には何十万、何百万の価値がありますので、それくらい時間を作った方が良いです）'],
+    ['変化/成長','言い訳しない方、過去のやり方に囚われないで素直に受け止められる方（いつまで経っても成長しません。今の壁は乗り越えられません。）'],
+    ['スピード','後回しにすると、ついて来れなくなります。何事も成功するならスピードが大切です。なので載せた動画や文章を一つを丁寧に読み取り、見逃さない事。載ったら「翌日まで」に必ず見て学ぶ事。溜め込まない事。'],
+    ['録画の保存NG','無償で会員限定でやってる為、勝手にSNS上に公開した場合、法的処置を致します。'],
+    ['書き込み禁止','大切な文章が流れる為、私語NG。このラインには一切、書き込みをしないでください。'],
+    ['参加名','LINKオプチャは全てこれで統一の為、BAMに参加の際も、【名前/系列グループ名】または【名前/公式チーム名/系列グループ名】に必ずする事。系列グループが無い場合、【名前/公式チーム名】で。'],
+    ['共感/支え合い','他者のフィードバックフォームも沢山読み、リアクションボタンを押していこう。お互いの書き込みに、賛同し合いましょう。'],
+    ['確認ボタン','僕のレクチャーや書き込みは読んだり見たら、【必ずリアクションボタンを押すこと】それにより進行状態を見て、会を進めます。'],
+    ['フィードバックとアウトプット','文章や動画を見たら、すぐにフィードバックを書いて、実践ください。受けるだけでは成長しません。実践を後回しにする人は成功しません。自分の考えを表に出しリアクション→アウトプット→アクションがあってこそ人は成長します。']
+  ];
+
+  if(!BAMX.unlocked(S,DN)){ location.replace('index.html'); return; }
+  if(data) data = lectureTransform(data, DN);
 
   var chat=document.getElementById('chat'), guide=document.getElementById('tap-guide'),
       allBtn=document.getElementById('all-btn'), nextBtn=document.getElementById('next-btn'),
@@ -421,7 +472,7 @@
   chat.appendChild(head);
 
   var _ms=(data.messages||[]).slice(), _l=_ms[_ms.length-1];
-  if(!(_l && /ここまでです/.test(_l.text||''))) _ms.push({type:'note',text:'ここまでです'});
+  if(!_ms.some(function(x){ return /ここまでです/.test(x.text||''); })) _ms.push({type:'note',text:'ここまでです'});
   _ms.forEach(function(m){
     var el=render(m); chat.appendChild(el); nodes.push(el);
   });
@@ -455,6 +506,7 @@
     }
   }
 
+  reactChanged();
   var saved = parseInt(store.get(PKEY,'0'),10)||0;
   if(saved>0 && saved<nodes.length){
     resume.classList.add('on');
@@ -464,11 +516,170 @@
     reveal(1,false);
   }
 
+
+  /* =====================================================================
+     BAMレクチャー用：表示の組み立て（データそのものは変えず、ここで加工します）
+     ・オープンチャットへの案内、「N日目スタートはこちら」のログは出さない
+     ・写真が6枚以上続くところは、横4つの小さな並びにする
+     ・0日目の最後に「10のルール」の確認、1日目以降の最後に「フィードバックフォーム」の記入欄
+     ===================================================================== */
+
+  function parseForm(text){
+    var lines=plainText(text).split('\n'), qs=[], buf=[], head=[], seenSep=false;
+    var isSep=function(l){ return /^\s*[ー\-─━]{4,}\s*$/.test(l); };
+    for(var i=0;i<lines.length;i++){
+      var l=lines[i].replace(/\s+$/,'');
+      if(!seenSep && isSep(l)){ seenSep=true; head=buf; buf=[]; continue; }
+      if(/^\s*(▶︎|▶️|▶|→|➡︎|➡)\s*$/.test(l)){ var q=buf.join('\n').trim(); if(q) qs.push(q); buf=[]; continue; }
+      var mm=l.match(/^(.*\S)\s*(▶︎|▶️|▶|→|➡︎|➡)\s*$/);
+      if(mm){ buf.push(mm[1]); qs.push(buf.join('\n').trim()); buf=[]; continue; }
+      if(isSep(l)){ buf.push(''); continue; }
+      buf.push(l);
+    }
+    var title=(seenSep?head:[]).join('\n').trim();
+    if(!seenSep && qs.length){ title=''; }
+    return { title:title, qs:qs };
+  }
+
+  function lectureTransform(d, dayN){
+    var ms=[], i;
+    (d.messages||[]).forEach(function(m){
+      if(m.type==='text'){
+        var t=plainText(m.text);
+        if(/下記のオプチャに全員入ってください/.test(t)) return;
+        if(/スタートは\s*こちら/.test(t)) return;
+      }
+      ms.push(m);
+    });
+    /* 写真が6枚以上続くところは、小さく並べる */
+    var out=[];
+    for(i=0;i<ms.length;){
+      if(ms[i].type==='image'){
+        var j=i; while(j<ms.length && ms[j].type==='image') j++;
+        if(j-i>=6){ var srcs=ms.slice(i,j).map(function(x){ return x.src; }); out.push({type:'grid',srcs:srcs,src:srcs[0]+'#grid',text:''}); i=j; continue; }
+      }
+      out.push(ms[i]); i++;
+    }
+    var res={ title:d.title, messages:out };
+    if(!out.some(function(x){ return /ここまでです/.test(x.text||''); })) out.push({type:'note',text:'ここまでです'});
+    if(dayN===0){
+      out.push({type:'lcard',text:'',build:buildRules});
+    } else {
+      var f=null;
+      out.forEach(function(x){ if(x.type==='text' && /フィードバックフォーム/.test(plainText(x.text)) && /^\s*\d{4}\.\d+\/\d+/.test(plainText(x.text))) f=x; });
+      var pf=f?parseForm(f.text):{title:'',qs:[]};
+      if(!pf.qs.length) pf.qs=['フィードバックを書いてください'];
+      out.push({type:'lcard',text:'',build:function(){ return buildForm(dayN,pf); }});
+    }
+    return res;
+  }
+
+  /* リアクションボタン（各ログの右の○）が、全部押されているか */
+  function reactCount(){
+    var all=document.querySelectorAll('#chat .msg .check'), on=0;
+    for(var k=0;k<all.length;k++) if(all[k].classList.contains('on')) on++;
+    return { n:all.length, on:on, ok: all.length>0 && on===all.length };
+  }
+  function reactChanged(){
+    for(var k=0;k<refreshers.length;k++){ try{ refreshers[k](); }catch(e){} }
+    var rc=reactCount();
+    if(DN>=1 && rc.ok && !S.days[DN].read && !reactChanged.saving){
+      reactChanged.saving=true;
+      BAMX.save(DN,'read').then(function(j){ reactChanged.saving=false; if(j&&j.ok) S.days=j.days; }).catch(function(){ reactChanged.saving=false; });
+    }
+  }
+  function canNext(){ return DN===0 ? !!S.days[0].ack : !!S.days[DN].fb; }
+  function unlockNext(){ if(hasNext && idx>=nodes.length && canNext()) nextBtn.classList.remove('hide'); }
+  function progText(el){
+    var rc=reactCount();
+    el.className='lc-prog'+(rc.ok?' ok':'');
+    el.textContent= rc.ok ? '✓ すべてのリアクションボタン（○）を押しました' : 'リアクションボタン（各ログの右の○）を、すべて押してください：'+rc.on+' / '+rc.n;
+  }
+
+  function buildRules(){
+    var d=document.createElement('div'); d.className='lcard';
+    var ack=S.days[0].ack;
+    var h='<h3>BAMの10のルール</h3><p class="lc-lead">改めて、10個のルールを確認してください。守れますか？</p><ol class="rules">';
+    RULES.forEach(function(r,i){ h+='<li><b>'+(i+1)+'　'+r[0]+'</b><span class="rt"></span></li>'; });
+    h+='</ol>';
+    if(ack){
+      h+='<p class="lc-msg ok">✓ 了承済みです（'+ack+'）。1日目が開放されています。</p><a class="lc-link" href="index.html">≡ 目次に戻る</a>';
+    } else {
+      h+='<div class="lc-prog" id="lcProg"></div>'
+        +'<label class="lc-ck"><input type="checkbox" id="lcAgree"><span>10個のルールを読みました。分かりました。約束を守ります。</span></label>'
+        +'<button type="button" class="lc-go" id="lcGo" disabled>了承して、1日目へ進む</button><div class="lc-msg" id="lcMsg"></div>';
+    }
+    d.innerHTML=h;
+    var spans=d.querySelectorAll('.rt');
+    RULES.forEach(function(r,i){ spans[i].textContent=r[1]; });
+    if(!ack){
+      var prog=d.querySelector('#lcProg'), ag=d.querySelector('#lcAgree'), go=d.querySelector('#lcGo'), msg=d.querySelector('#lcMsg');
+      var upd=function(){ progText(prog); go.disabled=!(reactCount().ok && ag.checked); };
+      refreshers.push(upd); ag.addEventListener('change',upd); setTimeout(upd,0);
+      go.addEventListener('click',function(){
+        go.disabled=true; msg.className='lc-msg'; msg.textContent='記録しています…';
+        BAMX.save(0,'ack').then(function(j){
+          if(j && j.ok){ S.days=j.days; msg.className='lc-msg ok'; msg.innerHTML='✓ 了承しました。1日目が開放されました。'; unlockNext();
+            var a=document.createElement('a'); a.className='lc-link'; a.href='viewer.html?day=1'; a.textContent='1日目へ進む →'; d.appendChild(a); }
+          else { msg.className='lc-msg err'; msg.textContent='記録できませんでした。電波のよい場所で、もう一度お試しください。'; go.disabled=false; }
+        }).catch(function(){ msg.className='lc-msg err'; msg.textContent='記録できませんでした。電波のよい場所で、もう一度お試しください。'; go.disabled=false; });
+      });
+    }
+    return d;
+  }
+
+  function buildForm(day,pf){
+    var d=document.createElement('div'); d.className='lcard';
+    var sub=S.days[day];
+    var DKEY='bam-fbdraft-lecture-'+((BAMX.me()||{}).id||'x')+'-'+day;
+    function showDone(){
+      var s=S.days[day];
+      d.innerHTML='<h3>フィードバックフォーム</h3><p class="lc-msg ok">✓ 提出済みです（'+s.fb+'）。</p><div class="fdone"></div>'
+        +(day<9?'<a class="lc-link" href="viewer.html?day='+(day+1)+'">'+(day+1)+'日目へ進む →</a>':'<p class="lc-msg ok">これで全日程が完了です。</p>')
+        +'<a class="lc-link" href="index.html">≡ 目次に戻る</a>';
+      d.querySelector('.fdone').textContent=s.text||'';
+    }
+    if(sub.fb){ showDone(); return d; }
+    d.innerHTML='<h3>フィードバックフォームを記入する</h3><p class="lc-lead">上のフォームの内容を、ここに記入して提出します。</p>'
+      +'<div class="lc-prog" id="fbProg"></div><button type="button" class="lc-go" id="fbOpen" disabled>フォームを開く</button><div id="fbBody" hidden></div>';
+    var prog=d.querySelector('#fbProg'), open=d.querySelector('#fbOpen'), body=d.querySelector('#fbBody');
+    var draft=[]; try{ draft=JSON.parse(localStorage.getItem(DKEY)||'[]'); }catch(e){}
+    var tas=[];
+    pf.qs.forEach(function(q,i){
+      var w=document.createElement('div'); w.className='fq';
+      var t=document.createElement('div'); t.className='fq-t'; t.textContent=q; w.appendChild(t);
+      var ta=document.createElement('textarea'); ta.value=draft[i]||''; ta.setAttribute('aria-label','回答'+(i+1));
+      ta.addEventListener('input',function(){ ta.classList.remove('bad'); try{ localStorage.setItem(DKEY,JSON.stringify(tas.map(function(x){return x.value;}))); }catch(e){} });
+      tas.push(ta); w.appendChild(ta); body.appendChild(w);
+    });
+    var ck=document.createElement('label'); ck.className='lc-ck'; ck.innerHTML='<input type="checkbox"><span>内容を確認しました。</span>'; body.appendChild(ck);
+    var send=document.createElement('button'); send.type='button'; send.className='lc-go'; send.textContent='提出する'; send.disabled=true; body.appendChild(send);
+    var msg=document.createElement('div'); msg.className='lc-msg'; body.appendChild(msg);
+    var cb=ck.querySelector('input');
+    cb.addEventListener('change',function(){ send.disabled=!cb.checked; });
+    var upd=function(){ progText(prog); open.disabled=!reactCount().ok; };
+    refreshers.push(upd); setTimeout(upd,0);
+    open.addEventListener('click',function(){ body.hidden=false; open.hidden=true; prog.hidden=true; });
+    send.addEventListener('click',function(){
+      var bad=null;
+      tas.forEach(function(ta){ if(!ta.value.trim()){ ta.classList.add('bad'); if(!bad) bad=ta; } });
+      if(bad){ msg.className='lc-msg err'; msg.textContent='書いていない欄があります。すべての欄にお書きください。'; bad.scrollIntoView({block:'center',behavior:'smooth'}); return; }
+      var text=(pf.title?pf.title+'\n\n':'')+pf.qs.map(function(q,i){ return '【質問'+(i+1)+'】'+q+'\n【回答】'+tas[i].value.trim(); }).join('\n\n');
+      send.disabled=true; msg.className='lc-msg'; msg.textContent='提出しています…';
+      BAMX.save(day,'fb',text).then(function(j){
+        if(j && j.ok){ S.days=j.days; try{ localStorage.removeItem(DKEY); }catch(e){} showDone(); unlockNext(); }
+        else { msg.className='lc-msg err'; msg.textContent=(j&&j.error==='locked')?'前の日のフィードバックがまだ提出されていません。':'提出できませんでした。電波のよい場所で、もう一度お試しください。'; send.disabled=false; }
+      }).catch(function(){ msg.className='lc-msg err'; msg.textContent='提出できませんでした。電波のよい場所で、もう一度お試しください。'; send.disabled=false; });
+    });
+    return d;
+  }
+
   /* ---------- 1件を DOM に ---------- */
   function render(m){
     var wrap=document.createElement('div');
     wrap.className='msg';
     var chk=null, msig=sig(m);
+    if(m.type==='lcard'){ wrap.className+=' lcardrow'; wrap.appendChild(m.build()); return wrap; }
 
     if(m.type==='note'){
       wrap.className+=' note';
@@ -480,7 +691,16 @@
     var b=document.createElement('div');
     b.className='bubble';
 
-    if(m.type==='image'||m.type==='sticker'){
+    if(m.type==='grid'){
+      wrap.className+=' center'; b.className+=' bare';
+      var gw=document.createElement('div'); gw.className='gridwrap';
+      m.srcs.forEach(function(sr){
+        var gi=document.createElement('img'); gi.src=sr; gi.alt=''; gi.loading='lazy';
+        gi.addEventListener('click',function(e){ e.stopPropagation(); lbImg.src=sr; lightbox.classList.add('on'); });
+        gw.appendChild(gi);
+      });
+      b.appendChild(gw);
+    } else if(m.type==='image'||m.type==='sticker'){
       wrap.className+=' center';
       b.className+=' bare';
       var img=document.createElement('img');
@@ -606,6 +826,7 @@
         chk.classList.toggle('on',nowOn);
         chk.textContent=nowOn?'✓':'';
         store.set(CKEY, nowOn?'1':'0');
+        reactChanged();
       });
       if(wrap.classList.contains('center')){
         var sp=document.createElement('span');
@@ -885,13 +1106,13 @@
       guide.classList.add('hide'); allBtn.classList.add('hide');
       if(tocBtn) tocBtn.classList.remove('hide');
       if(window.__foot2) window.__foot2.classList.remove('hide');
-      if(hasNext) nextBtn.classList.remove('hide');
+      if(hasNext && canNext()) nextBtn.classList.remove('hide');
     }
   }
   function bottom(){ window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'}); }
 
   document.addEventListener('click',function(e){
-    if(e.target.closest('#bar,#footer,#lightbox,#resume,#artview,a,button,video,iframe')) return;
+    if(e.target.closest('#bar,#footer,#lightbox,#resume,#artview,a,button,video,iframe,textarea,input,label,.lcard')) return;
     if(idx<nodes.length) reveal(idx+1,true);
   });
   document.addEventListener('keydown',function(e){
@@ -906,7 +1127,10 @@
     store.set('bam-sound',soundOn?'on':'off');
   });
   lightbox.addEventListener('click',function(){ lightbox.classList.remove('on'); });
-})();
+};
+</script>
+<script>
+BAMX.boot(document.getElementById('chat'),function(S){ window.__bamMain(S); });
 </script>
 
 </body>
