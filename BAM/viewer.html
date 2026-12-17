@@ -229,6 +229,7 @@
 
 <div id="footer">
   <button id="all-btn" class="ghost">全部表示</button>
+  <a id="toc-btn" class="hide ghost" href="#">≡ 目次に戻る</a>
   <a id="next-btn" class="hide" href="#">次の日へ →</a>
 </div>
 
@@ -265,7 +266,7 @@
   window.BAM_MONTH = m;
   window.BAM_DATA_DIR = m ? 'data/' + m + '/' : 'data/';
   /* データを直したら、この番号を変える（ブラウザが古いデータを使い回さないように） */
-  window.BAM_DATA_V = '20261217-1';
+  window.BAM_DATA_V = '20261217-2';
   document.write('<script src="' + window.BAM_DATA_DIR + 'manifest.js?v=' + window.BAM_DATA_V + '"><\/script>'
                + '<script src="data/notes.js?v=' + window.BAM_DATA_V + '"><\/script>');
 })();
@@ -298,6 +299,7 @@
   var KD  = (MON ? MON + '-' : '') + dayNum;
   var TOC = 'index.html' + (MON ? '?m=' + MON : '');
   var tocA = document.querySelector('#bar a'); if(tocA) tocA.href = TOC;
+  var tocBtn = document.getElementById('toc-btn'); if(tocBtn) tocBtn.href = TOC;
 
   var manifest = window.BAM_MANIFEST || null;
   var days     = window.BAM_DAYS || null;
@@ -802,6 +804,7 @@
     setTimeout(bottom,60);
     if(idx>=nodes.length){
       guide.classList.add('hide'); allBtn.classList.add('hide');
+      if(tocBtn) tocBtn.classList.remove('hide');
       if(hasNext) nextBtn.classList.remove('hide');
     }
   }
