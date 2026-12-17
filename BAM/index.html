@@ -209,8 +209,8 @@
   var raw = valid ? m : '';
   var dm = (raw==='2026-09') ? '' : raw;   /* 9月期のデータは data/ 直下 */
   window.BAM_MONTH = dm;
-  if(valid) document.write('<script src="' + (dm ? 'data/' + dm + '/' : 'data/') + 'manifest.js?v=20261217-19"><\/script>');
-  if(!valid){ var ab=document.getElementById('about'); if(ab) ab.open=true; }
+  if(valid) document.write('<script src="' + (dm ? 'data/' + dm + '/' : 'data/') + 'manifest.js?v=20261217-20"><\/script>');
+  if(!valid){ var ab=document.getElementById('about'); if(ab) ab.open=true; var s1=document.querySelector('details.sec'); if(s1) s1.open=true; }
   m = raw;
   var as = document.querySelectorAll('.months a');
   var hm=m, ly=/^lec-(\d{4})-\d{2}$/.exec(m); if(ly) hm='lecy-'+ly[1]+'-12';
@@ -224,7 +224,7 @@
     del:function(k){try{localStorage.removeItem(k);}catch(e){}}
   };
   var mount=document.getElementById('mount');
-  var ver=document.createElement('div'); ver.className='ver'; ver.textContent='Skyarc LINKサポートサイト　バージョン 20261217-19';
+  var ver=document.createElement('div'); ver.className='ver'; ver.textContent='Skyarc LINKサポートサイト　バージョン 20261217-20';
   if(window.BAM_TOP){ mount.appendChild(ver); return; }
   var mf=window.BAM_MANIFEST;
   var MON=window.BAM_MONTH||'';
