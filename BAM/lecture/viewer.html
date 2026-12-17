@@ -7,7 +7,7 @@
 <title>8日間でアポイントが簡単になるベストマニュアル(BAM)</title>
 <script src="../../config.js"></script>
 <script src="../../login.js"></script>
-<script src="bam-core.js?v=20261218-33"></script>
+<script src="bam-core.js?v=20261218-34"></script>
 <style>
   :root{ --bg:#7494C0; --bubble:#fff; --text:#333; --bar:#4d6a94; }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -30,6 +30,9 @@
   }
   #daytitle{flex:1;text-align:center;font-weight:600;font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   #bar a,#bar button{white-space:nowrap}
+  #barwho{flex:0 1 auto;max-width:112px;font-size:10.5px;line-height:1.35;font-weight:600;overflow:hidden;text-align:left}
+  #barwho span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #barwho .s{font-weight:400;opacity:.85;font-size:9.5px}
 
   #chat{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 74px) 12px 160px}
   .date-header{text-align:center;margin:6px 0 18px}
@@ -290,6 +293,7 @@
 
 <header id="bar">
   <a href="index.html">≡ 目次に戻る</a>
+  <span id="barwho"></span>
   <span id="daytitle">読み込み中…</span>
   <button id="sound-btn" title="通知音">🔔 通知音 ON</button>
 </header>
@@ -341,7 +345,7 @@
   window.BAM_MONTH = '';
   window.BAM_DATA_DIR = '../data/2026-12/';
   /* データを直したら、この番号を変える（ブラウザが古いデータを使い回さないように） */
-  window.BAM_DATA_V = '20261218-33';
+  window.BAM_DATA_V = '20261218-34';
   document.write('<script src="' + window.BAM_DATA_DIR + 'manifest.js?v=' + window.BAM_DATA_V + '"><\/script>'
                + '<script src="../data/notes.js?v=' + window.BAM_DATA_V + '"><\/script>');
 })();
@@ -392,6 +396,10 @@ window.__bamMain=function(S){
   var days     = window.BAM_DAYS || null;
   var data     = days ? days[dayNum] : null;
   var DN = parseInt(dayNum,10);
+  (function(){ var m=BAMX.me(), h=document.getElementById('barwho'); if(!m||!h) return;
+    var a=document.createElement('span'); a.textContent=(m.name||m.realName||'ログイン中')+(m.name||m.realName?' さん':'');
+    var b=document.createElement('span'); b.className='s'; b.textContent='会員番号 '+m.id+(m.keiretsu?' ／ '+m.keiretsu:'');
+    h.appendChild(a); h.appendChild(b); })();
   var refreshers=[];
   var RULES=[
     ['意欲','LINKに魅力を感じてる方で、かつ、LINKで紹介を出したい方（出したいが、踏み切れない方でも結構です。）または、グループを作りたい方のみご参加出来ます。'],
@@ -463,7 +471,7 @@ window.__bamMain=function(S){
   soundBtn.textContent = soundOn ? '🔔 通知音 ON' : '🔕 通知音 OFF';
 
   document.title = data.title || ('BAM ' + dayNum + '日目');
-  document.getElementById('daytitle').textContent = data.title || '';
+  document.getElementById('daytitle').textContent = String(data.title||'').replace(/^2026年\s*12月\s*/,'');
 
   var head=document.createElement('div');
   head.className='date-header';
@@ -612,6 +620,10 @@ window.__bamMain=function(S){
     d.innerHTML=h;
     var spans=d.querySelectorAll('.rt');
     RULES.forEach(function(r,i){ spans[i].textContent=r[1]; });
+    var r9=spans[8].parentNode, warn=document.createElement('span');
+    warn.style.cssText='display:block;margin-top:4px;color:#D32F2F;font-weight:700;font-size:13.5px';
+    warn.textContent='（このページのリアクションボタン○を、すべて押していないと、次の日へ進めません）';
+    r9.appendChild(warn);
     if(!ack){
       var prog=d.querySelector('#lcProg'), ag=d.querySelector('#lcAgree'), go=d.querySelector('#lcGo'), msg=d.querySelector('#lcMsg');
       var upd=function(){ progText(prog); go.disabled=!(reactCount().ok && ag.checked); };
