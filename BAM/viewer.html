@@ -39,6 +39,9 @@
     box-shadow:0 1px 2px rgba(0,0,0,.12);
   }
   .bubble a{color:#1a6fd4}
+  .namecol{display:flex;flex-direction:column;align-items:flex-start;max-width:90%;min-width:0}
+  .namecol .bubble{max-width:100%}
+  .sender{font-size:12px;color:rgba(255,255,255,.88);margin:0 0 4px 6px;font-weight:700}
   /* 画像・動画は中央に置く。横に広がりすぎないよう上限を付ける */
   .msg.center{justify-content:center}
   .bare{padding:0;background:transparent;box-shadow:none;border-radius:12px;
@@ -266,7 +269,7 @@
   window.BAM_MONTH = m;
   window.BAM_DATA_DIR = m ? 'data/' + m + '/' : 'data/';
   /* データを直したら、この番号を変える（ブラウザが古いデータを使い回さないように） */
-  window.BAM_DATA_V = '20261217-7';
+  window.BAM_DATA_V = '20261217-8';
   document.write('<script src="' + window.BAM_DATA_DIR + 'manifest.js?v=' + window.BAM_DATA_V + '"><\/script>'
                + '<script src="data/notes.js?v=' + window.BAM_DATA_V + '"><\/script>');
 })();
@@ -510,7 +513,17 @@
       attachArticles(b, plainText(m.text));
     }
 
-    wrap.appendChild(b);
+    if(m.name){
+      /* 発言者の名前は吹き出しの外（上）に出す */
+      var col=document.createElement('div');
+      col.className='namecol';
+      var nm=document.createElement('div');
+      nm.className='sender'; nm.textContent=m.name;
+      col.appendChild(nm); col.appendChild(b);
+      wrap.appendChild(col);
+    } else {
+      wrap.appendChild(b);
+    }
 
     /* --- チェックボタン（この端末にだけ残る） --- */
     if(m.type!=='note'){
