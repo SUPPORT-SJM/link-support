@@ -31,7 +31,7 @@ window.BAM_DAYS[6] = {
     { type:"image", src:"2026-11/S__67371048_0.jpg" },
     { type:"image", src:"2026-11/S__67371049_0.jpg" },
     { type:"image", src:"2026-11/S__67371050_0.jpg" },
-    { type:"text", text:"会社側の僕が唯一担当している\n{{r:brk:#7a505e:『|『}}21個のLINKサークル{{r:brk:#814d62:』|』}}\nの中の{{w:box:#e8402a|1}}つでは、\n\nオープンチャット「LINKお酒好きサークル」\nhttps://line.me/ti/g2/tw3pnZ_oA01c43cwMEg0QntXoJN3pbZTTEfdPA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default\n\n{{r:brk:#d0508a:『|『}}お酒が好きな人限定{{r:brk:#d9b43a:』|』}}で参加出来ます。\n打ち解けやすく、\n楽しく自然に、僕に質問が可能です{{r:emo::✨|}}\n\n\n{{r:brk:#d9b43a:‹|『}}確定済みリアル会{{r:brk:#d0508a:›|』}}\n11/13チャミスル会\nhttps://link-event-x.com/index.php/node/20353\n\n11/19酒造巡りツアー\nhttps://link-event-x.com/index.php/node/20518\n\n11/30会員店舗巡り【片野和彦クリスタル】\nhttps://link-event-x.com/index.php/node/20699\n\n12/4牡蠣×日本酒×ワインのランチ会\n\n12/17日本酒会【Hidekaプラチナ】" },
+    { type:"text", text:"会社側の僕が唯一担当している\n{{r:brk:#7a505e:『|『}}21個のLINKサークル{{r:brk:#814d62:』|』}}\nの中の{{w:box:#e8402a|1}}つでは、\n\nオープンチャット「LINKお酒好きサークル」\n{{d:x|https://line.me/ti/g2/tw3pnZ_o…\n※すでに終了したオープンチャットのリンクが貼られていました}}\n\n{{r:brk:#d0508a:『|『}}お酒が好きな人限定{{r:brk:#d9b43a:』|』}}で参加出来ます。\n打ち解けやすく、\n楽しく自然に、僕に質問が可能です{{r:emo::✨|}}\n\n\n{{r:brk:#d9b43a:‹|『}}確定済みリアル会{{r:brk:#d0508a:›|』}}\n11/13チャミスル会\nhttps://link-event-x.com/index.php/node/20353\n\n11/19酒造巡りツアー\nhttps://link-event-x.com/index.php/node/20518\n\n11/30会員店舗巡り【片野和彦クリスタル】\nhttps://link-event-x.com/index.php/node/20699\n\n12/4牡蠣×日本酒×ワインのランチ会\n\n12/17日本酒会【Hidekaプラチナ】" },
     { type:"image", src:"2026-11/S__67371054_0.jpg" },
     { type:"image", src:"2026-11/S__67371057_0.jpg" },
     { type:"image", src:"2026-11/S__67371058_0.jpg" },

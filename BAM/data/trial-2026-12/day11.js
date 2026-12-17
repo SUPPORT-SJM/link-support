@@ -73,7 +73,7 @@ window.BAM_DAYS[11] = {
   },
   {
    "type": "text",
-   "text": "上記名前に載った\n今回100名の達成者は、\n\n\n至急🚨下記のラインに\n必ず‼️お入りください。\n\n●気付かなかった\n●後回しにした\nなどの場合、如何なる場合でも\n景品授与を受けられません💡\n\n\n▶\n\nオープンチャット「4月期bamトライアル受賞者ライン」\nhttps://line.me/ti/g2/BmPYpafThSx4uil2fSsBQki8kuFfcauquywGDQ?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
+   "text": "上記名前に載った\n今回100名の達成者は、\n\n\n至急🚨下記のラインに\n必ず‼️お入りください。\n\n●気付かなかった\n●後回しにした\nなどの場合、如何なる場合でも\n景品授与を受けられません💡\n\n\n▶\n\nオープンチャット「4月期bamトライアル受賞者ライン」\n{{d:x|https://line.me/ti/g2/BmPYpafT…\n※すでに終了したオープンチャットのリンクが貼られていました}}"
   },
   {
    "type": "note",

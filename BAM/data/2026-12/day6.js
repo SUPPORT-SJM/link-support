@@ -30,7 +30,7 @@ window.BAM_DAYS[6] = {
     { type:"text", text:"全国から集まるLINK公式\n{{r:brk:#7a505e:『|『}}リアルBIG3イベント{{r:brk:#814d62:』|』}}\nの中の{{w:box:#e8402a|2}}つでは、\n僕に沢山、質問が出来ます{{r:emo::✨|}}\n\n1/24 LINKセレモニー\nhttps://link-event-x.com/index.php/node/1181\n\n2/13-14オリエンテーション\nhttps://link-event-x.com/index.php/node/1182" },
     { type:"image", src:"2026-11/S__67371045_0.jpg" },
     { type:"image", src:"2026-12/S__69189673_0.jpg" },
-    { type:"text", text:"会社側の僕が唯一担当している\n{{r:brk:#7a505e:『|『}}21個のLINKサークル{{r:brk:#814d62:』|』}}\nの中の{{w:box:#e8402a|1}}つでは、\n\nオープンチャット「LINKお酒好きサークル」\nhttps://line.me/ti/g2/tw3pnZ_oA01c43cwMEg0QntXoJN3pbZTTEfdPA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default\n\n{{r:brk:#d0508a:『|『}}お酒が好きな人限定{{r:brk:#d9b43a:』|』}}で参加出来ます。\n打ち解けやすく、\n楽しく自然に、僕に質問が可能です{{r:emo::✨|}}" },
+    { type:"text", text:"会社側の僕が唯一担当している\n{{r:brk:#7a505e:『|『}}21個のLINKサークル{{r:brk:#814d62:』|』}}\nの中の{{w:box:#e8402a|1}}つでは、\n\nオープンチャット「LINKお酒好きサークル」\n{{d:x|https://line.me/ti/g2/tw3pnZ_o…\n※すでに終了したオープンチャットのリンクが貼られていました}}\n\n{{r:brk:#d0508a:『|『}}お酒が好きな人限定{{r:brk:#d9b43a:』|』}}で参加出来ます。\n打ち解けやすく、\n楽しく自然に、僕に質問が可能です{{r:emo::✨|}}" },
     { type:"image", src:"2026-11/S__67371054_0.jpg" },
     { type:"text", text:"会社側の僕が唯一担当している\n{{r:brk:#7a505e:『|『}}関東コミュニティ{{r:brk:#814d62:』|』}}\nの中のイベントは、\n\n打ち解けやすく、\n楽しく自然に、僕に質問が可能です{{r:emo::✨|}}" },
     { type:"image", src:"2026-11/S__67371065_0.jpg" },

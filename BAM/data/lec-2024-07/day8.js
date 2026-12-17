@@ -13,11 +13,11 @@ window.BAM_DAYS[8] = {
   },
   {
    "type": "text",
-   "text": "7  BAM\nスペシャルセッション第四段\n\nAKI CEO✖︎\nB.Tクリエアドバンス大場雅俊\nアーカイブ動画です。\nhttps://youtu.be/-BkkJokRxVU\n\n見て是非BAM中に学んでみてください😊"
+   "text": "7  BAM\n{{w:boxl:#f7ff1c|スペシャルセッション}}第四段\n\nAKI CEO✖︎\nB.Tクリエアドバンス大場雅俊\nアーカイブ動画です。\nhttps://youtu.be/-BkkJokRxVU\n\n見て是非BAM中に学んでみてください😊"
   },
   {
    "type": "text",
-   "text": "7  BAM\nスペシャルセッション\n　\n前半:\n30分のアドリブセッション。\n▶LINK初めてから様々ここまでの経緯。こんな過去が！？\n▶各々が感じるリンクの推しどころ\n▶LINKで目指せる、様々な未来\n\n後半:\n30分の超貴重！！\n僕とゲストTOPメンバーへの質疑応答可能🌟\n\n\n7/3(水)18:00-19:00\nAKI CEO✖︎B.T.クリエアドバンス野上智結\nhttps://youtu.be/ghfNxqlA5Bs\n\n7/4(木)22:00-23:00\nAKI CEO✖︎B.T.クリエアドバンス山﨑美紀\nhttps://youtu.be/rzfdM02Fsv8\n\n7/6(土)20:00-21:00\nAKI CEO✖︎\nミラクルズ クリエアドバンスAmarana\nhttps://youtu.be/Ge0GoRAce7Q\n\n7/7(日)11:00-12:00\nAKI CEO✖︎B.T.クリエアドバンス大場雅俊\nhttps://youtu.be/-BkkJokRxVU"
+   "text": "7  BAM\n{{w:boxl:#f7ff1c|スペシャルセッション}}\n　\n前半:\n30分のアドリブセッション。\n▶LINK初めてから様々ここまでの経緯。こんな過去が！？\n▶各々が感じるリンクの推しどころ\n▶LINKで目指せる、様々な未来\n\n後半:\n30分の超貴重！！\n僕とゲストTOPメンバーへの質疑応答可能🌟\n\n\n7/3(水)18:00-19:00\nAKI CEO✖︎B.T.クリエアドバンス野上智結\nhttps://youtu.be/ghfNxqlA5Bs\n\n7/4(木)22:00-23:00\nAKI CEO✖︎B.T.クリエアドバンス山﨑美紀\nhttps://youtu.be/rzfdM02Fsv8\n\n7/6(土)20:00-21:00\nAKI CEO✖︎\nミラクルズ クリエアドバンスAmarana\nhttps://youtu.be/Ge0GoRAce7Q\n\n7/7(日)11:00-12:00\nAKI CEO✖︎B.T.クリエアドバンス大場雅俊\nhttps://youtu.be/-BkkJokRxVU"
   },
   {
    "type": "text",
@@ -33,7 +33,7 @@ window.BAM_DAYS[8] = {
   },
   {
    "type": "text",
-   "text": "さて最終日となりました。\n\n皆さんルール(お約束通り)\nついてこれましたか？\n必ず最後までやりきってくださいね😊\n\n\nいよいよ最後の日は、\n成功まいんどとして、\n一つ動画を投げます🎥\n\nこちらご覧ください。"
+   "text": "さて最終日となりました。\n\n皆さんルール(お約束通り)\nついてこれましたか？\n必ず最後までやりきってくださいね😊\n\n\nいよいよ最後の日は、\n成功{{w:boxl:#f7ff1c|マインド}}として、\n一つ動画を投げます🎥\n\nこちらご覧ください。"
   },
   {
    "type": "note",
@@ -49,7 +49,7 @@ window.BAM_DAYS[8] = {
   },
   {
    "type": "text",
-   "text": "以上でBAM\n7月期終了となります。\n\n\nさあ、いよいよ\nここがすたーとらいん。\n\n\n貴方がLINKを広げる理由\n\nが、なんにせよ\nBAMの中で書いたように\nすぴーどが大切です。\n\n\nここで学んだだけは意味がない。\n\nBAMの中で気付き、\n決めた目的や目標に向かい‼️‼️\n\n\n人生一度きり。そこに向けて\nこのリレーションビジネスを\n\n共に最速で駆け抜けましょう‼️‼️‼️"
+   "text": "以上でBAM\n7月期終了となります。\n\n\nさあ、いよいよ\nここが{{w:boxl:#f7ff1c|スタートライン}}。\n\n\n貴方がLINKを広げる理由\n\nが、なんにせよ\nBAMの中で書いたように\n{{w:boxl:#f7ff1c|スピード}}が大切です。\n\n\nここで学んだだけは意味がない。\n\nBAMの中で気付き、\n決めた目的や目標に向かい‼️‼️\n\n\n人生一度きり。そこに向けて\nこのリレーションビジネスを\n\n共に最速で駆け抜けましょう‼️‼️‼️"
   },
   {
    "type": "note",
@@ -57,7 +57,7 @@ window.BAM_DAYS[8] = {
   },
   {
    "type": "text",
-   "text": "その中で、\nまず「中継ポイント」を目指そう。\n\nまず短期目標の一つ区切りとして\nここに向かうと良いですよ。\n\n5(～)8月期を\n全集中で駆け抜けて、行く場所。\n\n\nそれこそが9/22\nLinkせれもにー\n〜branding party〜\n\nとなります💫\n\n\n申し込みはすでに前回を超え\n現在は申し込みが1400名ほど\n\n9/22は、\n1500名規模で行います。\n\nもうそろそろ埋まります！！"
+   "text": "その中で、\nまず「中継ポイント」を目指そう。\n\nまず短期目標の一つ区切りとして\nここに向かうと良いですよ。\n\n5(～)8月期を\n全集中で駆け抜けて、行く場所。\n\n\nそれこそが9/22\nLink{{w:boxl:#f7ff1c|セレモニー}}\n〜branding party〜\n\nとなります💫\n\n\n申し込みはすでに前回を超え\n現在は申し込みが1400名ほど\n\n9/22は、\n1500名規模で行います。\n\nもうそろそろ埋まります！！"
   },
   {
    "type": "note",
@@ -65,11 +65,11 @@ window.BAM_DAYS[8] = {
   },
   {
    "type": "text",
-   "text": "9/22\n14:00-19:00\n\n【LINK公式リアルBIG 3の一つ】\nlLinkせれもにー\n-全てがわかるザ・リンク-\n\n\n交流No.1、規模No.1、企画性No.1の\nLINK 公式のNo.1パーティ\n\n\nとなります。予約殺到‼️‼️\n47都道府県‼️海外から‼️\n沢山の地域から皆様来られます✨\n\n\nオススメポイント\n◉事業者の方の協賛PR会\n◉フリータイムは名刺交換や交流\n◉ドレスアップコンテスト\n◉パフォーマンスタイム／ダンスタイム\n◉ドリンク飲み放題/美味しい食事\n◉なにより！アワード/ランク受賞式典🎖️\n\n\nこれがGET\nLINKを見て知れる👀\nLINK内で最も名刺交換が出来る📇\n事業集客やビジネスパートナーが見つかる🤝\n良き出会いや友人作りになる👩‍❤️‍👩\nドレスアップ出来る👗\n美味しい料理や飲みを堪能出来る🍸\n最高の演奏やダンス、歌などで楽しめる💃\nタイトルやアワード受賞目的でも🏆\n仲間の応援でも🚩\nブランディングとは何かが知れる🎖️"
+   "text": "9/22\n14:00-19:00\n\n【LINK公式リアルBIG 3の一つ】\nlLink{{w:boxl:#f7ff1c|セレモニー}}\n-全てがわかるザ・リンク-\n\n\n交流No.1、規模No.1、企画性No.1の\nLINK 公式のNo.1パーティ\n\n\nとなります。予約殺到‼️‼️\n47都道府県‼️海外から‼️\n沢山の地域から皆様来られます✨\n\n\n{{w:boxl:#f7ff1c|オススメポイント}}\n◉事業者の方の協賛PR会\n◉フリータイムは名刺交換や交流\n◉ドレスアップコンテスト\n◉パフォーマンスタイム／ダンスタイム\n◉ドリンク飲み放題/美味しい食事\n◉なにより！アワード/ランク受賞式典🎖️\n\n\n{{w:boxl:#f7ff1c|これが}}GET\nLINKを見て知れる👀\nLINK内で最も名刺交換が出来る📇\n事業集客やビジネスパートナーが見つかる🤝\n良き出会いや友人作りになる👩‍❤️‍👩\nドレスアップ出来る👗\n美味しい料理や飲みを堪能出来る🍸\n最高の演奏やダンス、歌などで楽しめる💃\nタイトルやアワード受賞目的でも🏆\n仲間の応援でも🚩\nブランディングとは何かが知れる🎖️"
   },
   {
    "type": "text",
-   "text": "まとめると\n集客、楽しさ、人脈、出会い、、感動。\nそしてLINKで影響力を持つとは？\n\nLINKの全てが詰まった\n「ザ・LINKの魅力がわかる会」です✨\n\n\n📝詳細はこちら\nhttps://x.gd/Xbabs\n\n📝申し込み\nhttps://x.gd/9fIo6\n\n🗒️参加確認※観覧用\nhttps://x.gd/fOxRX\n\n⚠️1ヶ月前より100%キャンセル料がかかります。また、コミュニティの中ではブランド価値、信用性が落ちますので、極力無いようにしましょう。\n\n⚠️申し込み確認シートから、自分のグループや自分が二重申し込みになってないかチェックお願いします"
+   "text": "{{w:boxl:#f7ff1c|まとめると}}\n集客、楽しさ、人脈、出会い、、感動。\nそしてLINKで影響力を持つとは？\n\nLINKの全てが詰まった\n「ザ・LINKの魅力がわかる会」です✨\n\n\n📝詳細はこちら\nhttps://x.gd/Xbabs\n\n📝申し込み\nhttps://x.gd/9fIo6\n\n🗒️参加確認※観覧用\nhttps://x.gd/fOxRX\n\n⚠️1ヶ月前より100%キャンセル料がかかります。また、コミュニティの中ではブランド価値、信用性が落ちますので、極力無いようにしましょう。\n\n⚠️申し込み確認シートから、自分のグループや自分が二重申し込みになってないかチェックお願いします"
   },
   {
    "type": "note",
@@ -85,7 +85,7 @@ window.BAM_DAYS[8] = {
   },
   {
    "type": "text",
-   "text": "7ー8月期努力し、\n\n皆さんの短期目標ベースとなる\n9/22 せれモニー\n\nここに立つと言うことは、\n\n\n●沢山の方に貢献して、\n●権利収入額を増やし、\n●多馬力化をどんどん進められ、\n●ブランディングとなり、\n●沢山の貢献をした。\n\nということになります。\n\n貴方の理想や夢に近づきます。\n\n\n「人生の主人公は貴方」\n\n\n理想の人生を掴みに、\nさあ、やろう。さあ、いこう。\n\n人生一度きり、欲張ろう‼️‼️‼️"
+   "text": "7ー8月期努力し、\n\n皆さんの短期目標ベースとなる\n9/22 {{w:boxl:#f7ff1c|セレモニー}}\n\nここに立つと言うことは、\n\n\n●沢山の方に貢献して、\n●権利収入額を増やし、\n●多馬力化をどんどん進められ、\n●ブランディングとなり、\n●沢山の貢献をした。\n\nということになります。\n\n貴方の理想や夢に近づきます。\n\n\n「人生の主人公は貴方」\n\n\n理想の人生を掴みに、\nさあ、やろう。さあ、いこう。\n\n人生一度きり、欲張ろう‼️‼️‼️"
   },
   {
    "type": "note",
@@ -97,11 +97,11 @@ window.BAM_DAYS[8] = {
   },
   {
    "type": "text",
-   "text": "ここまで「全て」見た方は、\n上記フォームを埋めて\n\n下記のオプチャに入り、\n提出してください✨\n\n「BAMフィードバック(参加者全員必須)」\nhttps://line.me/ti/g2/oxz-3goufCpuoN77KFRVNj-nc5pwcKWLChgkyw?utm_source=invitation&utm_medium=link_copy&utm_campaign=default\n\n(注意)入る名前は、\n名前/チーム名にしてください。\n\n\n何より\n(注意)過去見た事があっても、再度必ず読んだり見てください。\n状況、心情により捉え方が全く違います❗️\n\n(注意)このラインにはリアクションボタンを押してください⭐️\n書き込みはしないでください。"
+   "text": "ここまで「全て」見た方は、\n上記フォームを埋めて\n\n下記のオプチャに入り、\n提出してください✨\n\n「BAMフィードバック(参加者全員必須)」\n{{d:x|https://line.me/ti/g2/oxz-3gou…\n※すでに終了したオープンチャットのリンクが貼られていました}}\n\n(注意)入る名前は、\n名前/チーム名にしてください。\n\n\n何より\n(注意)過去見た事があっても、再度必ず読んだり見てください。\n状況、心情により捉え方が全く違います❗️\n\n(注意)このラインにはリアクションボタンを押してください⭐️\n書き込みはしないでください。"
   },
   {
    "type": "text",
-   "text": "ファイナル動画に出てきた、\n全ての大切な予定をまとめました。\n\nファイナル動画を見た後に\n必ずご覧ください\n\n\nLINKセミナー通常編\n〜LINKを完全理解できる場所〜\nhttps://x.gd/73hSY\n\nLINKセミナー特別編\n⭐新サービス特化版⭐\nhttps://x.gd/ogl9h\n\nLINKせみな(－)特別編\n⭐自己ブランディング特化版⭐\nhttps://x.gd/fPzke\n\nLINKせみな(－)特別編\n⭐グループ構築特化版⭐\nhttps://x.gd/Wy4K0\n\n\nLinkおリえんてーしょん\nhttps://x.gd/1weuF\n\n\nLinkせれもにー\nhttps://x.gd/32FjM\n\n\nうぃーくえんどせみなー\nhttps://x.gd/EGOWG\n\n「BAM」\nhttps://x.gd/kcnED\n\n「スキルアップトレーニング」\nBasic編シリーズ\nhttps://x.gd/SJNjl\n\nPRO編シリーズ\nhttps://x.gd/sqABT\n\nLEADER編シリーズ\nhttps://x.gd/3yenr\n\n編シリーズ\nhttps://x.gd/J5Hc1"
+   "text": "ファイナル動画に出てきた、\n全ての大切な予定をまとめました。\n\nファイナル動画を見た後に\n必ずご覧ください\n\n\nLINK{{w:boxl:#f7ff1c|セミナー}}通常編\n〜LINKを完全理解できる場所〜\nhttps://x.gd/73hSY\n\nLINK{{w:boxl:#f7ff1c|セミナー}}特別編\n⭐新サービス特化版⭐\nhttps://x.gd/ogl9h\n\nLINK{{w:boxl:#f7ff1c|セミナ}}(－)特別編\n⭐自己ブランディング特化版⭐\nhttps://x.gd/fPzke\n\nLINK{{w:boxl:#f7ff1c|セミナ}}(－)特別編\n⭐グループ構築特化版⭐\nhttps://x.gd/Wy4K0\n\n\nLink{{w:boxl:#f7ff1c|オリエンテーション}}\nhttps://x.gd/1weuF\n\n\nLink{{w:boxl:#f7ff1c|セレモニー}}\nhttps://x.gd/32FjM\n\n\n{{w:boxl:#f7ff1c|ウィークエンドセミナー}}\nhttps://x.gd/EGOWG\n\n「BAM」\nhttps://x.gd/kcnED\n\n「{{w:boxl:#f7ff1c|スキルアップトレーニング}}」\nBasic編シリーズ\nhttps://x.gd/SJNjl\n\nPRO編シリーズ\nhttps://x.gd/sqABT\n\nLEADER編シリーズ\nhttps://x.gd/3yenr\n\n編シリーズ\nhttps://x.gd/J5Hc1"
   },
   {
    "type": "note",
@@ -141,7 +141,7 @@ window.BAM_DAYS[8] = {
   },
   {
    "type": "text",
-   "text": "7  BAM\nスペシャルセッション\nアーカイブ集\n\nBAMは終わりましたが、\n下記は見ましたでしょうか？？\n\nまだの方は是非視聴してみてください😊\n\n\nAKI CEO✖︎B.T.クリエアドバンス野上智結\nhttps://youtu.be/ghfNxqlA5Bs\n\nAKI CEO✖︎B.T.クリエアドバンス山﨑美紀\nhttps://youtu.be/rzfdM02Fsv8\n\nAKI CEO✖︎\nミラクルズ クリエアドバンスAmarana\nhttps://youtu.be/Ge0GoRAce7Q\n\nAKI CEO✖︎B.T.クリエアドバンス大場雅俊\nhttps://youtu.be/-BkkJokRxVU\n\n\nそして、BAM終わりましたが、\n更に学びたい方に朗報‼️‼️\n\n貪欲な方、BAM経て貪欲に慣れた方で\n過去のアーカイブ見たい方居ますか(?)\n\n1日一つでも二つでも決めて\n是非ご覧ください✨✨\n\n▶\n過去4月〜6月期\nスペシャルセッション\nアーカイブ集\nhttps://x.gd/gwTwx"
+   "text": "7  BAM\n{{w:boxl:#f7ff1c|スペシャルセッション}}\nアーカイブ集\n\nBAMは終わりましたが、\n下記は見ましたでしょうか？？\n\nまだの方は是非視聴してみてください😊\n\n\nAKI CEO✖︎B.T.クリエアドバンス野上智結\nhttps://youtu.be/ghfNxqlA5Bs\n\nAKI CEO✖︎B.T.クリエアドバンス山﨑美紀\nhttps://youtu.be/rzfdM02Fsv8\n\nAKI CEO✖︎\nミラクルズ クリエアドバンスAmarana\nhttps://youtu.be/Ge0GoRAce7Q\n\nAKI CEO✖︎B.T.クリエアドバンス大場雅俊\nhttps://youtu.be/-BkkJokRxVU\n\n\nそして、BAM終わりましたが、\n更に学びたい方に朗報‼️‼️\n\n貪欲な方、BAM経て貪欲に慣れた方で\n過去のアーカイブ見たい方居ますか(?)\n\n1日一つでも二つでも決めて\n是非ご覧ください✨✨\n\n▶\n過去4月〜6月期\nスペシャルセッション\nアーカイブ集\nhttps://x.gd/gwTwx"
   },
   {
    "type": "note",

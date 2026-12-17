@@ -13,7 +13,7 @@ window.BAM_DAYS[5] = {
   },
   {
    "type": "text",
-   "text": "※今入った方は、\nこのりぷらい先からお読みください✨✨✨\n\n\n1日遅れはルール上アウトなので、\n至急流し読みせず、\n\nルールに当てはまれば、\nここまで追いついてください⭐️"
+   "text": "※今入った方は、\nこの{{w:boxl:#f7ff1c|リプライ}}先からお読みください✨✨✨\n\n\n1日遅れはルール上アウトなので、\n至急流し読みせず、\n\nルールに当てはまれば、\nここまで追いついてください⭐️"
   },
   {
    "type": "note",
@@ -37,7 +37,7 @@ window.BAM_DAYS[5] = {
   },
   {
    "type": "text",
-   "text": "下記の順にご覧ください。\n\n\n①リストを作る大切さ\n\nこちらをくりっくして、\nhttps://www.youtube.com/watch?v=p7Kq_70IpFM\nを見てください✨\n\n\nそして、動画を見た後は、\nこちらをくりっくして\nhttps://x.gd/ShBJn\nを読んでみてください。\n\n▶\n\n②大きなグループに早くいくコツ\n〜ピックアップ〜\n\nこちらをくりっくして、\nhttps://x.gd/QFMBA\nを読んでみてください。\n\n▶\n\n③どんな言葉でスタート？\n更に！5つのリサーチ方法とは？✨\n\nこちらをくりっくして、\nhttps://www.youtube.com/watch?v=bXAIOBo6hjs\nを見てください✨\n\n\n▶\n\n\n動画を見た後は、下記を\nそれぞれくりっくして\nお読みください✨\n\n✨挨拶文〜ニーズ再確認の流れはどんなかんじ❓\nhttps://x.gd/woJSS\n\n✨5つのリサーチタイプをおさらい‼️\nhttps://x.gd/fCvU4"
+   "text": "下記の順にご覧ください。\n\n\n①リストを作る大切さ\n\n{{w:boxl:#f7ff1c|コチラヲクリック}}して、\nhttps://www.youtube.com/watch?v=p7Kq_70IpFM\nを見てください✨\n\n\nそして、動画を見た後は、\n{{w:boxl:#f7ff1c|コチラヲクリック}}して\nhttps://x.gd/ShBJn\nを読んでみてください。\n\n▶\n\n②大きなグループに早くいくコツ\n〜ピックアップ〜\n\n{{w:boxl:#f7ff1c|コチラヲクリック}}して、\nhttps://x.gd/QFMBA\nを読んでみてください。\n\n▶\n\n③どんな言葉でスタート？\n更に！5つのリサーチ方法とは？✨\n\n{{w:boxl:#f7ff1c|コチラヲクリック}}して、\nhttps://www.youtube.com/watch?v=bXAIOBo6hjs\nを見てください✨\n\n\n▶\n\n\n動画を見た後は、下記を\nそれぞれ{{w:boxl:#f7ff1c|クリック}}して\nお読みください✨\n\n✨挨拶文〜ニーズ再確認の流れはどんなかんじ❓\nhttps://x.gd/woJSS\n\n✨5つのリサーチタイプをおさらい‼️\nhttps://x.gd/fCvU4"
   },
   {
    "type": "text",
@@ -53,7 +53,7 @@ window.BAM_DAYS[5] = {
   },
   {
    "type": "text",
-   "text": "ここまで「全て」見た方は、\n上記フォームを埋めて\n\n下記のオプチャに入り、\n提出してください✨\n\n「BAMフィードバック(参加者全員必須)」\nhttps://line.me/ti/g2/oxz-3goufCpuoN77KFRVNj-nc5pwcKWLChgkyw?utm_source=invitation&utm_medium=link_copy&utm_campaign=default\n\n(注意)入る名前は、\n名前/チーム名にしてください。\n\n\n何より\n(注意)過去見た事があっても、再度必ず読んだり見てください。\n状況、心情により捉え方が全く違います❗️\n\n(注意)このラインにはリアクションボタンを押してください⭐️\n書き込みはしないでください。"
+   "text": "ここまで「全て」見た方は、\n上記フォームを埋めて\n\n下記のオプチャに入り、\n提出してください✨\n\n「BAMフィードバック(参加者全員必須)」\n{{d:x|https://line.me/ti/g2/oxz-3gou…\n※すでに終了したオープンチャットのリンクが貼られていました}}\n\n(注意)入る名前は、\n名前/チーム名にしてください。\n\n\n何より\n(注意)過去見た事があっても、再度必ず読んだり見てください。\n状況、心情により捉え方が全く違います❗️\n\n(注意)このラインにはリアクションボタンを押してください⭐️\n書き込みはしないでください。"
   },
   {
    "type": "note",

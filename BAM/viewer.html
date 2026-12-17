@@ -129,6 +129,8 @@
   #footer{flex-wrap:wrap}
   #footer #foot2{flex:0 0 100%;display:flex;gap:8px;justify-content:center}
   #footer #foot2 a{white-space:nowrap;background:rgba(255,255,255,.22);color:#fff;box-shadow:none;padding:8px 14px;font-size:13px}
+  .dDead{display:inline-block;color:#6b6b6b;font-size:.92em;line-height:1.5;-webkit-user-select:none;user-select:none;pointer-events:none}
+  .dDead s{opacity:.8}
   .hide{display:none !important}
 
   /* 記事の保存版を、この画面の上に重ねて開く */
@@ -312,7 +314,7 @@
   window.BAM_MONTH = m;
   window.BAM_DATA_DIR = m ? 'data/' + m + '/' : 'data/';
   /* データを直したら、この番号を変える（ブラウザが古いデータを使い回さないように） */
-  window.BAM_DATA_V = '20261217-22';
+  window.BAM_DATA_V = '20261217-23';
   document.write('<script src="' + window.BAM_DATA_DIR + 'manifest.js?v=' + window.BAM_DATA_V + '"><\/script>'
                + '<script src="data/notes.js?v=' + window.BAM_DATA_V + '"><\/script>');
 })();
@@ -678,7 +680,7 @@
     var s='';
     ns.forEach(function(n){
       if(n.k==='x') s+=n.s;
-      else if(n.k==='u'||n.k==='w'||n.k==='r') s+=decoPlainNodes(n.kids);
+      else if(n.k==='u'||n.k==='w'||n.k==='r'||n.k==='d') s+=decoPlainNodes(n.kids);
     });
     return s;
   }
@@ -688,6 +690,7 @@
     return ns.map(function(n){
       if(n.k==='x') return linkify(n.s);
       var c=safeColor(n.a[1]), st=c?' style="--c:'+c+'"':'';
+      if(n.k==='d'){ var dl=decoPlainNodes(n.kids).split('\n'); return '<span class="dDead"><s>'+esc(dl[0])+'</s><br>'+esc(dl.slice(1).join(' '))+'</span>'; }
       if(n.k==='u') return '<span class="dU dU-'+esc(n.a[0]||'solid')+'"'+st+'>'+decoHtml(n.kids)+'</span>';
       if(n.k==='w') return '<span class="dW dW-'+esc(n.a[0]||'pop')+'"'+st+'>'+decoHtml(n.kids)+'</span>';
       if(n.k==='t'){

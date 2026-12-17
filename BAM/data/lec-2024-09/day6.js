@@ -33,7 +33,7 @@ window.BAM_DAYS[6] = {
   },
   {
    "type": "text",
-   "text": "下記の順にご覧ください。\n\n\n①リストを作る大切さ\nこちらをくりっくして、\nhttps://www.youtube.com/watch?v=p7Kq_70IpFM\nを見てください✨\n\nそして、動画を見た後は、\nこちらをくりっくして\nhttps://x.gd/ShBJn\nを読んでみてください。\n\n▶\n②大きなグループに早くいくコツ\n〜ピックアップ〜\nこちらをくりっくして、\nhttps://x.gd/QFMBA\nを読んでみてください。\n\n▶\n③どんな言葉でスタート？\n更に！5つのリサーチ方法とは？✨\nこちらをくりっくして、\nhttps://www.youtube.com/watch?v=bXAIOBo6hjs\nを見てください✨\n\n\n▶\n動画を見た後は、下記を\nそれぞれくりっくして\nお読みください✨\n\n✨挨拶文〜ニーズ再確認の流れはどんなかんじ❓\nhttps://x.gd/woJSS\n\n✨5つのリサーチタイプをおさらい‼️\nhttps://x.gd/fCvU4"
+   "text": "下記の順にご覧ください。\n\n\n①リストを作る大切さ\n{{w:boxl:#f7ff1c|コチラヲクリック}}して、\nhttps://www.youtube.com/watch?v=p7Kq_70IpFM\nを見てください✨\n\nそして、動画を見た後は、\n{{w:boxl:#f7ff1c|コチラヲクリック}}して\nhttps://x.gd/ShBJn\nを読んでみてください。\n\n▶\n②大きなグループに早くいくコツ\n〜ピックアップ〜\n{{w:boxl:#f7ff1c|コチラヲクリック}}して、\nhttps://x.gd/QFMBA\nを読んでみてください。\n\n▶\n③どんな言葉でスタート？\n更に！5つのリサーチ方法とは？✨\n{{w:boxl:#f7ff1c|コチラヲクリック}}して、\nhttps://www.youtube.com/watch?v=bXAIOBo6hjs\nを見てください✨\n\n\n▶\n動画を見た後は、下記を\nそれぞれ{{w:boxl:#f7ff1c|クリック}}して\nお読みください✨\n\n✨挨拶文〜ニーズ再確認の流れはどんなかんじ❓\nhttps://x.gd/woJSS\n\n✨5つのリサーチタイプをおさらい‼️\nhttps://x.gd/fCvU4"
   },
   {
    "type": "note",
@@ -49,7 +49,7 @@ window.BAM_DAYS[6] = {
   },
   {
    "type": "text",
-   "text": "ここまで「全て」見た方は、\n上記フォームを埋めて\n\n下記のオプチャに入り、\n提出してください✨\n\n「BAMフィードバック(参加者全員必須)」\nhttps://line.me/ti/g2/oxz-3goufCpuoN77KFRVNj-nc5pwcKWLChgkyw?utm_source=invitation&utm_medium=link_copy&utm_campaign=default\n\n(注意)入る名前は、\n名前/チーム名にしてください。\n\n\n何より\n(注意)過去見た事があっても、再度必ず読んだり見てください。\n状況、心情により捉え方が全く違います❗️\n\n\n(注意)他の方のフィードバックもできる限り、読んでリアクションボタンを押してください⭐️\n\n学びが深くなったり、支え合い精神が身につきます。"
+   "text": "ここまで「全て」見た方は、\n上記フォームを埋めて\n\n下記のオプチャに入り、\n提出してください✨\n\n「BAMフィードバック(参加者全員必須)」\n{{d:x|https://line.me/ti/g2/oxz-3gou…\n※すでに終了したオープンチャットのリンクが貼られていました}}\n\n(注意)入る名前は、\n名前/チーム名にしてください。\n\n\n何より\n(注意)過去見た事があっても、再度必ず読んだり見てください。\n状況、心情により捉え方が全く違います❗️\n\n\n(注意)他の方のフィードバックもできる限り、読んでリアクションボタンを押してください⭐️\n\n学びが深くなったり、支え合い精神が身につきます。"
   },
   {
    "type": "note",

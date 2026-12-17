@@ -81,7 +81,7 @@ window.BAM_DAYS[9] = {
   },
   {
    "type": "text",
-   "text": "上記のリストに名前に載った\n\n先月の\n1月期BAMトライアル\n❶-❹の⑴と❺の達成者は、\n\n\n2/19までに下記のラインに\n必ず‼️お入りください。\n\n●気付かなかった\n●後回しにした\nなどの場合、如何なる場合でも\n景品授与を受けられません💡\n\n\n▶\n\nオープンチャット「1月期BAMトライアル受賞者ライン」\nhttps://line.me/ti/g2/H3MGYhpJQQjac2tflDLzu8JiVpISO0_VzEetUQ?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
+   "text": "上記のリストに名前に載った\n\n先月の\n1月期BAMトライアル\n❶-❹の⑴と❺の達成者は、\n\n\n2/19までに下記のラインに\n必ず‼️お入りください。\n\n●気付かなかった\n●後回しにした\nなどの場合、如何なる場合でも\n景品授与を受けられません💡\n\n\n▶\n\nオープンチャット「1月期BAMトライアル受賞者ライン」\n{{d:x|https://line.me/ti/g2/H3MGYhpJ…\n※すでに終了したオープンチャットのリンクが貼られていました}}"
   },
   {
    "type": "text",
@@ -137,7 +137,7 @@ window.BAM_DAYS[9] = {
   },
   {
    "type": "text",
-   "text": "上記名前に載った\n今回の❶-❹の⑴と\n\n＋❺達成者は、\n\n\n2/28までに下記のラインに\n必ず‼️お入りください。\n\n●気付かなかった\n●後回しにした\nなどの場合、如何なる場合でも\n景品授与を受けられません💡\n\n\n▶\n\nオープンチャット「2月期BAMトライアル受賞者」\nhttps://line.me/ti/g2/kWNOIRhrGP9-26rRRW9A1cCp5CL__stwKBqFMw?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
+   "text": "上記名前に載った\n今回の❶-❹の⑴と\n\n＋❺達成者は、\n\n\n2/28までに下記のラインに\n必ず‼️お入りください。\n\n●気付かなかった\n●後回しにした\nなどの場合、如何なる場合でも\n景品授与を受けられません💡\n\n\n▶\n\nオープンチャット「2月期BAMトライアル受賞者」\n{{d:x|https://line.me/ti/g2/kWNOIRhr…\n※すでに終了したオープンチャットのリンクが貼られていました}}"
   },
   {
    "type": "note",
