@@ -107,6 +107,7 @@
     <a href="index.html?m=2026-10" data-m="2026-10">10月期</a>
     <a href="index.html?m=2026-11" data-m="2026-11">11月期</a>
     <a href="index.html?m=2026-12" data-m="2026-12">12月期</a>
+    <a href="index.html?m=trial-2026-12" data-m="trial-2026-12">トライアル情報</a>
   </nav>
 
   <div id="mount"></div>
@@ -115,9 +116,9 @@
 <script>
 (function(){
   var m = new URLSearchParams(location.search).get('m') || '';
-  if(!/^\d{4}-\d{2}$/.test(m) || m==='2026-09') m = '';
+  if(!/^(trial-)?\d{4}-\d{2}$/.test(m) || m==='2026-09') m = '';
   window.BAM_MONTH = m;
-  document.write('<script src="' + (m ? 'data/' + m + '/' : 'data/') + 'manifest.js?v=20261216-3"><\/script>');
+  document.write('<script src="' + (m ? 'data/' + m + '/' : 'data/') + 'manifest.js?v=20261217-1"><\/script>');
   var as = document.querySelectorAll('.months a');
   for(var i=0;i<as.length;i++){ if(as[i].getAttribute('data-m')===m) as[i].className='on'; }
 })();
