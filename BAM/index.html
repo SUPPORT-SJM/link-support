@@ -148,6 +148,7 @@
       <li>収録しているのは AKI CEO の投稿のみです。参加者のやりとりは含みません</li>
       <li>LINEの装飾文字や一部の絵文字は、読みやすさのために変換・省略しています</li>
       <li>オープンチャットの運用ルールに関する投稿など、収録していない部分があります</li>
+      <li>過去のレクチャー・トライアル情報は、当時のLINEのログから再現しています。そのため、一部、流れなどが分かりにくい部分があるかもしれません</li>
       <li><b>当時の記録です。現在の内容・ルール・数字とは異なる場合があります</b></li>
     </ul>
     <p class="warn">
@@ -209,7 +210,7 @@
   var raw = valid ? m : '';
   var dm = (raw==='2026-09') ? '' : raw;   /* 9月期のデータは data/ 直下 */
   window.BAM_MONTH = dm;
-  if(valid) document.write('<script src="' + (dm ? 'data/' + dm + '/' : 'data/') + 'manifest.js?v=20261217-23"><\/script>');
+  if(valid) document.write('<script src="' + (dm ? 'data/' + dm + '/' : 'data/') + 'manifest.js?v=20261217-24"><\/script>');
   if(!valid){ var ab=document.getElementById('about'); if(ab) ab.open=true; var s1=document.querySelector('details.sec'); if(s1) s1.open=true; }
   m = raw;
   var as = document.querySelectorAll('.months a');
@@ -224,7 +225,7 @@
     del:function(k){try{localStorage.removeItem(k);}catch(e){}}
   };
   var mount=document.getElementById('mount');
-  var ver=document.createElement('div'); ver.className='ver'; ver.textContent='Skyarc LINKサポートサイト　バージョン 20261217-23';
+  var ver=document.createElement('div'); ver.className='ver'; ver.textContent='Skyarc LINKサポートサイト　バージョン 20261217-24';
   if(window.BAM_TOP){ mount.appendChild(ver); return; }
   var mf=window.BAM_MANIFEST;
   var MON=window.BAM_MONTH||'';
