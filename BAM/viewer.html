@@ -125,6 +125,9 @@
     cursor:pointer;text-decoration:none;font-family:inherit;
   }
   #footer .ghost{background:rgba(255,255,255,.22);color:#fff;box-shadow:none}
+  #footer{flex-wrap:wrap}
+  #footer #foot2{flex:0 0 100%;display:flex;gap:8px;justify-content:center}
+  #footer #foot2 a{white-space:nowrap;background:rgba(255,255,255,.22);color:#fff;box-shadow:none;padding:8px 14px;font-size:13px}
   .hide{display:none !important}
 
   /* 記事の保存版を、この画面の上に重ねて開く */
@@ -234,6 +237,11 @@
   <button id="all-btn" class="ghost">全部表示</button>
   <a id="toc-btn" class="hide ghost" href="#">≡ 目次に戻る</a>
   <a id="next-btn" class="hide" href="#">次の日へ →</a>
+  <div id="foot2" class="hide">
+    <a id="prev-btn" class="hide" href="#">← 前の日へ</a>
+    <a id="up-btn" class="hide" href="#">‹ 一覧へ</a>
+    <a id="top-btn" href="index.html">⌂ トップへ</a>
+  </div>
 </div>
 
 <div id="artview" aria-hidden="true">
@@ -265,11 +273,11 @@
 <script>
 (function(){
   var m = new URLSearchParams(location.search).get('m') || '';
-  if(!/^(trial-|kansou-)?\d{4}-\d{2}$/.test(m) || m==='2026-09') m = '';
+  if(!/^(trial-|kansou-|lec-|lecy-)?\d{4}-\d{2}$/.test(m) || m==='2026-09') m = '';
   window.BAM_MONTH = m;
   window.BAM_DATA_DIR = m ? 'data/' + m + '/' : 'data/';
   /* データを直したら、この番号を変える（ブラウザが古いデータを使い回さないように） */
-  window.BAM_DATA_V = '20261217-14';
+  window.BAM_DATA_V = '20261217-15';
   document.write('<script src="' + window.BAM_DATA_DIR + 'manifest.js?v=' + window.BAM_DATA_V + '"><\/script>'
                + '<script src="data/notes.js?v=' + window.BAM_DATA_V + '"><\/script>');
 })();
@@ -377,15 +385,28 @@
   /* 各ページ下部の注意書き。文面はここを直接書き換えてください */
   var pagenote=document.createElement('div');
   pagenote.className='pagenote';
-  pagenote.textContent='⚠️ 2026年下旬のBAM（AKI CEO）の記録です。Skyarc内限定。外部への共有はしないでください。';
+  pagenote.textContent=(/^(lec-|trial-|kansou-)/.test(MON)?'⚠️ 過去のBAM（AKI CEO）の記録です。':'⚠️ 2026年下旬のBAM（AKI CEO）の記録です。')+'Skyarc内限定。外部への共有はしないでください。';
   chat.appendChild(pagenote);
 
   var hasNext=false;
+  (function(){
+    var f2=document.getElementById('foot2'), pb=document.getElementById('prev-btn'), ub=document.getElementById('up-btn');
+    if(MON && manifest){
+      var p=manifest.map(function(m){return String(m.day);}).indexOf(String(dayNum));
+      if(p>0){ pb.href='viewer.html?day='+manifest[p-1].day+MQ; pb.classList.remove('hide'); }
+      var mm=/^lec-(\d{4})-\d{2}$/.exec(MON);
+      if(mm){ ub.href='index.html?m=lecy-'+mm[1]+'-12'; ub.textContent='‹ '+mm[1]+'年の一覧へ'; ub.classList.remove('hide'); }
+    } else if(manifest){
+      var p2=manifest.map(function(m){return String(m.day);}).indexOf(String(dayNum));
+      if(p2>0){ pb.href='viewer.html?day='+manifest[p2-1].day; pb.classList.remove('hide'); }
+    }
+    window.__foot2=f2;
+  })();
   if(manifest){
     var pos = manifest.map(function(m){return String(m.day);}).indexOf(String(dayNum));
     if(pos>-1 && manifest[pos+1] && manifest[pos+1].ready!==false){
       nextBtn.href='viewer.html?day='+manifest[pos+1].day+MQ;
-      nextBtn.textContent=(manifest[pos+1].title||'次の日')+' →';
+      nextBtn.textContent=String(manifest[pos+1].title||'次の日').split('：')[0]+' →';
       hasNext=true;
     }
   }
@@ -818,6 +839,7 @@
     if(idx>=nodes.length){
       guide.classList.add('hide'); allBtn.classList.add('hide');
       if(tocBtn) tocBtn.classList.remove('hide');
+      if(window.__foot2) window.__foot2.classList.remove('hide');
       if(hasNext) nextBtn.classList.remove('hide');
     }
   }

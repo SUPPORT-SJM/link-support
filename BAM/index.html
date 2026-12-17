@@ -60,7 +60,11 @@
   .months a.on{background:#fff;color:#33517a}
   .bar{margin:0 0 8px;padding:10px 12px;text-align:center;color:#fff;font-size:14px;font-weight:700;letter-spacing:.04em;
     background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:14px}
+  .barnote{margin:-2px 0 8px;text-align:center;color:rgba(255,255,255,.85);font-size:12px}
   .months.yr{margin-bottom:14px}
+  .crumbs{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
+  .crumbs a{color:#fff;text-decoration:none;font-size:13px;font-weight:700;background:rgba(255,255,255,.18);border-radius:16px;padding:7px 14px}
+  .card.nonum .num{display:none}
   .months.yr a{min-width:0;font-size:14px}
 
   #diag{
@@ -105,6 +109,8 @@
     </p>
   </section>
 
+  <!-- ① 最終4ヶ月分の実際の内容（画像・動画つき） -->
+  <div class="bar">最終4ヶ月分の実際の内容</div>
   <!-- 月の切り替え。月を足すときは、この行を1本コピーして ?m= の値を変える -->
   <nav class="months">
     <a href="index.html" data-m="">9月期</a>
@@ -112,13 +118,22 @@
     <a href="index.html?m=2026-11" data-m="2026-11">11月期</a>
     <a href="index.html?m=2026-12" data-m="2026-12">12月期</a>
   </nav>
-  <!-- 下の2つのまとまり：当時のトライアル情報／受賞者の感想など。年ごとのボタンを押すと、その年の月の一覧に入ります -->
+  <!-- ② 過去のレクチャー内容（LINKのログから作成。年→月→日の順に入ります） -->
+  <div class="bar">過去のレクチャー内容</div>
+  <p class="barnote">画像や動画などは、一部ないものもあります。</p>
+  <nav class="months yr">
+    <a href="index.html?m=lecy-2024-12" data-m="lecy-2024-12">2024年</a>
+    <a href="index.html?m=lecy-2025-12" data-m="lecy-2025-12">2025年</a>
+    <a href="index.html?m=lecy-2026-12" data-m="lecy-2026-12">2026年</a>
+  </nav>
+  <!-- ③ 当時のトライアル情報 -->
   <div class="bar">当時のトライアル情報</div>
   <nav class="months yr">
     <a href="index.html?m=trial-2024-12" data-m="trial-2024-12">2024年</a>
     <a href="index.html?m=trial-2025-12" data-m="trial-2025-12">2025年</a>
     <a href="index.html?m=trial-2026-12" data-m="trial-2026-12">2026年</a>
   </nav>
+  <!-- ④ 受賞者の感想など -->
   <div class="bar">受賞者の感想など</div>
   <nav class="months yr">
     <a href="index.html?m=kansou-2024-12" data-m="kansou-2024-12">2024年</a>
@@ -132,11 +147,12 @@
 <script>
 (function(){
   var m = new URLSearchParams(location.search).get('m') || '';
-  if(!/^(trial-|kansou-)?\d{4}-\d{2}$/.test(m) || m==='2026-09') m = '';
+  if(!/^(trial-|kansou-|lec-|lecy-)?\d{4}-\d{2}$/.test(m) || m==='2026-09') m = '';
   window.BAM_MONTH = m;
-  document.write('<script src="' + (m ? 'data/' + m + '/' : 'data/') + 'manifest.js?v=20261217-14"><\/script>');
+  document.write('<script src="' + (m ? 'data/' + m + '/' : 'data/') + 'manifest.js?v=20261217-15"><\/script>');
   var as = document.querySelectorAll('.months a');
-  for(var i=0;i<as.length;i++){ if(as[i].getAttribute('data-m')===m) as[i].className='on'; }
+  var hm=m, ly=/^lec-(\d{4})-\d{2}$/.exec(m); if(ly) hm='lecy-'+ly[1]+'-12';
+  for(var i=0;i<as.length;i++){ if(as[i].getAttribute('data-m')===hm) as[i].className='on'; }
 })();
 </script>
 <script>
@@ -198,6 +214,16 @@
   }
 
   /* ---- 正常時 ---- */
+  /* 戻る道：どの一覧でも、上と下に「戻る」を出す */
+  function crumbs(){
+    if(!/^(trial-|kansou-|lec-|lecy-)/.test(MON)) return null;
+    var d=document.createElement('div'); d.className='crumbs';
+    var ly=/^lec-(\d{4})-\d{2}$/.exec(MON);
+    if(ly) d.innerHTML='<a href="index.html?m=lecy-'+ly[1]+'-12">‹ '+ly[1]+'年の一覧に戻る</a>';
+    d.innerHTML+='<a href="index.html">⌂ トップに戻る</a>';
+    return d;
+  }
+  var cr1=crumbs(); if(cr1) mount.appendChild(cr1);
   var ul=document.createElement('ul');
   mf.forEach(function(m){
     var ready = (m.ready !== false);
@@ -205,16 +231,20 @@
     var li=document.createElement('li');
     var a=document.createElement(ready ? 'a' : 'div');
     a.className='card'+(ready&&read>0?' done':'')+(ready?'':' soon');
-    if(ready) a.href='viewer.html?day='+m.day+(MON?'&m='+MON:'');
+    var NONUM=/^(trial-|kansou-|lecy-)/.test(MON);
+    if(NONUM) a.className+=' nonum';
+    if(ready) a.href=m.href?m.href:('viewer.html?day='+m.day+(MON?'&m='+MON:''));
     a.innerHTML='<div class="num">'+m.day+'</div>'
       +'<div class="body"><div class="ttl"></div>'
       +'<div class="state">'
-      + (!ready ? '準備中' : (read>0 ? read+'件まで読了' : '未読'))
+      + (!ready ? '準備中' : (m.href ? '' : (read>0 ? read+'件まで読了' : '未読')))
       +'</div></div>';
     a.querySelector('.ttl').textContent=m.title||('Day '+m.day);
     li.appendChild(a);ul.appendChild(li);
   });
   mount.appendChild(ul);
+  var cr2=crumbs(); if(cr2){ cr2.style.marginTop='14px'; mount.appendChild(cr2); }
+  if(cr1){ setTimeout(function(){ try{ var y=cr1.getBoundingClientRect().top+window.pageYOffset-64; window.scrollTo(0,Math.max(0,y)); }catch(e){} },80); }
 
   var btn=document.createElement('button');
   btn.className='reset';btn.textContent='読んだ記録をリセット';
