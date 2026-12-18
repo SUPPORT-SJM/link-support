@@ -282,6 +282,8 @@
   .lcard .lc-msg.err{color:#C62828;font-weight:700}
   .lcard .lc-msg.ok{color:#2E7D32;font-weight:700}
   .lcard .fq{margin:0 0 14px}
+  .lcard .fq-warn{color:#d32f2f;font-weight:700;font-size:13px;margin:0 0 4px}
+  .lcard .fq.bad .fq-t{color:#d32f2f}
   .lcard .fq-t{white-space:pre-wrap;font-size:14px;line-height:1.7;margin:0 0 6px;font-weight:700}
   .lcard textarea{width:100%;min-height:92px;box-sizing:border-box;font-family:inherit;font-size:16px;line-height:1.6;padding:10px 12px;border:2px solid #E4E0F0;border-radius:12px;background:#FCFBFF;color:#2A2438;resize:vertical}
   .lcard textarea:focus{outline:none;border-color:#6E5FB5}
@@ -663,10 +665,11 @@ window.__bamMain=function(S){
       var w=document.createElement('div'); w.className='fq';
       var t=document.createElement('div'); t.className='fq-t'; t.textContent=q; w.appendChild(t);
       var ta=document.createElement('textarea'); ta.value=draft[i]||''; ta.setAttribute('aria-label','回答'+(i+1));
-      ta.addEventListener('input',function(){ ta.classList.remove('bad'); try{ localStorage.setItem(DKEY,JSON.stringify(tas.map(function(x){return x.value;}))); }catch(e){} });
+      var warn=document.createElement('div'); warn.className='fq-warn'; warn.hidden=true; warn.textContent='※ ここを記入してください'; w.appendChild(warn); ta._w=w; ta._warn=warn;
+      ta.addEventListener('input',function(){ ta.classList.remove('bad'); w.classList.remove('bad'); warn.hidden=true; try{ localStorage.setItem(DKEY,JSON.stringify(tas.map(function(x){return x.value;}))); }catch(e){} });
       tas.push(ta); w.appendChild(ta); body.appendChild(w);
     });
-    var ck=document.createElement('label'); ck.className='lc-ck'; ck.innerHTML='<input type="checkbox"><span>内容を確認しました。</span>'; body.appendChild(ck);
+    var ck=document.createElement('label'); ck.className='lc-ck'; ck.innerHTML='<input type="checkbox"><span>すべての項目を記入しました。</span>'; body.appendChild(ck);
     var send=document.createElement('button'); send.type='button'; send.className='lc-go'; send.textContent='提出する'; send.disabled=true; body.appendChild(send);
     var msg=document.createElement('div'); msg.className='lc-msg'; body.appendChild(msg);
     var cb=ck.querySelector('input');
@@ -675,9 +678,9 @@ window.__bamMain=function(S){
     refreshers.push(upd); setTimeout(upd,0);
     open.addEventListener('click',function(){ body.hidden=false; open.hidden=true; prog.hidden=true; });
     send.addEventListener('click',function(){
-      var bad=null;
-      tas.forEach(function(ta){ if(!ta.value.trim()){ ta.classList.add('bad'); if(!bad) bad=ta; } });
-      if(bad){ msg.className='lc-msg err'; msg.textContent='書いていない欄があります。すべての欄にお書きください。'; bad.scrollIntoView({block:'center',behavior:'smooth'}); return; }
+      var bad=null, empty=0;
+      tas.forEach(function(ta){ var e=!ta.value.trim(); ta.classList.toggle('bad',e); ta._w.classList.toggle('bad',e); ta._warn.hidden=!e; if(e){ empty++; if(!bad) bad=ta; } });
+      if(bad){ msg.className='lc-msg err'; msg.textContent='質問は全部で'+tas.length+'個です。記入できているのは'+(tas.length-empty)+'個で、あと'+empty+'個が未記入です。最初の未記入の所に戻ります。'; bad.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(function(){ try{bad.focus({preventScroll:true});}catch(e){} },400); return; }
       var text=(pf.title?pf.title+'\n\n':'')+pf.qs.map(function(q,i){ return '【質問'+(i+1)+'】'+q+'\n【回答】'+tas[i].value.trim(); }).join('\n\n');
       send.disabled=true; msg.className='lc-msg'; msg.textContent='提出しています…';
       BAMX.save(day,'fb',text).then(function(j){
