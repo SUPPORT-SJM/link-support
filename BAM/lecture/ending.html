@@ -10,10 +10,10 @@
 <script src="../../config.js"></script>
 <script src="../../loading.js"></script>
 <script src="../../tips.js"></script>
-<script src="bam-tips.js?v=20261218-44"></script>
+<script src="bam-tips.js?v=20261218-45"></script>
 <script src="../../login.js"></script>
-<script src="bam-core.js?v=20261218-44"></script>
-<script src="ending-data.js?v=20261218-44"></script>
+<script src="bam-core.js?v=20261218-45"></script>
+<script src="ending-data.js?v=20261218-45"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#000;color:#FFD54A;overflow:hidden;font-family:"Zen Maru Gothic","Zen Kaku Gothic New","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif}
@@ -55,7 +55,7 @@ html,body{height:100%;background:#000;color:#FFD54A;overflow:hidden;font-family:
   <div class="btns"><button class="btn ghost" id="again">もう一度見る</button><a class="btn" href="index.html">≡ 目次に戻る</a></div></div>
 <div id="start"><h1>BAM</h1><p>8日間、お楽しみ様でした。<br>最後に、エンディングをご覧ください。<br><small>（音が出ます。約3分半です）</small></p><button class="btn" id="go">▶ エンディングを見る</button></div>
 <div id="ctl"><button id="pause">⏸ 一時停止</button><button id="mute">🔊 音 ON</button><button id="skip">⏭ 最後へ</button></div>
-<div id="gate"><div><p id="gmsg"></p><p><a class="btn" href="index.html" style="display:inline-block;margin-top:14px">≡ 目次に戻る</a></p></div></div>
+<div id="gate"><div><p id="gmsg"></p><p><a id="gprev" class="btn" href="ending.html?preview=1" style="display:none;margin:14px 6px 0">🎬 プレビューで見る</a><a class="btn ghost" href="index.html" style="display:inline-block;margin:14px 6px 0">≡ 目次に戻る</a></p></div></div>
 <audio id="bgm" src="ending_theme.mp3?v=43" preload="auto"></audio>
 <script>
 (function(){
@@ -72,7 +72,7 @@ html,body{height:100%;background:#000;color:#FFD54A;overflow:hidden;font-family:
     if(winners.length){
       h+='<p class="role">BAMトライアル</p><p class="big">過去の受賞者のみなさま</p><div class="wl">';
       winners.forEach(function(w){ h+='<span>'+esc(w)+'</span>'; });
-      h+='</div><p class="sm" style="margin-top:.8em">（敬称略）</p><div class="gap"></div>';
+      h+='</div><p class="sm" style="margin-top:.8em">（敬称略）</p><p class="sm">イベントに自費で参加された、<br>行動力のある方も入っている可能性があります。</p><div class="gap"></div>';
     }
     h+='<p class="role">BAM 達成者</p><p class="big">'+esc(name)+' さん</p>'
      +'<p>8日間、感想、総括の<br>フィードバックまで<br>本当に、お楽しみ様でした。</p>'
@@ -138,7 +138,7 @@ html,body{height:100%;background:#000;color:#FFD54A;overflow:hidden;font-family:
 
   /* ---- 見られる人：9日目のフィードバックを提出した人（?preview=1 を付けると試しに見られます） ---- */
   var gate=document.getElementById('gate');
-  function deny(m){ document.getElementById('gmsg').textContent=m; gate.style.display='flex'; }
+  function deny(m){ document.getElementById('gmsg').textContent=m; gate.style.display='flex'; document.getElementById('gprev').style.display='inline-block'; }
   if(preview){ var m0=BAMX.me(); if(m0&&m0.name) name=m0.name; return; }
   if(!BAMX.me()){ deny('エンディングを見るには、ログインが必要です。'); return; }
   BAMX.boot(host,function(S){

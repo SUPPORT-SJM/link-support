@@ -8,9 +8,9 @@
 <script src="../../config.js"></script>
 <script src="../../loading.js"></script>
 <script src="../../tips.js"></script>
-<script src="bam-tips.js?v=20261218-44"></script>
+<script src="bam-tips.js?v=20261218-45"></script>
 <script src="../../login.js"></script>
-<script src="bam-core.js?v=20261218-44"></script>
+<script src="bam-core.js?v=20261218-45"></script>
 <style>
   :root{ --bg:#7494C0; --bubble:#fff; --text:#333; --bar:#4d6a94; }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -280,6 +280,10 @@
   .lcard label.lc-ck{display:flex;gap:9px;align-items:flex-start;margin:10px 0;font-size:14px;cursor:pointer}
   .lcard label.lc-ck input{width:22px;height:22px;flex:0 0 auto;margin-top:2px}
   .lcard button.lc-go{width:100%;font-family:inherit;font-size:15px;font-weight:700;color:#fff;background:#6E5FB5;border:0;border-radius:24px;padding:13px;cursor:pointer}
+  .msg.shake{animation:bamShake .5s ease-in-out 4}
+  @keyframes bamShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-9px)}80%{transform:translateX(9px)}}
+  .check.nudge{outline:4px solid #D32F2F;outline-offset:3px;border-radius:50%;animation:bamNudge .6s ease-in-out 3}
+  @keyframes bamNudge{50%{box-shadow:0 0 0 10px rgba(211,47,47,.3)}}
   .lcard button.lc-go:disabled{background:#CFC9E6;cursor:not-allowed}
   .lcard .lc-msg{margin:10px 0 0;font-size:13.5px;line-height:1.7}
   .lcard .lc-msg.err{color:#C62828;font-weight:700}
@@ -651,6 +655,20 @@ window.__bamMain=function(S){
   }
   function canNext(){ return DN===0 ? !!S.days[0].ack : !!S.days[DN].fb; }
   function unlockNext(){ if(hasNext && idx>=nodes.length && canNext()) nextBtn.classList.remove('hide'); }
+  /* ○を押し忘れているログがあれば、そこまで画面を戻して、ログを左右にゆらして知らせる（全部押してあれば true） */
+  function goBack(msgEl){
+    var all=document.querySelectorAll('#chat .msg .check'), miss=[], first=null;
+    for(var k=0;k<all.length;k++) if(!all[k].classList.contains('on')){ miss.push(all[k]); if(!first) first=all[k]; }
+    if(!miss.length){ if(msgEl){ msgEl.textContent=''; msgEl.className='lc-msg'; } return true; }
+    if(msgEl){ msgEl.className='lc-msg err'; msgEl.textContent='まだ○を押していないログが、あと'+miss.length+'個あります（全部で'+all.length+'個）。いちばん最初の押していない所まで戻ります。読み直して、○を押してください。'; }
+    var row=first.closest('.msg')||first;
+    first.scrollIntoView({block:'center',behavior:'smooth'});
+    setTimeout(function(){
+      row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); first.classList.add('nudge');
+      setTimeout(function(){ row.classList.remove('shake'); first.classList.remove('nudge'); },2200);
+    },550);
+    return false;
+  }
   function progText(el){
     var rc=reactCount();
     el.className='lc-prog'+(rc.ok?' ok':'');
@@ -668,7 +686,7 @@ window.__bamMain=function(S){
     } else {
       h+='<div class="lc-prog" id="lcProg"></div>'
         +'<label class="lc-ck"><input type="checkbox" id="lcAgree"><span>10個のルールを読みました。分かりました。約束を守ります。</span></label>'
-        +'<button type="button" class="lc-go" id="lcGo" disabled>了承して、1日目へ進む</button><div class="lc-msg" id="lcMsg"></div>';
+        +'<button type="button" class="lc-go" id="lcGo">了承して、1日目へ進む</button><div class="lc-msg" id="lcMsg"></div>';
     }
     d.innerHTML=h;
     var spans=d.querySelectorAll('.rt');
@@ -679,9 +697,11 @@ window.__bamMain=function(S){
     r9.appendChild(warn);
     if(!ack){
       var prog=d.querySelector('#lcProg'), ag=d.querySelector('#lcAgree'), go=d.querySelector('#lcGo'), msg=d.querySelector('#lcMsg');
-      var upd=function(){ progText(prog); go.disabled=!(reactCount().ok && ag.checked); };
+      var upd=function(){ progText(prog); };
       refreshers.push(upd); ag.addEventListener('change',upd); setTimeout(upd,0);
       go.addEventListener('click',function(){
+        if(!goBack(msg)) return;
+        if(!ag.checked){ msg.className='lc-msg err'; msg.textContent='「10個のルールを読みました。分かりました。約束を守ります。」にチェックを入れてください。'; return; }
         go.disabled=true; msg.className='lc-msg'; msg.textContent='記録しています…';
         BAMX.save(0,'ack').then(function(j){
           if(j && j.ok){ S.days=j.days; msg.className='lc-msg ok'; msg.innerHTML='✓ 了承しました。1日目が開放されました。'; unlockNext();
@@ -706,7 +726,7 @@ window.__bamMain=function(S){
     }
     if(sub.fb){ showDone(); return d; }
     d.innerHTML='<h3>フィードバックフォームを記入する</h3><p class="lc-lead">上のフォームの内容を、ここに記入して提出します。</p>'
-      +'<div class="lc-prog" id="fbProg"></div><button type="button" class="lc-go" id="fbOpen" disabled>フォームを開く</button><div id="fbBody" hidden></div>';
+      +'<div class="lc-prog" id="fbProg"></div><button type="button" class="lc-go" id="fbOpen">フォームを開く</button><div class="lc-msg" id="fbOpenMsg"></div><div id="fbBody" hidden></div>';
     var prog=d.querySelector('#fbProg'), open=d.querySelector('#fbOpen'), body=d.querySelector('#fbBody');
     var draft=[]; try{ draft=JSON.parse(localStorage.getItem(DKEY)||'[]'); }catch(e){}
     var tas=[];
@@ -723,9 +743,9 @@ window.__bamMain=function(S){
     var msg=document.createElement('div'); msg.className='lc-msg'; body.appendChild(msg);
     var cb=ck.querySelector('input');
     cb.addEventListener('change',function(){ send.disabled=!cb.checked; });
-    var upd=function(){ progText(prog); open.disabled=!reactCount().ok; };
+    var upd=function(){ progText(prog); };
     refreshers.push(upd); setTimeout(upd,0);
-    open.addEventListener('click',function(){ body.hidden=false; open.hidden=true; prog.hidden=true; });
+    open.addEventListener('click',function(){ if(!goBack(d.querySelector('#fbOpenMsg'))) return; body.hidden=false; open.hidden=true; prog.hidden=true; });
     send.addEventListener('click',function(){
       var bad=null, empty=0;
       tas.forEach(function(ta){ var e=!ta.value.trim(); ta.classList.toggle('bad',e); ta._w.classList.toggle('bad',e); ta._warn.hidden=!e; if(e){ empty++; if(!bad) bad=ta; } });
