@@ -78,15 +78,34 @@
     var l2 = document.createElement("small"); l2.textContent = "会員番号 " + m.id + (m.keiretsu ? "　系列：" + m.keiretsu : "");
     b.appendChild(l1); b.appendChild(l2); host.innerHTML = ""; host.appendChild(b);
   }
+  /* 進捗は、このサイトを開いたとき（このタブで最初の1回）だけスプレッドシートから読みます。
+     そのあとは、読み込んだデータを使い回し、保存したときだけ新しくします */
+  function ckey() { var m = me(); return "bam-state-" + (m ? m.id : "x"); }
+  function cacheGet() { try { var v = JSON.parse(sessionStorage.getItem(ckey()) || "null"); return v && v.days ? v.days : null; } catch (e) { return null; } }
+  function cachePut(days) { try { sessionStorage.setItem(ckey(), JSON.stringify({ days: days, t: Date.now() })); } catch (e) {} }
+  function wait(msg, sub) { if (typeof window.skyLoading === "function") window.skyLoading(msg, sub); }
+  function waitDone() { if (typeof window.skyLoadingDone === "function") window.skyLoadingDone(); }
   function boot(host, cb) {
     if (!me()) { showLogin(host); return; }
-    loading(host);
+    var c = cacheGet();
+    if (c) { host.innerHTML = ""; cb({ days: c }); return; }
+    if (typeof window.skyLoading === "function") { host.innerHTML = ""; wait("進捗を読み込んでいます", "あなたの記録を、スプレッドシートから読んでいます"); }
+    else loading(host);
     call({ action: "bamGet" }).then(function (j) {
-      if (j && j.ok && j.days) { host.innerHTML = ""; cb({ days: j.days }); return; }
+      waitDone();
+      if (j && j.ok && j.days) { cachePut(j.days); host.innerHTML = ""; cb({ days: j.days }); return; }
       if (j && (j.error === "pin" || j.error === "nomember" || j.error === "missing")) { showLogin(host, "ログインの情報が古くなっています。もう一度ログインしてください。"); return; }
       showErr(host, j);
-    }).catch(function (e) { console.error("BAMERR", e && e.stack || e); showErr(host); });
+    }).catch(function (e) { waitDone(); console.error("BAMERR", e && e.stack || e); showErr(host); });
   }
-  function save(day, kind, text) { return call({ action: "bamSave", day: day, kind: kind, text: text || "" }, true); }
+  /* quiet=true のときは、待ち時間のご案内（Tips）を出しません（○を押した記録を、裏で保存するとき） */
+  function save(day, kind, text, quiet) {
+    if (!quiet) wait(kind === "fb" ? "提出しています" : "保存しています", "スプレッドシートに書き込んでいます");
+    return call({ action: "bamSave", day: day, kind: kind, text: text || "" }, true).then(function (j) {
+      if (!quiet) waitDone();
+      if (j && j.ok && j.days) cachePut(j.days);
+      return j;
+    }, function (e) { if (!quiet) waitDone(); throw e; });
+  }
   window.BAMX = { who: who, me: me, call: call, unlocked: unlocked, boot: boot, save: save };
 })();

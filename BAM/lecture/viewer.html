@@ -6,8 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>8日間でアポイントが簡単になるベストマニュアル(BAM)</title>
 <script src="../../config.js"></script>
+<script src="../../loading.js"></script>
+<script src="../../tips.js"></script>
+<script src="bam-tips.js?v=20261218-42"></script>
 <script src="../../login.js"></script>
-<script src="bam-core.js?v=20261218-38"></script>
+<script src="bam-core.js?v=20261218-42"></script>
 <style>
   :root{ --bg:#7494C0; --bubble:#fff; --text:#333; --bar:#4d6a94; }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -419,6 +422,52 @@ window.__bamMain=function(S){
   ];
 
   if(!BAMX.unlocked(S,DN)){ location.replace('index.html'); return; }
+
+  /* ---------- 途中までの進捗（○の押し跡と読んでいる位置）を、スプレッドシートに残す／戻す ---------- */
+  var CPRE='bam-chk-'+KD+'-', PK='bam-progress-'+KD;
+  function partNow(){
+    var c=[]; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k.indexOf(CPRE)===0 && localStorage.getItem(k)==='1') c.push(k.slice(CPRE.length)); } }catch(e){}
+    c.sort(); var p=parseInt(store.get(PK,'0'),10)||0;
+    return (c.length||p>1) ? JSON.stringify({p:p,c:c}) : '';
+  }
+  (function restorePart(){
+    var sv=(S.days[DN]||{}).part; if(!sv) return;
+    try{
+      var o=JSON.parse(sv);
+      (o.c||[]).forEach(function(g){ if(store.get(CPRE+g,'')!=='1') store.set(CPRE+g,'1'); });
+      if((o.p||0)>(parseInt(store.get(PK,'0'),10)||0)) store.set(PK,String(o.p));
+    }catch(e){}
+  })();
+  var partSaved=partNow();   /* 開いた時点の状態（ここから変わったときだけ、保存しますか？と聞く） */
+  function dayDone(){ return DN===0 ? !!S.days[0].ack : !!S.days[DN].fb; }
+  function needAsk(){ return !dayDone() && partNow()!==partSaved && partNow()!==''; }
+  function askSave(go){
+    var ov=document.createElement('div');
+    ov.style.cssText='position:fixed;inset:0;z-index:99990;background:rgba(42,36,56,.6);display:flex;align-items:center;justify-content:center;padding:22px';
+    ov.innerHTML='<div style="background:#fff;border-radius:20px;padding:26px 22px;max-width:340px;width:100%;text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.3)">'
+      +'<p style="margin:0 0 6px;font-size:17px;font-weight:700;color:#2A2438">この途中までの進捗を<br>保存しますか？</p>'
+      +'<p style="margin:0 0 16px;font-size:12.5px;color:#7A7390;line-height:1.7">「はい」で、○を押した所と読んだ位置を、スプレッドシートに書き込みます。「いいえ」だと、書き込まずに移動します。</p>'
+      +'<p id="asMsg" style="margin:0 0 8px;font-size:13px;color:#D32F2F;display:none"></p>'
+      +'<button type="button" id="asYes" style="display:block;width:100%;font:inherit;font-size:16px;font-weight:700;color:#fff;background:#5B4BA8;border:0;border-radius:24px;padding:13px;margin:0 0 10px;cursor:pointer">はい（保存して移動）</button>'
+      +'<button type="button" id="asNo" style="display:block;width:100%;font:inherit;font-size:15px;font-weight:700;color:#5B4BA8;background:#F0EDF9;border:0;border-radius:24px;padding:12px;cursor:pointer">いいえ（保存しないで移動）</button></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('#asNo').onclick=function(){ partSaved=partNow(); ov.remove(); go(); };
+    ov.querySelector('#asYes').onclick=function(){
+      var yes=ov.querySelector('#asYes'); yes.disabled=true;
+      BAMX.save(DN,'part',partNow()).then(function(j){
+        if(j&&j.ok){ S.days=j.days; partSaved=partNow(); ov.remove(); go(); }
+        else { var m=ov.querySelector('#asMsg'); m.style.display='block'; m.textContent='保存できませんでした。もう一度お試しください。'; yes.disabled=false; }
+      }).catch(function(){ var m=ov.querySelector('#asMsg'); m.style.display='block'; m.textContent='保存できませんでした。電波のよい場所で、もう一度お試しください。'; yes.disabled=false; });
+    };
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href]'); if(!a) return;
+    var h=a.getAttribute('href')||''; if(!h||h.charAt(0)==='#'||/^(javascript|mailto|tel):/i.test(h)||a.target==='_blank') return;
+    if(!needAsk()) return;
+    e.preventDefault(); e.stopPropagation();
+    askSave(function(){ location.href=a.href; });
+  },true);
+  window.addEventListener('beforeunload',function(e){ if(needAsk()){ e.preventDefault(); e.returnValue=''; } });
   if(data) data = lectureTransform(data, DN);
 
   var chat=document.getElementById('chat'), guide=document.getElementById('tap-guide'),
@@ -597,7 +646,7 @@ window.__bamMain=function(S){
     var rc=reactCount();
     if(DN>=1 && rc.ok && !S.days[DN].read && !reactChanged.saving){
       reactChanged.saving=true;
-      BAMX.save(DN,'read').then(function(j){ reactChanged.saving=false; if(j&&j.ok) S.days=j.days; }).catch(function(){ reactChanged.saving=false; });
+      BAMX.save(DN,'read','',true).then(function(j){ reactChanged.saving=false; if(j&&j.ok) S.days=j.days; }).catch(function(){ reactChanged.saving=false; });
     }
   }
   function canNext(){ return DN===0 ? !!S.days[0].ack : !!S.days[DN].fb; }

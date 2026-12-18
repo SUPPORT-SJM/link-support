@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BAMのTips集</title>
+<link rel="stylesheet" href="../../beta.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Zen Kaku Gothic New",sans-serif;background:#FCFBFF;color:#2A2438;padding:calc(env(safe-area-inset-top,0px) + 22px) 14px 48px}
+.wrap{max-width:420px;margin:0 auto}
+.crumbs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.crumbs a{color:#6E5FB5;text-decoration:none;font-size:13px;font-weight:700;background:#F0EDF9;border-radius:16px;padding:7px 14px}
+h1{font-family:"Zen Maru Gothic",sans-serif;font-size:19px;font-weight:900;color:#4A3D8F;text-align:center;margin-bottom:4px}
+.lead{font-size:13px;color:#7A7390;text-align:center;line-height:1.8;margin-bottom:14px}
+#player{background:#fff;border:1px solid #E4E0F0;border-radius:18px;padding:12px;box-shadow:0 4px 14px rgba(60,42,110,.08);margin-bottom:16px}
+.list{display:flex;flex-direction:column;gap:8px}
+.list button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid #E4E0F0;background:#fff;border-radius:12px;padding:12px 14px;font-family:inherit;font-size:14px;font-weight:700;color:#2A2438;cursor:pointer}
+.list button.on{border-color:#6E5FB5;background:#F0EDF9;color:#4A3D8F}
+.list button .n{flex:none;width:24px;height:24px;border-radius:50%;background:#6E5FB5;color:#fff;font-size:12px;display:grid;place-items:center}
+a.go{display:block;padding:14px;border-radius:24px;background:#5B4BA8;color:#fff;text-align:center;font-size:15px;font-weight:700;text-decoration:none;margin-top:20px}
+</style>
+<script src="../../config.js"></script>
+<script src="../../tips.js"></script>
+<script src="bam-tips.js?v=20261218-42"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumbs"><a href="index.html">≡ 目次に戻る</a><a href="guide.html">使い方・進め方</a></div>
+  <h1>💡 BAMのTips集</h1>
+  <p class="lead">BAMレクチャーの使い方を、短い動画（音なし）で見られます。<br>見たいものを押してください。</p>
+  <div id="player"></div>
+  <div class="list" id="list"></div>
+  <a href="index.html" class="go">≡ 目次に戻る</a>
+</div>
+<script>
+(function(){
+  var V=window.BAM_TIPS, list=document.getElementById("list"), pl=document.getElementById("player"), cur=null;
+  function play(i){
+    if(cur) cur.stop();
+    cur=skyTips.mount(pl,{ids:[V[i].id],controls:true});
+    list.querySelectorAll("button").forEach(function(b,k){ b.classList.toggle("on",k===i); });
+  }
+  list.innerHTML=V.map(function(t,i){ return '<button type="button"><span class="n">'+(i+1)+'</span>'+t.t.replace(/^\d+\s*/,'')+'</button>'; }).join("");
+  list.querySelectorAll("button").forEach(function(b,i){ b.addEventListener("click",function(){ play(i); window.scrollTo({top:0,behavior:"smooth"}); }); });
+  play(0);
+})();
+</script>
+</body>
+</html>
