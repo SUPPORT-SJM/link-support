@@ -10,10 +10,10 @@
 <script src="../../config.js"></script>
 <script src="../../loading.js"></script>
 <script src="../../tips.js"></script>
-<script src="bam-tips.js?v=20261218-43"></script>
+<script src="bam-tips.js?v=20261218-44"></script>
 <script src="../../login.js"></script>
-<script src="bam-core.js?v=20261218-43"></script>
-<script src="ending-data.js?v=20261218-43"></script>
+<script src="bam-core.js?v=20261218-44"></script>
+<script src="ending-data.js?v=20261218-44"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#000;color:#FFD54A;overflow:hidden;font-family:"Zen Maru Gothic","Zen Kaku Gothic New","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif}
@@ -28,6 +28,8 @@ html,body{height:100%;background:#000;color:#FFD54A;overflow:hidden;font-family:
 #txt .big{font-size:clamp(25px,7.4vw,38px);font-weight:900;color:#FFE27A;margin:.1em 0}
 #txt .role{font-size:clamp(14px,3.8vw,18px);color:#E8C24C;letter-spacing:.2em;margin:0 0 .1em;font-weight:700}
 #txt .gap{height:16vh}
+#txt .wl{display:grid;grid-template-columns:1fr 1fr;gap:.35em 10px;font-weight:700;font-size:clamp(15px,4vw,20px);line-height:1.5;margin:.6em 0}
+#txt .wl span{word-break:keep-all;overflow-wrap:anywhere}
 #txt .sm{font-size:clamp(15px,4vw,19px)}
 #final{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:0;transition:opacity 3s ease;z-index:5}
 #final.on{display:flex} #final.show{opacity:1}
@@ -68,9 +70,9 @@ html,body{height:100%;background:#000;color:#FFD54A;overflow:hidden;font-family:
      +'<p class="role">このレクチャーの制作</p><p>ウェブ化にあたり<br>情報収集・枠づくり<br>ウェブデザイン・制作</p><p class="big">さかいあたる</p><p class="role" style="margin-top:.8em">企画・運営</p><p class="big">Skyarc 交通整備課</p><div class="gap"></div>'
      +'<p class="role">情報提供・ご協力</p><p class="big">ともぴーさん</p><p class="big">うっちーさん</p><p class="sm">ほか、情報提供など<br>ご協力くださった、すべての皆さま</p><div class="gap"></div>';
     if(winners.length){
-      h+='<p class="role">BAMトライアル</p><p class="big">過去受賞者のみなさま</p>';
-      winners.forEach(function(w){ h+='<p>'+esc(w)+' さん</p>'; });
-      h+='<div class="gap"></div>';
+      h+='<p class="role">BAMトライアル</p><p class="big">過去の受賞者のみなさま</p><div class="wl">';
+      winners.forEach(function(w){ h+='<span>'+esc(w)+'</span>'; });
+      h+='</div><p class="sm" style="margin-top:.8em">（敬称略）</p><div class="gap"></div>';
     }
     h+='<p class="role">BAM 達成者</p><p class="big">'+esc(name)+' さん</p>'
      +'<p>8日間、感想、総括の<br>フィードバックまで<br>本当に、お楽しみ様でした。</p>'
