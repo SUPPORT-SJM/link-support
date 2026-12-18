@@ -8,9 +8,9 @@
 <script src="../../config.js"></script>
 <script src="../../loading.js"></script>
 <script src="../../tips.js"></script>
-<script src="bam-tips.js?v=20261218-42"></script>
+<script src="bam-tips.js?v=20261218-43"></script>
 <script src="../../login.js"></script>
-<script src="bam-core.js?v=20261218-42"></script>
+<script src="bam-core.js?v=20261218-43"></script>
 <style>
   :root{ --bg:#7494C0; --bubble:#fff; --text:#333; --bar:#4d6a94; }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -700,7 +700,7 @@ window.__bamMain=function(S){
     function showDone(){
       var s=S.days[day];
       d.innerHTML='<h3>フィードバックフォーム</h3><p class="lc-msg ok">✓ 提出済みです（'+s.fb+'）。</p><div class="fdone"></div>'
-        +(day<9?'<a class="lc-link" href="viewer.html?day='+(day+1)+'">'+(day+1)+'日目へ進む →</a>':'<p class="lc-msg ok">これで全日程が完了です。</p>')
+        +(day<9?'<a class="lc-link" href="viewer.html?day='+(day+1)+'">'+(day+1)+'日目へ進む →</a>':'<p class="lc-msg ok">これで全日程が完了です。</p><a class="lc-link" href="ending.html">🎬 エンディングを見る</a>')
         +'<a class="lc-link" href="index.html">≡ 目次に戻る</a>';
       d.querySelector('.fdone').textContent=s.text||'';
     }

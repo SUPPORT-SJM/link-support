@@ -8,9 +8,9 @@
 <script src="../../config.js"></script>
 <script src="../../loading.js"></script>
 <script src="../../tips.js"></script>
-<script src="bam-tips.js?v=20261218-42"></script>
+<script src="bam-tips.js?v=20261218-43"></script>
 <script src="../../login.js"></script>
-<script src="bam-core.js?v=20261218-42"></script>
+<script src="bam-core.js?v=20261218-43"></script>
 <link rel="stylesheet" href="../../beta.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -100,6 +100,7 @@
       li.appendChild(a); ul.appendChild(li);
     });
     mount.appendChild(ul);
+    if(S.days[9]&&S.days[9].fb){ var en=document.createElement('a'); en.className='card done'; en.href='ending.html'; en.style.marginTop='12px'; en.innerHTML='<div class="num">🎬</div><div class="body"><div class="ttl">エンディング</div><div class="state">8日間、最後まで進んだ方へ（音が出ます）</div></div>'; mount.appendChild(en); }
     if(hidden>0){ var n=document.createElement('p'); n.className='sub'; n.style.margin='14px 4px 0'; n.textContent='次の日は、今日のフィードバックを提出すると開放されます。'; mount.appendChild(n); }
     mount.appendChild(verTag());
   });

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BAM エンディング</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<script src="../../config.js"></script>
+<script src="../../loading.js"></script>
+<script src="../../tips.js"></script>
+<script src="bam-tips.js?v=20261218-43"></script>
+<script src="../../login.js"></script>
+<script src="bam-core.js?v=20261218-43"></script>
+<script src="ending-data.js?v=20261218-43"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:#FFD54A;overflow:hidden;font-family:"Zen Maru Gothic","Zen Kaku Gothic New","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif}
+#stars{position:fixed;inset:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 60%,#0b1026 0%,#04050d 55%,#000 100%)}
+#stage{position:fixed;inset:0;perspective:420px;perspective-origin:50% 30%;overflow:hidden;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 6%,#000 38%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0,transparent 6%,#000 38%,#000 100%)}
+#plane{position:absolute;left:50%;top:8%;width:min(88vw,500px);height:92%;margin-left:calc(min(88vw,500px) / -2);transform:rotateX(58deg);transform-origin:50% 100%}
+#txt{position:absolute;left:0;right:0;top:0;text-align:center;will-change:transform;padding-bottom:4vh}
+#txt h1{font-weight:900;font-size:clamp(34px,10vw,56px);letter-spacing:.12em;margin:0 0 6px;color:#FFE27A}
+#txt .sub{font-size:clamp(15px,4.2vw,20px);font-weight:700;margin-bottom:10vh;line-height:1.9}
+#txt p{font-weight:700;font-size:clamp(18px,5vw,26px);line-height:1.95;margin:0 0 .4em}
+#txt .big{font-size:clamp(25px,7.4vw,38px);font-weight:900;color:#FFE27A;margin:.1em 0}
+#txt .role{font-size:clamp(14px,3.8vw,18px);color:#E8C24C;letter-spacing:.2em;margin:0 0 .1em;font-weight:700}
+#txt .gap{height:16vh}
+#txt .sm{font-size:clamp(15px,4vw,19px)}
+#final{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:0;transition:opacity 3s ease;z-index:5}
+#final.on{display:flex} #final.show{opacity:1}
+#final h2{font-size:clamp(28px,8.4vw,48px);font-weight:900;color:#FFE27A;line-height:1.6;text-shadow:0 0 24px rgba(255,200,60,.55);margin-bottom:.6em}
+#final p{font-size:clamp(17px,4.8vw,24px);font-weight:700;color:#FFD54A;line-height:1.9;opacity:0;transition:opacity 3s ease 2.4s}
+#final.show p{opacity:1}
+#final .btns{margin-top:34px;display:flex;flex-direction:column;gap:12px;opacity:0;transition:opacity 2s ease 5.5s}
+#final.show .btns{opacity:1}
+.btn{display:block;font:inherit;font-size:16px;font-weight:700;color:#fff;background:#5B4BA8;border:0;border-radius:26px;padding:13px 30px;text-decoration:none;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.12)}
+#start{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 60%,#0b1026,#000)}
+#start h1{font-size:clamp(30px,9vw,46px);color:#FFE27A;font-weight:900;margin-bottom:8px}
+#start p{font-size:15px;line-height:1.9;color:#EAD27A;margin-bottom:26px}
+#ctl{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:10;display:none;gap:8px}
+#ctl button{font:inherit;font-size:13px;font-weight:700;color:#FFE9A0;background:rgba(255,255,255,.14);border:0;border-radius:18px;padding:8px 14px;cursor:pointer}
+#gate{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:24px;background:#000;text-align:center;color:#EAD27A;line-height:1.9}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div id="stage"><div id="plane"><div id="txt"></div></div></div>
+<div id="final"><h2>本当の旅は、<br>ここからです。</h2><p>あなたの夢に向かって、<br>一歩ずつ進んでいきましょう。</p>
+  <div class="btns"><button class="btn ghost" id="again">もう一度見る</button><a class="btn" href="index.html">≡ 目次に戻る</a></div></div>
+<div id="start"><h1>BAM</h1><p>8日間、お楽しみ様でした。<br>最後に、エンディングをご覧ください。<br><small>（音が出ます。約3分半です）</small></p><button class="btn" id="go">▶ エンディングを見る</button></div>
+<div id="ctl"><button id="pause">⏸ 一時停止</button><button id="mute">🔊 音 ON</button><button id="skip">⏭ 最後へ</button></div>
+<div id="gate"><div><p id="gmsg"></p><p><a class="btn" href="index.html" style="display:inline-block;margin-top:14px">≡ 目次に戻る</a></p></div></div>
+<audio id="bgm" src="ending_theme.mp3?v=43" preload="auto"></audio>
+<script>
+(function(){
+  var CRAWL=178, FINAL_AT=181;   /* 秒：文字が流れ終わる／最後の言葉が出る（音楽の最後の和音に合わせます） */
+  var host=document.createElement('div'); document.body.appendChild(host);
+  var preview=/[?&]preview=1/.test(location.search), seek=0, mt=location.search.match(/[?&]t=(\d+)/); if(preview&&mt) seek=parseInt(mt[1],10);
+  var name='あなた', winners=window.BAM_ENDING_WINNERS||[];
+
+  function credits(){
+    var h='<h1>BAM</h1><div class="sub">8日間でアポイントが簡単になる<br>ベストマニュアル</div>'
+     +'<p>このBAMを</p><p class="big">4年間・480日以上</p><p>命をかけて続けてくださった</p><p class="big">AKI CEO</p><p>に、心から感謝いたします。</p><div class="gap"></div>'
+     +'<p class="role">このレクチャーの制作</p><p>ウェブ化にあたり<br>情報収集・枠づくり<br>ウェブデザイン・制作</p><p class="big">さかいあたる</p><p class="role" style="margin-top:.8em">企画・運営</p><p class="big">Skyarc 交通整備課</p><div class="gap"></div>'
+     +'<p class="role">情報提供・ご協力</p><p class="big">ともぴーさん</p><p class="big">うっちーさん</p><p class="sm">ほか、情報提供など<br>ご協力くださった、すべての皆さま</p><div class="gap"></div>';
+    if(winners.length){
+      h+='<p class="role">BAMトライアル</p><p class="big">過去受賞者のみなさま</p>';
+      winners.forEach(function(w){ h+='<p>'+esc(w)+' さん</p>'; });
+      h+='<div class="gap"></div>';
+    }
+    h+='<p class="role">BAM 達成者</p><p class="big">'+esc(name)+' さん</p>'
+     +'<p>8日間、感想、総括の<br>フィードバックまで<br>本当に、お楽しみ様でした。</p>'
+     +'<p>これからみんなと一緒に<br>LINKを本当の意味で<br>活用していきましょう。</p><p>今後とも、よろしくお願いします。</p><div style="height:30vh"></div>';
+    return h;
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+  /* ---- 星空（手前に流れてきます） ---- */
+  var cv=document.getElementById('stars'), cx=cv.getContext('2d'), W=0,H=0, stars=[], ST=0;
+  function resize(){ var d=Math.min(window.devicePixelRatio||1,2); W=cv.width=innerWidth*d; H=cv.height=innerHeight*d; cx.setTransform(1,0,0,1,0,0); }
+  function mk(){ return {x:(Math.random()-.5)*2,y:(Math.random()-.5)*2,z:Math.random()}; }
+  for(var i=0;i<260;i++) stars.push(mk());
+  var speed=0.0022;
+  function drawStars(){
+    cx.clearRect(0,0,W,H); var cxm=W/2, cym=H*0.55, f=Math.max(W,H)*0.55;
+    for(var i=0;i<stars.length;i++){
+      var s=stars[i], pz=s.z; s.z-=speed*(running?1:0.25); if(s.z<=0.02){ stars[i]=mk(); stars[i].z=1; continue; }
+      var x=cxm+s.x/s.z*f*0.18, y=cym+s.y/s.z*f*0.18, px=cxm+s.x/(pz)*f*0.18, py=cym+s.y/pz*f*0.18;
+      var a=Math.min(1,(1-s.z)*1.6), r=(1-s.z)*2.2*(W/800+0.6);
+      cx.strokeStyle='rgba(200,220,255,'+a+')'; cx.lineWidth=Math.max(.6,r*.7);
+      cx.beginPath(); cx.moveTo(px,py); cx.lineTo(x,y); cx.stroke();
+    }
+    requestAnimationFrame(drawStars);
+  }
+  addEventListener('resize',resize); resize();
+
+  /* ---- 文字の流れ ---- */
+  var txt=document.getElementById('txt'), plane=document.getElementById('plane'), bgm=document.getElementById('bgm');
+  var running=false, paused=false, t0=0, elapsed=0, startY=0, endY=0, finalShown=false, raf=0, last=0;
+  function layout(){ txt.innerHTML=credits(); startY=plane.clientHeight*0.92; endY=-txt.scrollHeight; }
+  function frame(ts){
+    if(!running){ return; }
+    if(!last) last=ts; var dt=(ts-last)/1000; last=ts;
+    if(!paused){ elapsed+=dt; }
+    var p=Math.min(elapsed/CRAWL,1), y=startY+(endY-startY)*p;
+    txt.style.transform='translateY('+y+'px)';
+    if(!finalShown && elapsed>=FINAL_AT) showFinal();
+    raf=requestAnimationFrame(frame);
+  }
+  function showFinal(){
+    finalShown=true; var f=document.getElementById('final'); f.classList.add('on'); void f.offsetWidth; f.classList.add('show');
+    document.getElementById('stage').style.transition='opacity 3s'; document.getElementById('stage').style.opacity=0;
+    document.getElementById('ctl').style.display='none';
+  }
+  function begin(){
+    document.getElementById('start').style.display='none'; document.getElementById('ctl').style.display='flex';
+    layout(); elapsed=seek; seek=0; last=0; finalShown=false; running=true; paused=false;
+    document.getElementById('final').className=''; document.getElementById('final').style.display='';
+    var st=document.getElementById('stage'); st.style.opacity=1; st.style.transition='';
+    try{ bgm.currentTime=elapsed; bgm.play(); }catch(e){}
+    cancelAnimationFrame(raf); raf=requestAnimationFrame(frame);
+  }
+  document.getElementById('go').onclick=begin;
+  document.getElementById('again').onclick=function(){ document.getElementById('final').className=''; begin(); };
+  document.getElementById('pause').onclick=function(){
+    paused=!paused; this.textContent=paused?'▶ 再開':'⏸ 一時停止';
+    try{ paused?bgm.pause():bgm.play(); }catch(e){}
+  };
+  document.getElementById('mute').onclick=function(){ bgm.muted=!bgm.muted; this.textContent=bgm.muted?'🔇 音 OFF':'🔊 音 ON'; };
+  document.getElementById('skip').onclick=function(){ elapsed=FINAL_AT; };
+  drawStars();
+
+  /* ---- 見られる人：9日目のフィードバックを提出した人（?preview=1 を付けると試しに見られます） ---- */
+  var gate=document.getElementById('gate');
+  function deny(m){ document.getElementById('gmsg').textContent=m; gate.style.display='flex'; }
+  if(preview){ var m0=BAMX.me(); if(m0&&m0.name) name=m0.name; return; }
+  if(!BAMX.me()){ deny('エンディングを見るには、ログインが必要です。'); return; }
+  BAMX.boot(host,function(S){
+    var me=BAMX.me(); if(me&&me.name) name=me.name;
+    if(!(S.days[9]&&S.days[9].fb)) deny('エンディングは、9日目のフィードバックを提出すると見られます。');
+  });
+})();
+</script>
+</body>
+</html>
