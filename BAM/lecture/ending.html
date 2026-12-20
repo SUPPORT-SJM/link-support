@@ -19,17 +19,20 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;font-family:"Yu
 #stars{position:fixed;inset:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 55%,#14110f 0%,#080706 60%,#000 100%)}
 #stage{position:fixed;inset:0;overflow:hidden;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%)}
-#plane{position:absolute;left:50%;top:0;width:min(94vw,560px);height:100%;margin-left:calc(min(94vw,560px) / -2)}
+#plane{position:absolute;left:50%;top:0;width:min(98vw,600px);height:100%;margin-left:calc(min(98vw,600px) / -2)}
 #txt{position:absolute;left:0;right:0;top:0;text-align:center;will-change:transform;padding-bottom:4vh;-webkit-mask-image:url(fonts/kasure.png);mask-image:url(fonts/kasure.png);-webkit-mask-size:512px;mask-size:512px}
 #txt h1{font-weight:400;font-size:clamp(34px,10vw,56px);letter-spacing:.12em;margin:0 0 6px;color:#fff}
 #txt .sub{font-size:clamp(15px,4.2vw,20px);font-weight:400;margin-bottom:10vh;line-height:1.9}
 #txt p{font-weight:400;font-size:clamp(18px,5vw,26px);line-height:1.95;margin:0 0 .4em}
 #txt .big{font-size:clamp(25px,7.4vw,38px);font-weight:400;color:#fff;margin:.1em 0}
+#txt .mid{font-size:clamp(18px,5.2vw,25px);font-weight:400;color:#fff;margin:.1em 0}
 #txt .role{font-size:clamp(14px,3.8vw,18px);color:#d9d4cb;letter-spacing:.2em;margin:0 0 .1em;font-weight:400}
 #txt .gap{height:16vh}
-#txt .wl{display:grid;grid-template-columns:repeat(4,1fr);gap:.6em 6px;font-weight:400;font-size:clamp(11px,3vw,14px);line-height:1.5;margin:.6em 0}
-#txt .wl b{color:#fff;margin-left:.25em;font-weight:400;opacity:.8}
-#txt .wl span{word-break:keep-all;overflow-wrap:anywhere}
+#txt .wl{font-weight:400;font-size:clamp(16px,4.5vw,21px);line-height:1.4;margin:.6em 0;text-align:left}
+#txt .wl .wr{display:flex;justify-content:center;gap:1.2em;margin:0 0 .7em}
+#txt .wl span{white-space:nowrap;display:inline-block;flex:0 0 auto;transform-origin:left center}
+#txt .wl b{font-weight:400;opacity:.85;margin-left:.15em}
+
 #txt .sm{font-size:clamp(15px,4vw,19px)}
 #final{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:0;transition:opacity 3s ease;z-index:5}
 #final.on{display:flex} #final.show{opacity:1}
@@ -56,7 +59,7 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;font-family:"Yu
 <div id="start"><h1>BAM</h1><p>8日間、お楽しみ様でした。<br>最後に、エンディングをご覧ください。<br><small>（音が出ます。約3分半です）</small></p><button class="btn" id="go">▶ エンディングを見る</button></div>
 <div id="ctl"><button id="pause">⏸ 一時停止</button><button id="mute">🔊 音 ON</button><button id="skip">⏭ 最後へ</button></div>
 <div id="gate"><div><p id="gmsg"></p><p><a id="gprev" class="btn" href="ending.html?preview=1" style="display:none;margin:14px 6px 0">🎬 プレビューで見る</a><a class="btn ghost" href="index.html" style="display:inline-block;margin:14px 6px 0">≡ 目次に戻る</a></p></div></div>
-<audio id="bgm" src="ending_theme.mp3?v=20261221-3" preload="auto"></audio>
+<audio id="bgm" src="ending_theme.mp3?v=20261221-5" preload="auto"></audio>
 <script>
 (function(){
   var CRAWL=178, FINAL_AT=180;   /* 秒：文字が流れ終わる／最後の言葉が出る（音楽の最後の和音に合わせます） */
@@ -67,14 +70,14 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;font-family:"Yu
   function credits(){
     var h='<h1>BAM</h1><div class="sub">8日間でアポイントが簡単になる<br>ベストマニュアル</div>'
      +'<p class="big">'+esc(name)+' さん</p><p>BAMの完走<br>お楽しみ様でした</p><div class="gap"></div>'
-     +'<p>このBAMを</p><p class="big">4年間 480日以上</p><p>命をかけて続けてくださった</p><p class="big">AKI CEO</p><p>心から感謝いたします</p><div style="height:8vh"></div><p>そして</p><div class="gap"></div>'
-     +'<p class="role">Skyarc 代表</p><p class="big">高山 翔子 さん</p><p>我々にご縁をつないでくださって<br>ありがとうございます</p><div class="gap"></div>'
-     +'<p class="role">ウェブ制作</p><p class="big">さかいあたる</p><p class="sm">HERO統括</p><p class="role" style="margin-top:1em">このコンテンツの企画・運営</p><p class="big">Skyarc 交通整備課</p><div class="gap"></div>'
-     +'<p class="role">情報提供・ご協力</p><p class="big">うっちーさん</p><p class="big">ともぴーさん</p><p class="sm">ほか 情報提供などご協力くださった<br>すべての皆さま</p><div class="gap"></div>';
+     +'<p>まずは</p><p>このBAMを</p><p class="big">4年間 480日以上</p><p>命をかけて続けてくださった</p><p class="big">AKI CEO</p><p>心から感謝いたします</p><div style="height:8vh"></div><p>そして</p><div class="gap"></div>'
+     +'<p class="role">Skyarc 代表</p><p class="big">髙山 翔子 さん</p><p>我々にご縁をつないでくださって<br>ありがとうございます</p><div class="gap"></div>'
+     +'<p class="role">ウェブ制作</p><p class="mid">さかいあたる</p><p class="sm">HERO統括</p><p class="role" style="margin-top:1em">このコンテンツの企画・運営</p><p class="big">Skyarc 交通整備課</p><div class="gap"></div>'
+     +'<p class="role">情報提供・ご協力</p><p class="mid">うっちーさん</p><p class="mid">ともぴーさん</p><p class="sm">ほか 情報提供などご協力くださった<br>すべての皆さま</p><div class="gap"></div>';
     if(winners.length){
       h+='<p class="role">受賞者・感想を書いてくださった皆さま</p><p class="sm">現時点で把握できている限りの方です</p><div class="wl">';
-      winners.forEach(function(w){ var n=w[1]; h+='<span>'+esc(w[0])+(n>1?' <b>'+n+'回</b>':'')+'</span>'; });
-      h+='</div><p class="sm" style="margin-top:.8em">敬称略</p><div class="gap"></div>';
+      winners.forEach(function(w){ var n=w[1]; h+='<span>'+esc(w[0])+(n>1?'<b>('+n+'回)</b>':'')+'</span>'; });
+      h+='</div><p class="sm" style="margin-top:.8em">順不同　敬称略</p><div class="gap"></div>';
     }
     h+='<p class="role">今回のBAM 完走者</p><p class="big">'+esc(name)+' さん</p>'
      +'<p>8日間 完走＋総括の<br>フィードバックまで<br>本当にお楽しみ様でした</p>'
@@ -105,6 +108,19 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;font-family:"Yu
   /* ---- 文字の流れ ---- */
   var txt=document.getElementById('txt'), plane=document.getElementById('plane'), bgm=document.getElementById('bgm');
   var running=false, paused=false, t0=0, elapsed=0, startY=0, endY=0, finalShown=false, raf=0, last=0;
+  function packNames(){
+    var wl=txt.querySelector('.wl'); if(!wl) return;
+    var sp=[].slice.call(wl.querySelectorAll('span')); if(!sp.length) return;
+    var W=wl.clientWidth-4, G=(parseFloat(getComputedStyle(wl).fontSize)||16)*1.2;
+    var it=sp.map(function(e){ e.style.transform=''; e.style.width=''; var w=e.getBoundingClientRect().width; return {e:e,w:w}; });
+    it.forEach(function(o){ if(o.w>W){ o.e.style.width=W+'px'; o.e.style.transform='scaleX('+(W/o.w).toFixed(3)+')'; o.w=W; } });
+    it.sort(function(a,b){ return b.w-a.w; });
+    var rows=[];
+    it.forEach(function(o){ var put=false; for(var i=0;i<rows.length;i++){ var r=rows[i]; if(r.sum+G+o.w<=W){ r.list.push(o); r.sum+=G+o.w; put=true; break; } } if(!put) rows.push({list:[o],sum:o.w}); });
+    wl.innerHTML='';
+    rows.forEach(function(r){ var d=document.createElement('div'); d.className='wr'; r.list.forEach(function(o){ d.appendChild(o.e); }); wl.appendChild(d); });
+    startY=plane.clientHeight*0.92; endY=-txt.scrollHeight;
+  }
   function layout(){ txt.innerHTML=credits(); startY=plane.clientHeight*0.92; endY=-txt.scrollHeight; }
   function frame(ts){
     if(!running){ return; }
@@ -122,7 +138,7 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;font-family:"Yu
   }
   function begin(){
     document.getElementById('start').style.display='none'; document.getElementById('ctl').style.display='flex';
-    layout(); elapsed=seek; seek=0; last=0; finalShown=false; running=true; paused=false;
+    layout(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(packNames); elapsed=seek; seek=0; last=0; finalShown=false; running=true; paused=false;
     document.getElementById('final').className=''; document.getElementById('final').style.display='';
     var st=document.getElementById('stage'); st.style.opacity=1; st.style.transition='';
     try{ bgm.currentTime=elapsed; bgm.play(); }catch(e){}
