@@ -143,6 +143,7 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;-webkit-user-se
     document.getElementById('ctl').style.display='none';
   }
   function begin(){
+    if(typeof setRate==='function') setRate(1);   /* はじめから見るときは、元の速さで */
     document.getElementById('start').style.display='none'; document.getElementById('ctl').style.display='flex';
     layout(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(packNames); elapsed=seek; seek=0; last=0; finalShown=false; running=true; paused=false;
     document.getElementById('final').className=''; document.getElementById('final').style.display='';
@@ -159,20 +160,16 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;-webkit-user-se
   document.getElementById('mute').onclick=function(){ bgm.muted=!bgm.muted; this.textContent=bgm.muted?'🔇 音 OFF':'🔊 音 ON'; };
   document.getElementById('skip').onclick=function(){ elapsed=FINAL_AT; };
 
-  /* ---- 20261221-21：画面を押している間だけ、文字の流れと曲が2倍の速さになります（指をはなすと元にもどります）。
+  /* ---- 20261221-24：画面を1回タップすると、文字の流れと曲が2倍の速さになり、もう1回タップすると元の速さにもどります。
      曲の音の高さは変えません（preservesPitch） ---- */
-  var rate=1, FAST=2;   /* 20261221-23：1.5倍から2倍に */
+  var rate=1, FAST=2;
   try{ bgm.preservesPitch=true; bgm.mozPreservesPitch=true; bgm.webkitPreservesPitch=true; }catch(e){}
   function setRate(r){ rate=r; try{ bgm.playbackRate=r; }catch(e){} }
-  function pressOn(e){
+  document.addEventListener('click',function(e){
     if(!running||paused||finalShown) return;
     if(e.target.closest && e.target.closest('button,a,#ctl,#start,#final,#gate')) return;
-    setRate(FAST);
-  }
-  function pressOff(){ if(rate!==1) setRate(1); }
-  document.addEventListener('pointerdown',pressOn);
-  ['pointerup','pointercancel','pointerleave'].forEach(function(n){ document.addEventListener(n,pressOff); });
-  window.addEventListener('blur',pressOff);
+    setRate(rate===1?FAST:1);
+  });
   document.addEventListener('contextmenu',function(e){ if(running&&!finalShown) e.preventDefault(); });
 
   /* ---- 見られる人：9日目のフィードバックを提出した人（?preview=1 を付けると試しに見られます） ---- */
