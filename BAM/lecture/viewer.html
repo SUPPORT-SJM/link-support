@@ -359,7 +359,7 @@
   window.BAM_MONTH = '';
   window.BAM_DATA_DIR = '../data/2026-12/';
   /* データを直したら、この番号を変える（ブラウザが古いデータを使い回さないように） */
-  window.BAM_DATA_V = '20261221-11';
+  window.BAM_DATA_V = '20261221-12';
   document.write('<script src="' + window.BAM_DATA_DIR + 'manifest.js?v=' + window.BAM_DATA_V + '"><\/script>'
                + '<script src="../data/notes.js?v=' + window.BAM_DATA_V + '"><\/script>');
 })();
@@ -372,6 +372,10 @@
   }
   document.write(s);
 })();
+</script>
+<script>
+/* アーカイブ専用メッセージ（archiveOnly）は、レクチャー側では出さない */
+(function(){ var D=window.BAM_DAYS||{}; for(var k in D){ if(D[k]&&D[k].messages) D[k].messages=D[k].messages.filter(function(m){ return !m.archiveOnly; }); } })();
 </script>
 <script>
 /* 画像などの置き場所は BAM フォルダ側にあるので、ひとつ上から読む */
