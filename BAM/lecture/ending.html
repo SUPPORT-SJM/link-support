@@ -159,9 +159,9 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;-webkit-user-se
   document.getElementById('mute').onclick=function(){ bgm.muted=!bgm.muted; this.textContent=bgm.muted?'🔇 音 OFF':'🔊 音 ON'; };
   document.getElementById('skip').onclick=function(){ elapsed=FINAL_AT; };
 
-  /* ---- 20261221-21：画面を押している間だけ、文字の流れと曲が1.5倍の速さになります（指をはなすと元にもどります）。
+  /* ---- 20261221-21：画面を押している間だけ、文字の流れと曲が2倍の速さになります（指をはなすと元にもどります）。
      曲の音の高さは変えません（preservesPitch） ---- */
-  var rate=1, FAST=1.5;
+  var rate=1, FAST=2;   /* 20261221-23：1.5倍から2倍に */
   try{ bgm.preservesPitch=true; bgm.mozPreservesPitch=true; bgm.webkitPreservesPitch=true; }catch(e){}
   function setRate(r){ rate=r; try{ bgm.playbackRate=r; }catch(e){} }
   function pressOn(e){
