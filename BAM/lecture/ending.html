@@ -15,7 +15,7 @@
 <script src="ending-data.js?v=20261221-1"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#000;color:#fff;overflow:hidden;font-family:"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+html,body{height:100%;background:#000;color:#fff;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
 #stars{position:fixed;inset:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 55%,#14110f 0%,#080706 60%,#000 100%)}
 #stage{position:fixed;inset:0;overflow:hidden;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%)}
@@ -128,7 +128,9 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;font-family:"Yu
   function frame(ts){
     if(!running){ return; }
     if(!last) last=ts; var dt=(ts-last)/1000; last=ts;
-    if(!paused){ elapsed+=dt; }
+    if(!paused){ elapsed+=dt*rate;
+      /* 20261221-21：曲と文字がずれないように、曲が鳴っているときは曲の位置に合わせます */
+      if(!finalShown && !bgm.paused && bgm.readyState>=2 && Math.abs(bgm.currentTime-elapsed)>0.3) elapsed=bgm.currentTime; }
     var p=Math.min(elapsed/CRAWL,1), y=startY+(endY-startY)*p;
     txt.style.transform='translateY('+y+'px)';
     txt.style.opacity=Math.max(0,Math.min(1,(elapsed-TEXT_DELAY)/0.8));  /* 曲が始まって1.5秒ほどは文字を出さず、そのあとふわっと出し始める */
@@ -156,6 +158,22 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;font-family:"Yu
   };
   document.getElementById('mute').onclick=function(){ bgm.muted=!bgm.muted; this.textContent=bgm.muted?'🔇 音 OFF':'🔊 音 ON'; };
   document.getElementById('skip').onclick=function(){ elapsed=FINAL_AT; };
+
+  /* ---- 20261221-21：画面を押している間だけ、文字の流れと曲が1.5倍の速さになります（指をはなすと元にもどります）。
+     曲の音の高さは変えません（preservesPitch） ---- */
+  var rate=1, FAST=1.5;
+  try{ bgm.preservesPitch=true; bgm.mozPreservesPitch=true; bgm.webkitPreservesPitch=true; }catch(e){}
+  function setRate(r){ rate=r; try{ bgm.playbackRate=r; }catch(e){} }
+  function pressOn(e){
+    if(!running||paused||finalShown) return;
+    if(e.target.closest && e.target.closest('button,a,#ctl,#start,#final,#gate')) return;
+    setRate(FAST);
+  }
+  function pressOff(){ if(rate!==1) setRate(1); }
+  document.addEventListener('pointerdown',pressOn);
+  ['pointerup','pointercancel','pointerleave'].forEach(function(n){ document.addEventListener(n,pressOff); });
+  window.addEventListener('blur',pressOff);
+  document.addEventListener('contextmenu',function(e){ if(running&&!finalShown) e.preventDefault(); });
 
   /* ---- 見られる人：9日目のフィードバックを提出した人（?preview=1 を付けると試しに見られます） ---- */
   var gate=document.getElementById('gate');
