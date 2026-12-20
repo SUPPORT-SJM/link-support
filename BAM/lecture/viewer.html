@@ -8,9 +8,9 @@
 <script src="../../config.js"></script>
 <script src="../../loading.js"></script>
 <script src="../../tips.js"></script>
-<script src="bam-tips.js?v=20261218-45"></script>
+<script src="bam-tips.js?v=20261221-1"></script>
 <script src="../../login.js"></script>
-<script src="bam-core.js?v=20261218-45"></script>
+<script src="bam-core.js?v=20261221-1"></script>
 <style>
   :root{ --bg:#7494C0; --bubble:#fff; --text:#333; --bar:#4d6a94; }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -118,6 +118,8 @@
   }
   .broken b{display:block;margin-bottom:4px}
 
+  #lastchk{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);z-index:25;font-family:inherit;font-size:13px;font-weight:700;color:#fff;background:#2E7D32;border:0;border-radius:22px;padding:10px 14px;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer}
+  #lastchk[hidden]{display:none}
   #tap-guide{
     position:fixed;left:50%;transform:translateX(-50%);
     bottom:calc(env(safe-area-inset-bottom,0px) + 74px);
@@ -280,9 +282,9 @@
   .lcard label.lc-ck{display:flex;gap:9px;align-items:flex-start;margin:10px 0;font-size:14px;cursor:pointer}
   .lcard label.lc-ck input{width:22px;height:22px;flex:0 0 auto;margin-top:2px}
   .lcard button.lc-go{width:100%;font-family:inherit;font-size:15px;font-weight:700;color:#fff;background:#6E5FB5;border:0;border-radius:24px;padding:13px;cursor:pointer}
-  .msg.shake{animation:bamShake .5s ease-in-out 4}
+  .msg.shake{animation:bamShake .5s ease-in-out 2}
   @keyframes bamShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-9px)}80%{transform:translateX(9px)}}
-  .check.nudge{outline:4px solid #D32F2F;outline-offset:3px;border-radius:50%;animation:bamNudge .6s ease-in-out 3}
+  .check.nudge{outline:4px solid #D32F2F;outline-offset:3px;border-radius:50%;animation:bamNudge .6s ease-in-out 2}
   @keyframes bamNudge{50%{box-shadow:0 0 0 10px rgba(211,47,47,.3)}}
   .lcard button.lc-go:disabled{background:#CFC9E6;cursor:not-allowed}
   .lcard .lc-msg{margin:10px 0 0;font-size:13.5px;line-height:1.7}
@@ -311,6 +313,7 @@
 
 <div id="chat"></div>
 
+<button id="lastchk" type="button" hidden>✓ 最後にチェックした所へ</button>
 <div id="tap-guide">画面をタップして次へ ▼</div>
 
 <div id="footer">
@@ -573,14 +576,26 @@ window.__bamMain=function(S){
 
   reactChanged();
   var saved = parseInt(store.get(PKEY,'0'),10)||0;
-  if(saved>0 && saved<nodes.length){
-    resume.classList.add('on');
-    document.getElementById('r-continue').onclick=function(){ resume.classList.remove('on'); reveal(saved,false); };
-    document.getElementById('r-restart').onclick =function(){ resume.classList.remove('on'); store.set(PKEY,'0'); reveal(1,false); };
-  } else {
-    reveal(1,false);
+  /* いちばん先に○を押したログ（番号）を探す */
+  function lastChkIdx(){
+    var r=-1; for(var i=0;i<nodes.length;i++){ var c=nodes[i].querySelector('.check'); if(c&&c.classList.contains('on')) r=i; } return r;
   }
-
+  var lastBtn=document.getElementById('lastchk');
+  function lastBtnShow(){ lastBtn.hidden = lastChkIdx()<0; }
+  var _rc0=reactChanged; reactChanged=function(){ _rc0(); lastBtnShow(); };
+  lastBtn.addEventListener('click',function(e){
+    e.stopPropagation();
+    var li=lastChkIdx(); if(li<0) return;
+    if(idx<li+1) reveal(li+1,false);
+    var el=nodes[li];
+    setTimeout(function(){ el.scrollIntoView({block:'center',behavior:'smooth'}); },80);
+  });
+  (function(){
+    var li=lastChkIdx(), to=Math.max(saved,li+1);
+    if(to>1) reveal(Math.min(to,nodes.length),false); else reveal(1,false);
+    lastBtnShow();
+    if(li>=0) setTimeout(function(){ nodes[li].scrollIntoView({block:'center'}); },200);
+  })();
 
   /* =====================================================================
      BAMレクチャー用：表示の組み立て（データそのものは変えず、ここで加工します）
@@ -665,7 +680,7 @@ window.__bamMain=function(S){
     first.scrollIntoView({block:'center',behavior:'smooth'});
     setTimeout(function(){
       row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); first.classList.add('nudge');
-      setTimeout(function(){ row.classList.remove('shake'); first.classList.remove('nudge'); },2200);
+      setTimeout(function(){ row.classList.remove('shake'); first.classList.remove('nudge'); },1200);
     },550);
     return false;
   }
