@@ -55,11 +55,11 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;font-family:"Yu
 <canvas id="stars"></canvas>
 <div id="stage"><div id="plane"><div id="txt"></div></div></div>
 <div id="final"><h2>本当の旅は<br>ここからです</h2><p>あなたの夢に向かって<br>一歩ずつ進んでいきましょう</p>
-  <div class="btns"><button class="btn ghost" id="again">もう一度見る</button><a class="btn" href="index.html">≡ 目次に戻る</a></div></div>
+  <div class="btns"><a class="btn" href="../index.html">📚 BAMアーカイブを見る</a><button class="btn ghost" id="again">もう一度見る</button><a class="btn ghost" href="index.html">≡ 目次に戻る</a></div></div>
 <div id="start"><h1>BAM</h1><p>8日間、お楽しみ様でした。<br>最後に、エンディングをご覧ください。<br><small>（音が出ます。約3分半です）</small></p><button class="btn" id="go">▶ エンディングを見る</button></div>
 <div id="ctl"><button id="pause">⏸ 一時停止</button><button id="mute">🔊 音 ON</button><button id="skip">⏭ 最後へ</button></div>
 <div id="gate"><div><p id="gmsg"></p><p><a id="gprev" class="btn" href="ending.html?preview=1" style="display:none;margin:14px 6px 0">🎬 プレビューで見る</a><a class="btn ghost" href="index.html" style="display:inline-block;margin:14px 6px 0">≡ 目次に戻る</a></p></div></div>
-<audio id="bgm" src="ending_theme.mp3?v=20261221-10" preload="auto"></audio>
+<audio id="bgm" src="ending_theme.mp3?v=20261221-11" preload="auto"></audio>
 <script>
 (function(){
   var TEXT_DELAY=1.5;   /* 秒：曲が始まってから文字が出始めるまでの間（もったいつけ） */
@@ -165,6 +165,7 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;font-family:"Yu
   BAMX.boot(host,function(S){
     var me=BAMX.me(); if(me&&me.name) name=me.name;
     if(!(S.days[9]&&S.days[9].fb)) deny('エンディングは、9日目のフィードバックを提出すると見られます。');
+    else { try{ localStorage.setItem('bam-gate-ok-v1','1'); }catch(e){} }   /* 20261221-19：完走した方は、BAMアーカイブを合言葉なしで開けます */
   });
 })();
 </script>

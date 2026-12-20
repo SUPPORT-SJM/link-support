@@ -76,7 +76,7 @@
 
   <div id="mount"></div>
 </div>
-<script>window.BAM_V='20261221-18';</script>
+<script>window.BAM_V='20261221-19';</script>
 <script>document.write('<script src="../data/2026-12/manifest.js?v='+window.BAM_V+'"><\/script>');</script>
 <script>
 (function(){
@@ -100,7 +100,10 @@
       li.appendChild(a); ul.appendChild(li);
     });
     mount.appendChild(ul);
-    if(S.days[9]&&S.days[9].fb){ var en=document.createElement('a'); en.className='card done'; en.href='ending.html?v='+window.BAM_V; en.style.marginTop='12px'; en.innerHTML='<div class="num">🎬</div><div class="body"><div class="ttl">エンディング</div><div class="state">8日間、最後まで進んだ方へ（音が出ます）</div></div>'; mount.appendChild(en); }
+    if(S.days[9]&&S.days[9].fb){ var en=document.createElement('a'); en.className='card done'; en.href='ending.html?v='+window.BAM_V; en.style.marginTop='12px'; en.innerHTML='<div class="num">🎬</div><div class="body"><div class="ttl">エンディング</div><div class="state">8日間、最後まで進んだ方へ（音が出ます）</div></div>'; mount.appendChild(en);
+      /* 20261221-19：エンディングまで進んだ方は、ここからBAMアーカイブ（BAMのトップ）へ、合言葉なしで進めます */
+      try{ localStorage.setItem('bam-gate-ok-v1','1'); }catch(e){}
+      var ar=document.createElement('a'); ar.className='card done'; ar.href='../index.html'; ar.style.marginTop='12px'; ar.innerHTML='<div class="num">📚</div><div class="body"><div class="ttl">BAMアーカイブ</div><div class="state">9月期〜12月期・過去のレクチャー・トライアル情報・受賞者の感想など</div></div>'; mount.appendChild(ar); }
     if(hidden>0){ var n=document.createElement('p'); n.className='sub'; n.style.margin='14px 4px 0'; n.textContent='次の日は、今日のフィードバックを提出すると開放されます。'; mount.appendChild(n); }
     mount.appendChild(verTag());
   });
