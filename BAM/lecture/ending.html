@@ -5,8 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>BAM エンディング</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/yuji-syuku.css?v=20261221-3">
 <script src="../../config.js"></script>
 <script src="../../loading.js"></script>
 <script src="../../tips.js"></script>
@@ -16,37 +15,37 @@
 <script src="ending-data.js?v=20261221-1"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#000;color:#FFD54A;overflow:hidden;font-family:"Zen Maru Gothic","Zen Kaku Gothic New","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif}
-#stars{position:fixed;inset:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 60%,#0b1026 0%,#04050d 55%,#000 100%)}
-#stage{position:fixed;inset:0;perspective:420px;perspective-origin:50% 30%;overflow:hidden;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 6%,#000 38%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0,transparent 6%,#000 38%,#000 100%)}
-#plane{position:absolute;left:50%;top:8%;width:min(88vw,500px);height:92%;margin-left:calc(min(88vw,500px) / -2);transform:rotateX(58deg);transform-origin:50% 100%}
-#txt{position:absolute;left:0;right:0;top:0;text-align:center;will-change:transform;padding-bottom:4vh}
-#txt h1{font-weight:900;font-size:clamp(34px,10vw,56px);letter-spacing:.12em;margin:0 0 6px;color:#FFE27A}
-#txt .sub{font-size:clamp(15px,4.2vw,20px);font-weight:700;margin-bottom:10vh;line-height:1.9}
-#txt p{font-weight:700;font-size:clamp(18px,5vw,26px);line-height:1.95;margin:0 0 .4em}
-#txt .big{font-size:clamp(25px,7.4vw,38px);font-weight:900;color:#FFE27A;margin:.1em 0}
-#txt .role{font-size:clamp(14px,3.8vw,18px);color:#E8C24C;letter-spacing:.2em;margin:0 0 .1em;font-weight:700}
+html,body{height:100%;background:#000;color:#fff;overflow:hidden;font-family:"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+#stars{position:fixed;inset:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 55%,#14110f 0%,#080706 60%,#000 100%)}
+#stage{position:fixed;inset:0;overflow:hidden;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%)}
+#plane{position:absolute;left:50%;top:0;width:min(94vw,560px);height:100%;margin-left:calc(min(94vw,560px) / -2)}
+#txt{position:absolute;left:0;right:0;top:0;text-align:center;will-change:transform;padding-bottom:4vh;-webkit-mask-image:url(fonts/kasure.png);mask-image:url(fonts/kasure.png);-webkit-mask-size:512px;mask-size:512px}
+#txt h1{font-weight:400;font-size:clamp(34px,10vw,56px);letter-spacing:.12em;margin:0 0 6px;color:#fff}
+#txt .sub{font-size:clamp(15px,4.2vw,20px);font-weight:400;margin-bottom:10vh;line-height:1.9}
+#txt p{font-weight:400;font-size:clamp(18px,5vw,26px);line-height:1.95;margin:0 0 .4em}
+#txt .big{font-size:clamp(25px,7.4vw,38px);font-weight:400;color:#fff;margin:.1em 0}
+#txt .role{font-size:clamp(14px,3.8vw,18px);color:#d9d4cb;letter-spacing:.2em;margin:0 0 .1em;font-weight:400}
 #txt .gap{height:16vh}
-#txt .wl{display:grid;grid-template-columns:1fr 1fr;gap:.35em 10px;font-weight:700;font-size:clamp(15px,4vw,20px);line-height:1.5;margin:.6em 0}
-#txt .wl b{color:#ffd54a;margin-left:.3em}
+#txt .wl{display:grid;grid-template-columns:repeat(4,1fr);gap:.6em 6px;font-weight:400;font-size:clamp(11px,3vw,14px);line-height:1.5;margin:.6em 0}
+#txt .wl b{color:#fff;margin-left:.25em;font-weight:400;opacity:.8}
 #txt .wl span{word-break:keep-all;overflow-wrap:anywhere}
 #txt .sm{font-size:clamp(15px,4vw,19px)}
 #final{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:0;transition:opacity 3s ease;z-index:5}
 #final.on{display:flex} #final.show{opacity:1}
-#final h2{font-size:clamp(28px,8.4vw,48px);font-weight:900;color:#FFE27A;line-height:1.6;text-shadow:0 0 24px rgba(255,200,60,.55);margin-bottom:.6em}
-#final p{font-size:clamp(17px,4.8vw,24px);font-weight:700;color:#FFD54A;line-height:1.9;opacity:0;transition:opacity 3s ease 2.4s}
+#final h2{font-size:clamp(28px,8.4vw,48px);font-weight:400;color:#fff;line-height:1.6;text-shadow:0 0 22px rgba(255,255,255,.35);margin-bottom:.6em}
+#final p{font-size:clamp(17px,4.8vw,24px);font-weight:400;color:#fff;line-height:1.9;opacity:0;transition:opacity 3s ease 2.4s}
 #final.show p{opacity:1}
 #final .btns{margin-top:34px;display:flex;flex-direction:column;gap:12px;opacity:0;transition:opacity 2s ease 5.5s}
 #final.show .btns{opacity:1}
 .btn{display:block;font:inherit;font-size:16px;font-weight:700;color:#fff;background:#5B4BA8;border:0;border-radius:26px;padding:13px 30px;text-decoration:none;cursor:pointer}
 .btn.ghost{background:rgba(255,255,255,.12)}
 #start{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 60%,#0b1026,#000)}
-#start h1{font-size:clamp(30px,9vw,46px);color:#FFE27A;font-weight:900;margin-bottom:8px}
-#start p{font-size:15px;line-height:1.9;color:#EAD27A;margin-bottom:26px}
+#start h1{font-size:clamp(30px,9vw,46px);color:#fff;font-weight:400;margin-bottom:8px}
+#start p{font-size:15px;line-height:1.9;color:#e8e3da;margin-bottom:26px}
 #ctl{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:10;display:none;gap:8px}
-#ctl button{font:inherit;font-size:13px;font-weight:700;color:#FFE9A0;background:rgba(255,255,255,.14);border:0;border-radius:18px;padding:8px 14px;cursor:pointer}
-#gate{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:24px;background:#000;text-align:center;color:#EAD27A;line-height:1.9}
+#ctl button{font:inherit;font-size:13px;font-weight:400;color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:18px;padding:8px 14px;cursor:pointer}
+#gate{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:24px;background:#000;text-align:center;color:#e8e3da;line-height:1.9}
 </style>
 </head>
 <body>
@@ -57,7 +56,7 @@ html,body{height:100%;background:#000;color:#FFD54A;overflow:hidden;font-family:
 <div id="start"><h1>BAM</h1><p>8日間、お楽しみ様でした。<br>最後に、エンディングをご覧ください。<br><small>（音が出ます。約3分半です）</small></p><button class="btn" id="go">▶ エンディングを見る</button></div>
 <div id="ctl"><button id="pause">⏸ 一時停止</button><button id="mute">🔊 音 ON</button><button id="skip">⏭ 最後へ</button></div>
 <div id="gate"><div><p id="gmsg"></p><p><a id="gprev" class="btn" href="ending.html?preview=1" style="display:none;margin:14px 6px 0">🎬 プレビューで見る</a><a class="btn ghost" href="index.html" style="display:inline-block;margin:14px 6px 0">≡ 目次に戻る</a></p></div></div>
-<audio id="bgm" src="ending_theme.mp3?v=20261221-1" preload="auto"></audio>
+<audio id="bgm" src="ending_theme.mp3?v=20261221-3" preload="auto"></audio>
 <script>
 (function(){
   var CRAWL=178, FINAL_AT=180;   /* 秒：文字が流れ終わる／最後の言葉が出る（音楽の最後の和音に合わせます） */
@@ -67,19 +66,19 @@ html,body{height:100%;background:#000;color:#FFD54A;overflow:hidden;font-family:
 
   function credits(){
     var h='<h1>BAM</h1><div class="sub">8日間でアポイントが簡単になる<br>ベストマニュアル</div>'
-     +'<p class="big">'+esc(name)+' さん</p><p>BAMの感想<br>お楽しみ様でした</p><div class="gap"></div>'
-     +'<p>このBAMを</p><p class="big">4年間 480日以上</p><p>命をかけて続けてくださった</p><p class="big">AKI CEO</p><p>に心から感謝いたします</p><div class="gap"></div>'
+     +'<p class="big">'+esc(name)+' さん</p><p>BAMの完走<br>お楽しみ様でした</p><div class="gap"></div>'
+     +'<p>このBAMを</p><p class="big">4年間 480日以上</p><p>命をかけて続けてくださった</p><p class="big">AKI CEO</p><p>心から感謝いたします</p><div style="height:8vh"></div><p>そして</p><div class="gap"></div>'
      +'<p class="role">Skyarc 代表</p><p class="big">高山 翔子 さん</p><p>我々にご縁をつないでくださって<br>ありがとうございます</p><div class="gap"></div>'
-     +'<p class="role">ウェブ制作・統括</p><p class="big">さかいあたる</p><p class="role" style="margin-top:.8em">このコンテンツの企画・運営</p><p class="big">Skyarc 交通整備課</p><div class="gap"></div>'
+     +'<p class="role">ウェブ制作</p><p class="big">さかいあたる</p><p class="sm">HERO統括</p><p class="role" style="margin-top:1em">このコンテンツの企画・運営</p><p class="big">Skyarc 交通整備課</p><div class="gap"></div>'
      +'<p class="role">情報提供・ご協力</p><p class="big">うっちーさん</p><p class="big">ともぴーさん</p><p class="sm">ほか 情報提供などご協力くださった<br>すべての皆さま</p><div class="gap"></div>';
     if(winners.length){
-      h+='<p class="role">BAMトライアル</p><p class="big">受賞者のみなさま</p><p class="sm">現時点で把握できている限りの方です</p><div class="wl">';
+      h+='<p class="role">受賞者・感想を書いてくださった皆さま</p><p class="sm">現時点で把握できている限りの方です</p><div class="wl">';
       winners.forEach(function(w){ var n=w[1]; h+='<span>'+esc(w[0])+(n>1?' <b>'+n+'回</b>':'')+'</span>'; });
-      h+='</div><p class="sm" style="margin-top:.8em">回数は把握できている範囲です<br>敬称略</p><p class="sm">イベントに自費で参加された<br>行動力のある方も入っている可能性があります</p><div class="gap"></div>';
+      h+='</div><p class="sm" style="margin-top:.8em">敬称略</p><div class="gap"></div>';
     }
-    h+='<p class="role">今回のBAM 感想者</p><p class="big">'+esc(name)+' さん</p>'
-     +'<p>8日間 感想 総括の<br>フィードバックまで<br>本当にお楽しみ様でした</p>'
-     +'<p>これからみんなと一緒に<br>LINKを本当の意味で<br>活用していきましょう</p><p>今後ともよろしくお願いします</p><div style="height:30vh"></div>';
+    h+='<p class="role">今回のBAM 完走者</p><p class="big">'+esc(name)+' さん</p>'
+     +'<p>8日間 完走＋総括の<br>フィードバックまで<br>本当にお楽しみ様でした</p>'
+     +'<p>これからみんなと一緒に<br>LINKを本当の意味で<br>活用していきましょう</p><p>今後ともよろしくお願いします</p><div style="height:2vh"></div>';
     return h;
   }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
@@ -137,7 +136,6 @@ html,body{height:100%;background:#000;color:#FFD54A;overflow:hidden;font-family:
   };
   document.getElementById('mute').onclick=function(){ bgm.muted=!bgm.muted; this.textContent=bgm.muted?'🔇 音 OFF':'🔊 音 ON'; };
   document.getElementById('skip').onclick=function(){ elapsed=FINAL_AT; };
-  drawStars();
 
   /* ---- 見られる人：9日目のフィードバックを提出した人（?preview=1 を付けると試しに見られます） ---- */
   var gate=document.getElementById('gate');
