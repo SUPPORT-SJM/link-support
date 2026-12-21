@@ -359,7 +359,7 @@
   window.BAM_MONTH = '';
   window.BAM_DATA_DIR = '../data/2026-12/';
   /* データを直したら、この番号を変える（ブラウザが古いデータを使い回さないように） */
-  window.BAM_DATA_V = '20261221-25';
+  window.BAM_DATA_V = '20261221-26';
   document.write('<script src="' + window.BAM_DATA_DIR + 'manifest.js?v=' + window.BAM_DATA_V + '"><\/script>'
                + '<script src="../data/notes.js?v=' + window.BAM_DATA_V + '"><\/script>');
 })();
@@ -740,8 +740,48 @@ window.__bamMain=function(S){
       var s=S.days[day];
       d.innerHTML='<h3>フィードバックフォーム</h3><p class="lc-msg ok">✓ 提出済みです（'+s.fb+'）。</p><div class="fdone"></div>'
         +(day<9?'<a class="lc-link" href="viewer.html?day='+(day+1)+'">'+(day+1)+'日目へ進む →</a>':'<p class="lc-msg ok">これで全日程が完了です。</p><a class="lc-link" href="ending.html?v='+window.BAM_DATA_V+'">🎬 エンディングを見る</a>')
-        +'<a class="lc-link" href="index.html">≡ 目次に戻る</a>';
+        +'<a class="lc-link" href="index.html">≡ 目次に戻る</a>'
+        +'<button type="button" class="lc-go lc-edit" style="margin-top:12px">✏️ フィードバックを書き直す</button>';
       d.querySelector('.fdone').textContent=s.text||'';
+      d.querySelector('.lc-edit').addEventListener('click',showEdit);
+    }
+    /* v1.2.262：提出済みのフィードバックを書き直す（書き直さなければ、今の答えのまま残ります。提出日は変わりません） */
+    function oldAnswers(t){
+      var a=[]; t=String(t||'');
+      pf.qs.forEach(function(q,i){
+        var h='【質問'+(i+1)+'】', p=t.indexOf(h); if(p<0){ a.push(''); return; }
+        var r=t.indexOf('【回答】',p); if(r<0){ a.push(''); return; }
+        var e=t.indexOf('\n\n【質問'+(i+2)+'】',r); a.push(t.slice(r+4, e<0?t.length:e));
+      });
+      return a;
+    }
+    function showEdit(){
+      var s=S.days[day], old=oldAnswers(s.text);
+      d.innerHTML='<h3>フィードバックを書き直す</h3><p class="lc-lead">前の答えが入っています。直したいところだけ書き直して「書き直して保存する」を押してください。やめるときは「書き直さずに戻る」を押すと、前の答えのまま残ります。</p>';
+      var tas=[];
+      pf.qs.forEach(function(q,i){
+        var w=document.createElement('div'); w.className='fq';
+        var t=document.createElement('div'); t.className='fq-t'; t.textContent=q; w.appendChild(t);
+        var warn=document.createElement('div'); warn.className='fq-warn'; warn.hidden=true; warn.textContent='※ ここを記入してください'; w.appendChild(warn);
+        var ta=document.createElement('textarea'); ta.value=old[i]||''; ta.setAttribute('aria-label','回答'+(i+1)); ta._w=w; ta._warn=warn;
+        ta.addEventListener('input',function(){ ta.classList.remove('bad'); w.classList.remove('bad'); warn.hidden=true; });
+        tas.push(ta); w.appendChild(ta); d.appendChild(w);
+      });
+      var send=document.createElement('button'); send.type='button'; send.className='lc-go'; send.textContent='書き直して保存する'; d.appendChild(send);
+      var back=document.createElement('button'); back.type='button'; back.className='lc-go'; back.textContent='書き直さずに戻る'; back.style.cssText='margin-top:10px;background:#F0EDF9;color:#5B4BA8'; d.appendChild(back);
+      var msg=document.createElement('div'); msg.className='lc-msg'; d.appendChild(msg);
+      back.addEventListener('click',function(){ showDone(); d.scrollIntoView({block:'start',behavior:'smooth'}); });
+      send.addEventListener('click',function(){
+        var bad=null, empty=0;
+        tas.forEach(function(ta){ var e=!ta.value.trim(); ta.classList.toggle('bad',e); ta._w.classList.toggle('bad',e); ta._warn.hidden=!e; if(e){ empty++; if(!bad) bad=ta; } });
+        if(bad){ msg.className='lc-msg err'; msg.textContent='未記入の質問が'+empty+'個あります。最初の未記入の所に戻ります。'; bad.scrollIntoView({block:'center',behavior:'smooth'}); return; }
+        var text=(pf.title?pf.title+'\n\n':'')+pf.qs.map(function(q,i){ return '【質問'+(i+1)+'】'+q+'\n【回答】'+tas[i].value.trim(); }).join('\n\n');
+        send.disabled=true; back.disabled=true; msg.className='lc-msg'; msg.textContent='保存しています…';
+        BAMX.save(day,'fbedit',text).then(function(j){
+          if(j && j.ok){ S.days=j.days; showDone(); var ok=document.createElement('p'); ok.className='lc-msg ok'; ok.textContent='✓ 書き直した内容を保存しました。'; d.insertBefore(ok,d.querySelector('.fdone')); d.scrollIntoView({block:'start',behavior:'smooth'}); }
+          else { msg.className='lc-msg err'; msg.textContent=(j&&j.error==='badkind')?'まだしくみが用意できていません（GASの更新待ちです）。':'保存できませんでした。電波のよい場所で、もう一度お試しください。'; send.disabled=false; back.disabled=false; }
+        }).catch(function(){ msg.className='lc-msg err'; msg.textContent='保存できませんでした。電波のよい場所で、もう一度お試しください。'; send.disabled=false; back.disabled=false; });
+      });
     }
     if(sub.fb){ showDone(); return d; }
     d.innerHTML='<h3>フィードバックフォームを記入する</h3><p class="lc-lead">上のフォームの内容を、ここに記入して提出します。</p>'
