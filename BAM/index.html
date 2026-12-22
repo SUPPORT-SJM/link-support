@@ -97,6 +97,15 @@
 </style>
 </head>
 <body>
+<!-- v1.2.268：右上の家のボタン（サポートサイトのトップに戻る） -->
+<div class="bamHomeRow"><a id="bamHome" href="../index.html" aria-label="サポートサイトに戻る"><span class="hi">🏠</span><span class="hl">サポートサイトに戻る</span></a></div>
+<style>
+  .bamHomeRow{max-width:560px;margin:0 auto 6px;display:flex;justify-content:flex-end}
+  #bamHome{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.95);border:2px solid #33517a;color:#33517a;text-decoration:none;
+    box-shadow:0 3px 10px rgba(0,0,0,.15);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif}
+  #bamHome .hi{font-size:18px;line-height:1}
+  #bamHome .hl{font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap}
+</style>
 <script>
 /* 合言葉の確認（クリエイターズ以上、またはBAMを1回でもクリアした方だけが見られるようにするためのもの） */
 (function(){
@@ -117,6 +126,7 @@
    +'<input id="gate-in" type="text" autocomplete="off" autocapitalize="off" style="width:100%;padding:12px;border-radius:10px;border:0;font-size:16px;color:#33517a" placeholder="カタカナで入力">'
    +'<div id="gate-ng" style="color:#ffd66b;font-size:13px;min-height:20px;margin:6px 0"></div>'
    +'<button id="gate-ok" style="width:100%;padding:12px;border:0;border-radius:22px;background:#fff;color:#33517a;font-size:15px;font-weight:700;cursor:pointer">開く</button>'
+   +'<a href="../index.html" style="display:block;text-align:center;margin-top:14px;color:#fff;font-size:13.5px;font-weight:700;text-decoration:none;opacity:.92">🏠 サポートサイトに戻る</a>'   /* v1.2.268：合言葉の画面から戻れるように */
    +'</div>';
   function go(){
     var v=document.getElementById('gate-in').value;
@@ -150,7 +160,7 @@
 </script>
 <div class="wrap">
   <h1>8日間でアポイントが簡単になる<br>ベストマニュアル</h1>
-  <p class="sub">上から順番に進めてください。途中でやめても、次に開いたとき続きから読めます。</p>
+  <p class="sub">上から順番に進めてください。</p><!-- v1.2.268：アーカイブでは読んだ記録を残さなくなったので「続きから読めます」を外しました -->
 
   <!-- ===== 前提説明。文面はここを直接書き換えてください ===== -->
   <details class="about fold" id="about">
