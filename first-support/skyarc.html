@@ -83,7 +83,14 @@ body{font-family:"Zen Kaku Gothic New",sans-serif;background:radial-gradient(ell
 <!-- BAM（ポップアップ・準備中。v1.2.259） -->
 <div class="sheet" id="popBam" hidden><div class="pop" role="dialog" aria-modal="true">
   <h2>📕 BAM</h2>
-  <div class="coming">🚧 準備中です</div>
+  <div class="coming" id="bamSoon">🚧 準備中です</div>
+  <!-- v1.2.267：クリエイターズ以上（クリエイターズ・アドバンス・系列代表・チーム代表・管理者）の方だけ、ここからBAMレクチャーへ -->
+  <div id="bamGo" hidden>
+    <p>🎉 ここから、2026年12月期のBAMと同じ内容のものが受けられます。✨</p>
+    <p>⭐ しっかりと、初日の0日目のルールを読んだ上で、それをやりきるという気持ちで受けてください。</p>
+    <p>🌟 その気持ちが、学びの質を上げ、あなたの夢に近づいていきます。🎊</p>
+    <a class="gob" href="../BAM/lecture/index.html">わかりました</a>
+  </div>
   <button type="button" class="closeb">← 戻る</button>
 </div></div>
 
@@ -125,6 +132,21 @@ document.querySelectorAll("a.back-btn").forEach(a=>a.addEventListener("click", e
 let popOpen = false;
 function closePops(){ document.querySelectorAll(".sheet").forEach(s=>s.hidden = true); popOpen = false; }
 document.querySelectorAll(".bub[data-pop]").forEach(b=>b.addEventListener("click", ()=>{ $("#" + b.dataset.pop).hidden = false; popOpen = true; }));
+/* v1.2.267：BAMの丸は、クリエイターズ以上の方には案内と「わかりました」（BAMレクチャーへ）、それ以外の方には「準備中です」 */
+function bamCrieUp(){
+  try{
+    const m = JSON.parse(localStorage.getItem("skyarc_member") || "null");
+    if(!m || !m.id) return false;
+    /* 管理者の方は、ふだんは表示の上で「管理者」が外れているので、本当の役職でも見ます（管理者モードで別の立場を試しているときは、その立場のとおり） */
+    const sd = window.skyDebug, dbg = sd && sd.get ? sd.get() : null;
+    if(dbg && dbg.mode === "admin") return true;
+    if(!dbg && sd && sd.realAdmin && sd.realAdmin()) return true;
+    return m.crie === true || m.crie === "true" || /管理者|アドバンス|系列代表|チーム代表/.test(String(m.role || ""));
+  }catch(e){ return false; }
+}
+function bamPaint(){ const up = bamCrieUp(); $("#bamGo").hidden = !up; $("#bamSoon").hidden = up; }
+bamPaint();
+document.querySelectorAll('.bub[data-pop="popBam"]').forEach(b=>b.addEventListener("click", bamPaint));
 /* v1.2.148：あなた専用ページから、ポップアップを直接開けるように（例：#popGodo） */
 (function(){ const h = location.hash.slice(1), el = h && document.getElementById(h); if(el && el.classList.contains("sheet")){ el.hidden = false; popOpen = true; } })();
 document.querySelectorAll(".sheet").forEach(s=>{
