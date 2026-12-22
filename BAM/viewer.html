@@ -333,9 +333,13 @@
 (function(){
   "use strict";
 
+  /* v1.2.264：アーカイブでは、どこまで読んだか・○の押し跡・動画を見たかを記録しません（このページを開いている間だけ覚えます）。
+     記録はレクチャーの方だけ。音のオン・オフの好みだけは端末に残します */
+  var MEM={};
+  function noKeep(k){ return /^bam-(progress|chk|vid)-/.test(k); }
   var store = {
-    get:function(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } },
-    set:function(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+    get:function(k,d){ if(noKeep(k)) return (k in MEM)?MEM[k]:d; try{ var v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } },
+    set:function(k,v){ if(noKeep(k)){ MEM[k]=v; return; } try{ localStorage.setItem(k,v); }catch(e){} }
   };
 
   var sigSeen={};

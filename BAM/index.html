@@ -242,7 +242,7 @@
     del:function(k){try{localStorage.removeItem(k);}catch(e){}}
   };
   var mount=document.getElementById('mount');
-  var ver=document.createElement('div'); ver.className='ver'; ver.textContent='Skyarc LINKサポートサイト　バージョン 20261217-25';
+  var ver=document.createElement('div'); ver.className='ver'; ver.textContent='Skyarc LINKサポートサイト　バージョン 20261222-1';
   if(window.BAM_TOP){ mount.appendChild(ver); return; }
   var mf=window.BAM_MANIFEST;
   var MON=window.BAM_MONTH||'';
@@ -309,7 +309,7 @@
   var ul=document.createElement('ul');
   mf.forEach(function(m){
     var ready = (m.ready !== false);
-    var read  = parseInt(store.get('bam-progress-'+KP+m.day,'0'),10)||0;
+    var read  = 0;   /* v1.2.264：アーカイブでは読んだ記録を残さないので、既読・未読は出しません */
     var li=document.createElement('li');
     var a=document.createElement(ready ? 'a' : 'div');
     a.className='card'+(ready&&read>0?' done':'')+(ready?'':' soon');
@@ -319,7 +319,7 @@
     a.innerHTML='<div class="num">'+m.day+'</div>'
       +'<div class="body"><div class="ttl"></div>'
       +'<div class="state">'
-      + (!ready ? '準備中' : (m.href ? '' : (read>0 ? read+'件まで読了' : '未読')))
+      + (!ready ? '準備中' : '')
       +'</div></div>';
     a.querySelector('.ttl').textContent=m.title||('Day '+m.day);
     li.appendChild(a);ul.appendChild(li);
@@ -328,24 +328,7 @@
   var cr2=crumbs(); if(cr2){ cr2.style.marginTop='14px'; mount.appendChild(cr2); }
   if(cr1){ setTimeout(function(){ try{ var y=cr1.getBoundingClientRect().top+window.pageYOffset-64; window.scrollTo(0,Math.max(0,y)); }catch(e){} },80); }
 
-  var btn=document.createElement('button');
-  btn.className='reset';btn.textContent='読んだ記録をリセット';
-  btn.onclick=function(){
-    // どこまでタップしたか・チェック・動画の視聴記録を、まとめて消す
-    try{
-      Object.keys(localStorage)
-        .filter(function(k){
-          return k.indexOf('bam-progress-')===0
-              || k.indexOf('bam-chk-')===0
-              || k.indexOf('bam-vid-')===0;
-        })
-        .forEach(function(k){ localStorage.removeItem(k); });
-    }catch(e){
-      mf.forEach(function(m){store.del('bam-progress-'+m.day);});
-    }
-    location.reload();
-  };
-  mount.appendChild(btn);
+  /* v1.2.264：「読んだ記録をリセット」ボタンは取りました（アーカイブでは記録しない。レクチャーの記録まで消してしまうため） */
   mount.appendChild(ver);
 })();
 </script>
