@@ -10,7 +10,7 @@
 <script src="../../tips.js"></script>
 <script src="bam-tips.js?v=20261221-1"></script>
 <script src="../../login.js"></script>
-<script src="bam-core.js?v=20261221-1"></script>
+<script src="bam-core.js?v=20261222-1"></script>
 <link rel="stylesheet" href="../../beta.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -76,7 +76,7 @@
 
   <div id="mount"></div>
 </div>
-<script>window.BAM_V='20261221-26';</script>
+<script>window.BAM_V='20261221-27';</script>
 <script>document.write('<script src="../data/2026-12/manifest.js?v='+window.BAM_V+'"><\/script>');</script>
 <script>
 (function(){
@@ -100,7 +100,7 @@
       li.appendChild(a); ul.appendChild(li);
     });
     mount.appendChild(ul);
-    if(S.days[9]&&S.days[9].fb){ var en=document.createElement('a'); en.className='card done'; en.href='ending.html?v='+window.BAM_V; en.style.marginTop='12px'; en.innerHTML='<div class="num">🎬</div><div class="body"><div class="ttl">エンディング</div><div class="state">8日間、最後まで進んだ方へ（音が出ます）</div></div>'; mount.appendChild(en);
+    if(BAMX.cleared(S)){ var en=document.createElement('a'); en.className='card done'; en.href='ending.html?v='+window.BAM_V; en.style.marginTop='12px'; en.innerHTML='<div class="num">🎬</div><div class="body"><div class="ttl">エンディング</div><div class="state">8日間、最後まで進んだ方へ（音が出ます）</div></div>'; mount.appendChild(en);
       /* 20261221-19：エンディングまで進んだ方は、ここからBAMアーカイブ（BAMのトップ）へ、合言葉なしで進めます */
       try{ localStorage.setItem('bam-gate-ok-v1','1'); }catch(e){}
       var ar=document.createElement('a'); ar.className='card done'; ar.href='../index.html'; ar.style.marginTop='12px'; ar.innerHTML='<div class="num">📚</div><div class="body"><div class="ttl">BAMアーカイブ</div><div class="state">9月期〜12月期・過去のレクチャー・トライアル情報・受賞者の感想など</div></div>'; mount.appendChild(ar); }

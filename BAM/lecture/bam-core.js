@@ -107,5 +107,12 @@
       return j;
     }, function (e) { if (!quiet) waitDone(); throw e; });
   }
-  window.BAMX = { who: who, me: me, call: call, unlocked: unlocked, boot: boot, save: save };
+  /* v1.2.263：BAMをクリアしたか（進捗の表の「BAMクリアの印」に何か書いてある、または1〜9日目のフィードバックが全部提出ずみ） */
+  function cleared(S) {
+    var d = S && S.days; if (!d) return false;
+    if (d.clear && String(d.clear).trim()) return true;
+    for (var i = 1; i <= 9; i++) { if (!(d[i] && d[i].fb)) return false; }
+    return true;
+  }
+  window.BAMX = { who: who, me: me, call: call, unlocked: unlocked, boot: boot, save: save, cleared: cleared };
 })();

@@ -129,6 +129,23 @@
     document.getElementById('gate-in').addEventListener('keydown',function(e){ if(e.key==='Enter') go(); });
   }
   if(document.body) mount(); else document.addEventListener('DOMContentLoaded',mount);
+  /* v1.2.263：ログイン中で、BAMクリアの方（クリアの印あり、または1〜9日目のフィードバック提出ずみ）は、合言葉なしで開きます */
+  try{
+    var m=JSON.parse(localStorage.getItem('skyarc_member')||'null');
+    if(m&&m.id&&m.pin&&window.fetch){
+      var sc=document.createElement('script'); sc.src='../config.js';
+      sc.onload=function(){
+        if(!window.SKY_GAS_URL) return;
+        fetch(window.SKY_GAS_URL+'?'+new URLSearchParams({id:m.id,pin:m.pin,action:'bamGet'}).toString()).then(function(r){return r.json();}).then(function(j){
+          var d=j&&j.ok&&j.days; if(!d) return;
+          var c=!!(d.clear&&String(d.clear).trim());
+          if(!c){ c=true; for(var i=1;i<=9;i++){ if(!(d[i]&&d[i].fb)){ c=false; break; } } }
+          if(c){ try{ localStorage.setItem(K,'1'); }catch(e){} g.remove(); document.documentElement.style.overflow=''; }
+        }).catch(function(){});
+      };
+      document.head.appendChild(sc);
+    }
+  }catch(e){}
 })();
 </script>
 <div class="wrap">
