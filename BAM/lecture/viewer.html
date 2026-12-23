@@ -10,7 +10,7 @@
 <script src="../../tips.js"></script>
 <script src="bam-tips.js?v=20261221-1"></script>
 <script src="../../login.js"></script>
-<script src="bam-core.js?v=20261222-1"></script>
+<script src="bam-core.js?v=20261223-1"></script>
 <style>
   :root{ --bg:#7494C0; --bubble:#fff; --text:#333; --bar:#4d6a94; }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -405,7 +405,8 @@ window.__bamMain=function(S){
   /* 月ごとの切り替え。9月期は月なし（これまでの記録・URLをそのまま使う） */
   var MON = '';
   var MQ  = MON ? '&m=' + MON : '';
-  var KD  = 'lecture-' + dayNum;
+  var ADM = BAMX.admin();   /* v1.2.269：管理者モードの「すべて見る」（見るだけ。○や読んだ位置は、ふだんとは別の置き場所に残します） */
+  var KD  = (ADM ? 'lecture-adm-' : 'lecture-') + dayNum;
   var TOC = 'index.html';
   var tocA = document.querySelector('#bar a'); if(tocA) tocA.href = TOC;
   var tocBtn = document.getElementById('toc-btn'); if(tocBtn) tocBtn.href = TOC;
@@ -442,6 +443,7 @@ window.__bamMain=function(S){
     return (c.length||p>1) ? JSON.stringify({p:p,c:c}) : '';
   }
   (function restorePart(){
+    if(ADM) return;
     var sv=(S.days[DN]||{}).part; if(!sv) return;
     try{
       var o=JSON.parse(sv);
@@ -450,8 +452,8 @@ window.__bamMain=function(S){
     }catch(e){}
   })();
   var partSaved=partNow();   /* 開いた時点の状態（ここから変わったときだけ、保存しますか？と聞く） */
-  function dayDone(){ return DN===0 ? !!S.days[0].ack : !!S.days[DN].fb; }
-  function needAsk(){ return !dayDone() && partNow()!==partSaved && partNow()!==''; }
+  function dayDone(){ return DN===0 ? !!(S.days[0]||{}).ack : !!(S.days[DN]||{}).fb; }
+  function needAsk(){ return !ADM && !dayDone() && partNow()!==partSaved && partNow()!==''; }
   function askSave(go){
     var ov=document.createElement('div');
     ov.style.cssText='position:fixed;inset:0;z-index:99990;background:rgba(42,36,56,.6);display:flex;align-items:center;justify-content:center;padding:22px';
@@ -667,12 +669,12 @@ window.__bamMain=function(S){
   function reactChanged(){
     for(var k=0;k<refreshers.length;k++){ try{ refreshers[k](); }catch(e){} }
     var rc=reactCount();
-    if(DN>=1 && rc.ok && !S.days[DN].read && !reactChanged.saving){
+    if(!ADM && DN>=1 && rc.ok && !(S.days[DN]||{}).read && !reactChanged.saving){
       reactChanged.saving=true;
       BAMX.save(DN,'read','',true).then(function(j){ reactChanged.saving=false; if(j&&j.ok) S.days=j.days; }).catch(function(){ reactChanged.saving=false; });
     }
   }
-  function canNext(){ return DN===0 ? !!S.days[0].ack : !!S.days[DN].fb; }
+  function canNext(){ return ADM || (DN===0 ? !!(S.days[0]||{}).ack : !!(S.days[DN]||{}).fb); }
   function unlockNext(){ if(hasNext && idx>=nodes.length && canNext()) nextBtn.classList.remove('hide'); }
   /* ○を押し忘れているログがあれば、そこまで画面を戻して、ログを左右にゆらして知らせる（全部押してあれば true） */
   function goBack(msgEl){
@@ -694,14 +696,19 @@ window.__bamMain=function(S){
     el.textContent= rc.ok ? '✓ すべてのリアクションボタン（○）を押しました' : 'リアクションボタン（各ログの右の○）を、すべて押してください：'+rc.on+' / '+rc.n;
   }
 
+  /* v1.2.269：管理者モードの「すべて見る」で、まだ記録していない日のお知らせ（記録の操作は出しません） */
+  function admNote(){ var p=document.createElement('p'); p.className='lc-msg'; p.style.cssText='background:#FFF3E0;border:1px solid #FFCC80;border-radius:12px;padding:10px 12px;color:#8A4B00;line-height:1.7;text-align:left';
+    p.textContent='🛠 管理者モード（すべて見る）で見ています。この画面からは、スプレッドシートに記録しません。ご自身の記録として進めるときは、管理者モードをオフにしてください。'; return p; }
   function buildRules(){
     var d=document.createElement('div'); d.className='lcard';
-    var ack=S.days[0].ack;
+    var ack=(S.days[0]||{}).ack;
     var h='<h3>BAMの10のルール</h3><p class="lc-lead">改めて、10個のルールを確認してください。守れますか？</p><ol class="rules">';
     RULES.forEach(function(r,i){ h+='<li><b>'+(i+1)+'　'+r[0]+'</b><span class="rt"></span></li>'; });
     h+='</ol>';
     if(ack){
       h+='<p class="lc-msg ok">✓ 了承済みです（'+ack+'）。1日目が開放されています。</p><a class="lc-link" href="index.html">≡ 目次に戻る</a>';
+    } else if(ADM){
+      h+='<div id="lcAdm"></div><a class="lc-link" href="viewer.html?day=1">1日目へ進む →</a><a class="lc-link" href="index.html">≡ 目次に戻る</a>';
     } else {
       h+='<div class="lc-prog" id="lcProg"></div>'
         +'<label class="lc-ck"><input type="checkbox" id="lcAgree"><span>10個のルールを読みました。分かりました。約束を守ります。</span></label>'
@@ -714,6 +721,7 @@ window.__bamMain=function(S){
     warn.style.cssText='display:block;margin-top:4px;color:#D32F2F;font-weight:700;font-size:13.5px';
     warn.textContent='（このページのリアクションボタン○を、すべて押していないと、次の日へ進めません）';
     r9.appendChild(warn);
+    if(!ack && ADM){ d.querySelector('#lcAdm').appendChild(admNote()); return d; }
     if(!ack){
       var prog=d.querySelector('#lcProg'), ag=d.querySelector('#lcAgree'), go=d.querySelector('#lcGo'), msg=d.querySelector('#lcMsg');
       var upd=function(){ progText(prog); };
@@ -734,15 +742,16 @@ window.__bamMain=function(S){
 
   function buildForm(day,pf){
     var d=document.createElement('div'); d.className='lcard';
-    var sub=S.days[day];
+    var sub=S.days[day]||{};
     var DKEY='bam-fbdraft-lecture-'+((BAMX.me()||{}).id||'x')+'-'+day;
     function showDone(){
       var s=S.days[day];
       d.innerHTML='<h3>フィードバックフォーム</h3><p class="lc-msg ok">✓ 提出済みです（'+s.fb+'）。</p><div class="fdone"></div>'
         +(day<9?'<a class="lc-link" href="viewer.html?day='+(day+1)+'">'+(day+1)+'日目へ進む →</a>':'<p class="lc-msg ok">これで全日程が完了です。</p><a class="lc-link" href="ending.html?v='+window.BAM_DATA_V+'">🎬 エンディングを見る</a>')
         +'<a class="lc-link" href="index.html">≡ 目次に戻る</a>'
-        +'<button type="button" class="lc-go lc-edit" style="margin-top:12px">✏️ フィードバックを書き直す</button>';
+        +(ADM?'':'<button type="button" class="lc-go lc-edit" style="margin-top:12px">✏️ フィードバックを書き直す</button>');
       d.querySelector('.fdone').textContent=s.text||'';
+      if(ADM){ d.appendChild(admNote()); return; }
       d.querySelector('.lc-edit').addEventListener('click',showEdit);
     }
     /* v1.2.262：提出済みのフィードバックを書き直す（書き直さなければ、今の答えのまま残ります。提出日は変わりません） */
@@ -784,6 +793,16 @@ window.__bamMain=function(S){
       });
     }
     if(sub.fb){ showDone(); return d; }
+    if(ADM){
+      /* 管理者モードの「すべて見る」：フォームの質問だけ見せて、提出の操作は出しません */
+      d.innerHTML='<h3>フィードバックフォーム（質問の内容）</h3><ol class="rules" style="text-align:left"></ol>'
+        +(day<9?'<a class="lc-link" href="viewer.html?day='+(day+1)+'">'+(day+1)+'日目へ進む →</a>':'')
+        +'<a class="lc-link" href="index.html">≡ 目次に戻る</a>';
+      var ol=d.querySelector('ol');
+      pf.qs.forEach(function(q){ var li=document.createElement('li'); li.textContent=q; ol.appendChild(li); });
+      d.insertBefore(admNote(), d.querySelector('.lc-link'));
+      return d;
+    }
     d.innerHTML='<h3>フィードバックフォームを記入する</h3><p class="lc-lead">上のフォームの内容を、ここに記入して提出します。</p>'
       +'<div class="lc-prog" id="fbProg"></div><button type="button" class="lc-go" id="fbOpen">フォームを開く</button><div class="lc-msg" id="fbOpenMsg"></div><div id="fbBody" hidden></div>';
     var prog=d.querySelector('#fbProg'), open=d.querySelector('#fbOpen'), body=d.querySelector('#fbBody');

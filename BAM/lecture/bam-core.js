@@ -17,9 +17,19 @@
                  : fetch(u + "?" + new URLSearchParams(body).toString());
     return p.then(function (r) { return r.json(); });
   }
-  /* day日目を開けるか（0日目はいつでも／1日目は0日目の了承後／2日目以降は前の日のフィードバック提出後） */
+  /* v1.2.269：管理者モードで「管理者としてすべて見る」にしているか（本当に管理者の方だけ）
+     このときは全日程を開き、見るだけにします（了承・フィードバック・読み終わり・途中の進捗は、スプレッドシートに書きません） */
+  function admin() {
+    try {
+      var sd = window.skyDebug, d = sd && sd.get && sd.get();
+      return !!(d && d.mode === "admin" && sd.realAdmin && sd.realAdmin());
+    } catch (e) { return false; }
+  }
+  /* day日目を開けるか（0日目はいつでも／1日目は0日目の了承後／2日目以降は前の日のフィードバック提出後）
+     管理者モードの「すべて見る」のときは、どの日も開きます */
   function unlocked(S, d) {
     if (d === 0) return true;
+    if (admin()) return true;
     if (d === 1) return !!(S.days[0] && S.days[0].ack);
     return !!(S.days[d - 1] && S.days[d - 1].fb);
   }
@@ -114,5 +124,5 @@
     for (var i = 1; i <= 9; i++) { if (!(d[i] && d[i].fb)) return false; }
     return true;
   }
-  window.BAMX = { who: who, me: me, call: call, unlocked: unlocked, boot: boot, save: save, cleared: cleared };
+  window.BAMX = { who: who, me: me, call: call, unlocked: unlocked, admin: admin, boot: boot, save: save, cleared: cleared };
 })();

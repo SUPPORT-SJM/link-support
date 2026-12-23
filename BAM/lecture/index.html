@@ -10,7 +10,7 @@
 <script src="../../tips.js"></script>
 <script src="bam-tips.js?v=20261221-1"></script>
 <script src="../../login.js"></script>
-<script src="bam-core.js?v=20261222-1"></script>
+<script src="bam-core.js?v=20261223-1"></script>
 <link rel="stylesheet" href="../../beta.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -85,6 +85,8 @@
   BAMX.who(document.getElementById('bamWhoHost'));
   BAMX.boot(mount,function(S){
     var ul=document.createElement('ul'), hidden=0;
+    /* v1.2.269：管理者モードの「すべて見る」のときは、全日程を開いて、見るだけにします */
+    if(BAMX.admin()){ var an=document.createElement('p'); an.className='sub'; an.style.cssText='margin:0 0 12px;padding:10px 12px;background:#FFF3E0;border:1px solid #FFCC80;border-radius:12px;color:#8A4B00;line-height:1.7'; an.textContent='🛠 管理者モード（すべて見る）：全日程を開いています。見るだけで、了承・フィードバック・読んだ記録はスプレッドシートに書きません。'; mount.appendChild(an); }
     mf.forEach(function(m){
       if(!BAMX.unlocked(S,m.day)){ hidden++; return; }
       var d=S.days[m.day]||{}, st, done=false;
