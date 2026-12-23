@@ -796,7 +796,7 @@ window.__bamMain=function(S){
     if(ADM){
       /* 管理者モードの「すべて見る」：フォームの質問だけ見せて、提出の操作は出しません */
       d.innerHTML='<h3>フィードバックフォーム（質問の内容）</h3><ol class="rules" style="text-align:left"></ol>'
-        +(day<9?'<a class="lc-link" href="viewer.html?day='+(day+1)+'">'+(day+1)+'日目へ進む →</a>':'')
+        +(day<9?'<a class="lc-link" href="viewer.html?day='+(day+1)+'">'+(day+1)+'日目へ進む →</a>':'<a class="lc-link" href="ending.html?v='+window.BAM_DATA_V+'">🎬 エンディングを見る</a>')
         +'<a class="lc-link" href="index.html">≡ 目次に戻る</a>';
       var ol=d.querySelector('ol');
       pf.qs.forEach(function(q){ var li=document.createElement('li'); li.textContent=q; ol.appendChild(li); });

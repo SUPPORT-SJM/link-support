@@ -76,7 +76,7 @@
 
   <div id="mount"></div>
 </div>
-<script>window.BAM_V='20261221-27';</script>
+<script>window.BAM_V='20261224-1';</script>
 <script>document.write('<script src="../data/2026-12/manifest.js?v='+window.BAM_V+'"><\/script>');</script>
 <script>
 (function(){
@@ -102,6 +102,8 @@
       li.appendChild(a); ul.appendChild(li);
     });
     mount.appendChild(ul);
+    /* v1.2.270：管理者モードの「すべて見る」で、まだクリアしていないときは、エンディングだけ出します（アーカイブの合言葉の印は付けません） */
+    if(BAMX.admin() && !BAMX.cleared(S)){ var ea=document.createElement('a'); ea.className='card'; ea.href='ending.html?v='+window.BAM_V; ea.style.marginTop='12px'; ea.innerHTML='<div class="num">🎬</div><div class="body"><div class="ttl">エンディング</div><div class="state">管理者モードで見ています（音が出ます）</div></div>'; mount.appendChild(ea); }
     if(BAMX.cleared(S)){ var en=document.createElement('a'); en.className='card done'; en.href='ending.html?v='+window.BAM_V; en.style.marginTop='12px'; en.innerHTML='<div class="num">🎬</div><div class="body"><div class="ttl">エンディング</div><div class="state">8日間、最後まで進んだ方へ（音が出ます）</div></div>'; mount.appendChild(en);
       /* 20261221-19：エンディングまで進んだ方は、ここからBAMアーカイブ（BAMのトップ）へ、合言葉なしで進めます */
       try{ localStorage.setItem('bam-gate-ok-v1','1'); }catch(e){}

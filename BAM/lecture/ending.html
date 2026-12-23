@@ -11,7 +11,7 @@
 <script src="../../tips.js"></script>
 <script src="bam-tips.js?v=20261221-1"></script>
 <script src="../../login.js"></script>
-<script src="bam-core.js?v=20261222-1"></script>
+<script src="bam-core.js?v=20261223-1"></script>
 <script src="ending-data.js?v=20261221-1"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -195,6 +195,7 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;-webkit-user-se
   if(!BAMX.me()){ deny('エンディングを見るには、ログインが必要です。'); return; }
   BAMX.boot(host,function(S){
     var me=BAMX.me(); if(me&&me.name) name=me.name;
+    if(BAMX.admin && BAMX.admin()) return;   /* v1.2.270：管理者モードの「すべて見る」のときは見られます（見るだけ。アーカイブの合言葉の印も付けません） */
     if(!BAMX.cleared(S)) deny('エンディングは、9日目のフィードバックを提出すると見られます。');
     else { try{ localStorage.setItem('bam-gate-ok-v1','1'); }catch(e){} }   /* 20261221-19：完走した方は、BAMアーカイブを合言葉なしで開けます */
   });
