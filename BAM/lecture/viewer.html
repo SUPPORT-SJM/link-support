@@ -12,6 +12,7 @@
 <script src="../../login.js"></script>
 <script src="bam-pass.js?v=20270101-2"></script>
 <script src="bam-core.js?v=20270101-2"></script>
+<script src="bam-dates.js?v=20270102-1"></script>
 <style>
   :root{ --bg:#7494C0; --bubble:#fff; --text:#333; --bar:#4d6a94; }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -293,6 +294,9 @@
   .lcard .lc-msg.err{color:#C62828;font-weight:700}
   .lcard .lc-msg.ok{color:#2E7D32;font-weight:700}
   .lcard .fq{margin:0 0 14px}
+  /* 日付の注意書き（※） */
+  .dnote{display:block;margin:5px 0 7px;padding:6px 10px;background:#FFF8E1;border-left:3px solid #E8B93C;border-radius:6px;font-size:13px;line-height:1.6;font-weight:500;color:#6B4E00;text-align:left}
+  .date-header .topnote{display:table;margin:10px auto 0;padding:7px 14px;background:#FFF8E1;border:1px solid #F0DDA0;border-radius:12px;font-size:13px;line-height:1.6;font-weight:500;color:#6B4E00;white-space:pre-line}
   .lcard .fq-warn{color:#d32f2f;font-weight:700;font-size:13px;margin:0 0 4px}
   .lcard .fq.bad .fq-t{color:#d32f2f}
   .lcard .fq-t{white-space:pre-wrap;font-size:14px;line-height:1.7;margin:0 0 6px;font-weight:700}
@@ -492,7 +496,8 @@ window.__bamMain=function(S){
     askSave(function(){ location.href=a.href; });
   },true);
   window.addEventListener('beforeunload',function(e){ if(needAsk()){ e.preventDefault(); e.returnValue=''; } });
-  if(data) data = lectureTransform(data, DN);
+  /* v1.2.294：古い日付の注意書き（※）と、3日目・9日目の質問の日付の自動の書きかえ（決まりは bam-dates.js） */
+  if(data) data = lectureTransform(BAMD.apply(data, DN, (S.days[DN]||{}).fb, plainText), DN);
 
   var chat=document.getElementById('chat'), guide=document.getElementById('tap-guide'),
       allBtn=document.getElementById('all-btn'), nextBtn=document.getElementById('next-btn'),
@@ -554,6 +559,7 @@ window.__bamMain=function(S){
   head.className='date-header';
   head.innerHTML='<span></span>';
   head.firstChild.textContent = data.title || '';
+  var topn=document.createElement('div'); topn.className='topnote'; topn.textContent=BAMD.top; head.appendChild(topn);
   chat.appendChild(head);
 
   var _ms=(data.messages||[]).slice(), _l=_ms[_ms.length-1];
@@ -666,6 +672,8 @@ window.__bamMain=function(S){
       out.forEach(function(x){ if(x.type==='text' && /フィードバックフォーム/.test(plainText(x.text)) && /^\s*\d{4}\.\d+\/\d+/.test(plainText(x.text))) f=x; });
       var pf=f?parseForm(f.text):{title:'',qs:[]};
       if(!pf.qs.length) pf.qs=['フィードバックを書いてください'];
+      pf.dn=d.form||null; pf.di=-1;   /* 日付が自動で変わった、最初の質問の番号 */
+      if(pf.dn) pf.qs.forEach(function(q,i){ if(pf.di<0 && q.indexOf(pf.dn.key)>=0) pf.di=i; });
       out.push({type:'lcard',text:'',build:function(){ return buildForm(dayN,pf); }});
     }
     return res;
@@ -767,6 +775,15 @@ window.__bamMain=function(S){
       if(ADM){ d.appendChild(admNote()); return; }
       d.querySelector('.lc-edit').addEventListener('click',showEdit);
     }
+    function dnote(t){ var p=document.createElement('div'); p.className='dnote'; p.textContent=t; return p; }
+    /* 書き直すときは、提出したときの質問の文をそのまま使う（月が変わっても、質問が途中で変わらないように） */
+    function oldQs(t){
+      t=String(t||'');
+      return pf.qs.map(function(q,i){
+        var h='【質問'+(i+1)+'】', p=t.indexOf(h); if(p<0) return q;
+        var r=t.indexOf('\n【回答】',p); return r<0 ? q : (t.slice(p+h.length,r).trim()||q);
+      });
+    }
     /* v1.2.262：提出済みのフィードバックを書き直す（書き直さなければ、今の答えのまま残ります。提出日は変わりません） */
     function oldAnswers(t){
       var a=[]; t=String(t||'');
@@ -778,11 +795,12 @@ window.__bamMain=function(S){
       return a;
     }
     function showEdit(){
-      var s=S.days[day], old=oldAnswers(s.text);
+      var s=S.days[day], old=oldAnswers(s.text), qs=oldQs(s.text);
       d.innerHTML='<h3>フィードバックを書き直す</h3><p class="lc-lead">前の答えが入っています。直したいところだけ書き直して「書き直して保存する」を押してください。やめるときは「書き直さずに戻る」を押すと、前の答えのまま残ります。</p>';
       var tas=[];
-      pf.qs.forEach(function(q,i){
+      qs.forEach(function(q,i){
         var w=document.createElement('div'); w.className='fq';
+        if(i===pf.di && q===pf.qs[i]) w.appendChild(dnote(pf.dn.note));
         var t=document.createElement('div'); t.className='fq-t'; t.textContent=q; w.appendChild(t);
         var warn=document.createElement('div'); warn.className='fq-warn'; warn.hidden=true; warn.textContent='※ ここを記入してください'; w.appendChild(warn);
         var ta=document.createElement('textarea'); ta.value=old[i]||''; ta.setAttribute('aria-label','回答'+(i+1)); ta._w=w; ta._warn=warn;
@@ -798,7 +816,7 @@ window.__bamMain=function(S){
         var bad=null, empty=0;
         tas.forEach(function(ta){ var e=!ta.value.trim(); ta.classList.toggle('bad',e); ta._w.classList.toggle('bad',e); ta._warn.hidden=!e; if(e){ empty++; if(!bad) bad=ta; } });
         if(bad){ msg.className='lc-msg err'; msg.textContent='未記入の質問が'+empty+'個あります。最初の未記入の所に戻ります。'; bad.scrollIntoView({block:'center',behavior:'smooth'}); return; }
-        var text=(pf.title?pf.title+'\n\n':'')+pf.qs.map(function(q,i){ return '【質問'+(i+1)+'】'+q+'\n【回答】'+tas[i].value.trim(); }).join('\n\n');
+        var text=(pf.title?pf.title+'\n\n':'')+qs.map(function(q,i){ return '【質問'+(i+1)+'】'+q+'\n【回答】'+tas[i].value.trim(); }).join('\n\n');
         send.disabled=true; back.disabled=true; msg.className='lc-msg'; msg.textContent='保存しています…';
         BAMX.save(day,'fbedit',text).then(function(j){
           if(j && j.ok){ S.days=j.days; showDone(); var ok=document.createElement('p'); ok.className='lc-msg ok'; ok.textContent='✓ 書き直した内容を保存しました。'; d.insertBefore(ok,d.querySelector('.fdone')); d.scrollIntoView({block:'start',behavior:'smooth'}); }
@@ -822,12 +840,16 @@ window.__bamMain=function(S){
     var prog=d.querySelector('#fbProg'), open=d.querySelector('#fbOpen'), body=d.querySelector('#fbBody');
     var draft=[]; try{ draft=JSON.parse(localStorage.getItem(DKEY)||'[]'); }catch(e){}
     var tas=[];
+    /* 下書きを書いた月と、いまの月がちがうときは、見直しのお知らせを出す */
+    var YKEY=DKEY+'-ym', dym=''; try{ dym=localStorage.getItem(YKEY)||''; }catch(e){}
+    var oldDraft=pf.dn && dym && dym!==pf.dn.ym && draft.slice(pf.di).some(function(x){ return String(x||'').trim(); });
     pf.qs.forEach(function(q,i){
       var w=document.createElement('div'); w.className='fq';
+      if(i===pf.di) w.appendChild(dnote(pf.dn.note+(oldDraft?'前に書いた下書きは'+dym+'のときのものなので、見直してください。':'')));
       var t=document.createElement('div'); t.className='fq-t'; t.textContent=q; w.appendChild(t);
       var ta=document.createElement('textarea'); ta.value=draft[i]||''; ta.setAttribute('aria-label','回答'+(i+1));
       var warn=document.createElement('div'); warn.className='fq-warn'; warn.hidden=true; warn.textContent='※ ここを記入してください'; w.appendChild(warn); ta._w=w; ta._warn=warn;
-      ta.addEventListener('input',function(){ ta.classList.remove('bad'); w.classList.remove('bad'); warn.hidden=true; try{ localStorage.setItem(DKEY,JSON.stringify(tas.map(function(x){return x.value;}))); }catch(e){} });
+      ta.addEventListener('input',function(){ ta.classList.remove('bad'); w.classList.remove('bad'); warn.hidden=true; try{ localStorage.setItem(DKEY,JSON.stringify(tas.map(function(x){return x.value;}))); if(pf.dn) localStorage.setItem(YKEY,pf.dn.ym); }catch(e){} });
       tas.push(ta); w.appendChild(ta); body.appendChild(w);
     });
     var ck=document.createElement('label'); ck.className='lc-ck'; ck.innerHTML='<input type="checkbox"><span>すべての項目を記入しました。</span>'; body.appendChild(ck);
@@ -846,7 +868,7 @@ window.__bamMain=function(S){
       var text=(pf.title?pf.title+'\n\n':'')+pf.qs.map(function(q,i){ return '【質問'+(i+1)+'】'+q+'\n【回答】'+tas[i].value.trim(); }).join('\n\n');
       send.disabled=true; msg.className='lc-msg'; msg.textContent='提出しています…';
       BAMX.save(day,'fb',text).then(function(j){
-        if(j && j.ok){ S.days=j.days; try{ localStorage.removeItem(DKEY); }catch(e){} showDone(); unlockNext(); }
+        if(j && j.ok){ S.days=j.days; try{ localStorage.removeItem(DKEY); localStorage.removeItem(YKEY); }catch(e){} showDone(); unlockNext(); }
         else { msg.className='lc-msg err'; msg.textContent=(j&&j.error==='locked')?'前の日のフィードバックがまだ提出されていません。':'提出できませんでした。電波のよい場所で、もう一度お試しください。'; send.disabled=false; }
       }).catch(function(){ msg.className='lc-msg err'; msg.textContent='提出できませんでした。電波のよい場所で、もう一度お試しください。'; send.disabled=false; });
     });
@@ -1112,6 +1134,7 @@ window.__bamMain=function(S){
         return '<span class="dR dR-'+esc(n.a[0]||'mark')+'"'+(rc?' style="--c:'+rc+'"':'')+'>'+esc(lab)+'</span>';
       }
       if(n.k==='g'){ var k2=parseInt(n.a[0]||'1',10)||1, o=''; for(var q=0;q<k2;q++) o+='<br>'; return o; }
+      if(n.k==='n') return '<span class="dnote">'+decoHtml(n.kids)+'</span>';   /* 日付の注意書き（bam-dates.js） */
       if(n.k==='s') return '<span class="dS dS-'+esc(n.a[0]||'dots')+'"></span>';
       return '';
     }).join('');
