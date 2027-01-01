@@ -22,7 +22,7 @@
      ・上のカード：系列でしぼる／メンバーを探す（名前 →「この人ですか？」→ その方の感想と、その方が書いた返事だけが、書いた順に並ぶ。v1.2.288）／キーワード検索（感想と返事の中の言葉）。並べ替えはありません（v1.2.287）。
      ・人の見分けは会員ごとの鍵で行います。会員番号は、画面にもデータにも出しません。
       人数・件数・だれが応援したかは出しません
-     ・1日目を始めると「🌈お名前/系列 が参加しました」が流れに入ります（v1.2.277）
+     ・このページを開くか、1日目を始めると、先のほうで1人1回だけ「🌈お名前/系列 が参加しました」が流れに入ります（v1.2.292。応援に来た方も出ます）
      ・お名前の出し方は、オープンチャットの名前づくり（nickname.js）と同じ決まりです（🌈お名前/Skyarc＋系列）
      ・only が付いた感想・参加は、ご本人のログインの時だけGASが返す、仮の表示です
      ・絵文字は、1つの投稿に1人1個だけ（顔の印 → 候補 → 吹き出しの下に付く。別の絵文字を選ぶと入れかわり、同じものを押すと外れる。v1.2.286）
@@ -239,11 +239,11 @@
     if(!v) return say('名前を入れてください。'); $('whoQ').blur(); say('探しています…');
     inTime(BAMX.call({ action:'bamWall', who:v })).then(function(j){
       if(my!==wreq) return; if(!j||!j.ok||!j.who) throw 0;
-      if(!j.who.length) return say('「'+v+'」さんは見つかりませんでした。名前の一部だけでも探せます。ここに出るのは、BAMレクチャーの1日目を始めた方です。');
+      if(!j.who.length) return say('「'+v+'」さんは見つかりませんでした。名前の一部だけでも探せます。ここに出るのは、「参加しました」が出た方です。');
       say(j.who.length>1?'この中の、どの人ですか？':'この人ですか？');
       j.who.forEach(function(p){
         var b=el('button'), t=el('span','',nick(p)+(p.mine?'（あなた）':'')), same=j.who.filter(function(x){ return nick(x)===nick(p); }).length>1; b.type='button';
-        if(same) t.appendChild(el('small','',(p.from?dayT(p.from)+'に開始':'')+(p.last?'・'+p.last+'日目まで提出':'')));
+        if(same) t.appendChild(el('small','',(p.from?dayT(p.from)+'に参加':'')+(p.last?'・'+p.last+'日目まで提出':'')));
         b.appendChild(ava(p.name)); b.appendChild(t); b.onclick=function(){ whoClose(); clear(); st.who=p; load(); }; h.appendChild(b);
       });
     }).catch(function(){ if(my===wreq) say('探せませんでした。電波のよい場所で、もう一度お試しください。'); });
@@ -395,10 +395,10 @@
   }
   function sepEl(s){ var d=el('div','sep'); d.appendChild(el('span','',s)); return d; }
   function itemEl(p){ var e=p.n?replyEl(p):p.d?postEl(p):joinEl(p); e._id=pid(p); return e; }
-  /* 参加のお知らせ（1日目を始めた方） */
+  /* 参加のお知らせ（このページを開いた方・1日目を始めた方。「1日目スタート」は、1日目から入った方だけ） */
   function joinEl(p){
     var d=el('div','join'), s=el('span','',nick(p)+' が参加しました');
-    s.appendChild(el('small','',p.at.slice(11,16)+'　1日目スタート')); d.appendChild(s); if(p.only){ d.appendChild(el('br')); d.appendChild(el('div','only',ONLY)); } return d;
+    s.appendChild(el('small','',p.at.slice(11,16)+(p.day1?'　1日目スタート':''))); d.appendChild(s); if(p.only){ d.appendChild(el('br')); d.appendChild(el('div','only',ONLY)); } return d;
   }
   function postEl(p){
     var w=el('article','post'+(p.mine?' mine':'')); w.appendChild(ava(p.name));
@@ -449,11 +449,13 @@
     var i=0; try{ i=+sessionStorage.getItem('bam-wait-tip')||0; sessionStorage.setItem('bam-wait-tip',(i+1)%TIPS.length); }catch(e){ i=Math.floor(Math.random()*TIPS.length); }
     $('waitTip').textContent='💡 '+TIPS[i%TIPS.length]; $('wait').hidden=false;
   }
+  /* 管理者モードの「すべて見る」や、ほかの権限の見え方を試しているときは、参加のお知らせを残しません */
+  function looking(){ var sd=window.skyDebug; return BAMX.admin()||!!(sd&&sd.get&&sd.get()); }
   /* more：さかのぼって足す／till：この投稿が入る所まで読んで、そこへ動く */
   function load(more,till){
     var my=++req, t0=Date.now(); more=more===true; $('list').classList.toggle('busy',!more); $('prev').disabled=true;
     if(!R){ if(typeof window.skyLoading==='function') window.skyLoading('みんなの感想を読み込んでいます',''); } else waitOn();
-    return BAMX.call({ action:'bamWall', kei:st.kei, w:st.q, k:st.who?st.who.k:'', off:more?items.length:0, till:till||'' }).then(function(j){
+    return BAMX.call({ action:'bamWall', kei:st.kei, w:st.q, k:st.who?st.who.k:'', off:more?items.length:0, till:till||'', enter:!R&&!looking()?1:'' }).then(function(j){
       if(typeof window.skyLoadingDone==='function') window.skyLoadingDone();
       if(my!==req) return;
       $('wait').hidden=true; $('prev').disabled=false; $('list').classList.remove('busy');
