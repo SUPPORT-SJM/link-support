@@ -12,7 +12,7 @@
 <script src="../../login.js"></script>
 <script src="../../nickname.js"></script>
 <script src="bam-pass.js?v=20270101-2"></script>
-<script src="bam-core.js?v=20270101-285"></script>
+<script src="bam-core.js?v=20270101-286"></script>
 <link rel="stylesheet" href="../../beta.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -23,8 +23,9 @@
      ・1日目を始めると「🌈お名前/系列 が参加しました」が流れに入ります（v1.2.277）
      ・お名前の出し方は、オープンチャットの名前づくり（nickname.js）と同じ決まりです（🌈お名前/Skyarc＋系列）
      ・only が付いた感想・参加は、ご本人のログインの時だけGASが返す、仮の表示です
-     ・マークは、だれでも押せます（顔の印 → 絵文字の候補 → 感想の下に付く）。ひとことは、BAMをクリアした方だけが書けます（自分の分は消せます）
-     ・参加・マーク・ひとことは、スプレッドシートの「BAM応援」タブに残ります
+     ・絵文字は、1つの投稿に1人1個だけ（顔の印 → 候補 → 吹き出しの下に付く。別の絵文字を選ぶと入れかわり、同じものを押すと外れる。v1.2.286）
+     ・返事は、矢印の印から、だれでも書けます。上に元の投稿の引用が入った新しい吹き出しとして、時刻の順に並びます（自分の分は消せます。v1.2.286）
+     ・参加・絵文字・返事は、スプレッドシートの「BAM応援」タブに残ります
      ・管理者モードの「すべて見る」のときは、見るだけです（応援は書き込みません） -->
 <style>
   :root{--ink:#2A2438;--sub:#6F6888;--deep:#6E5FB5;--btn:#5B4BA8;--mist:#F0EDF9;--line:#E4E0F0;
@@ -81,9 +82,11 @@
   .mine .line{flex-direction:row-reverse}
   .line .bub{flex:1;min-width:0}
   .side{flex:0 0 34px;text-align:center}
-  .face{display:flex;align-items:center;justify-content:center;width:34px;height:40px;padding:0;border:0;background:none;color:#A39CB8;cursor:pointer}
-  .face svg{width:22px;height:22px;display:block}
-  .face:hover,.face[aria-expanded=true]{color:var(--btn)}
+  .rebtn{height:34px!important}
+  .rebtn svg{width:20px!important;height:20px!important}
+  .face,.rebtn{display:flex;align-items:center;justify-content:center;width:34px;height:40px;padding:0;border:0;background:none;color:#A39CB8;cursor:pointer}
+  .face svg,.rebtn svg{width:22px;height:22px;display:block}
+  .face:hover,.rebtn:hover,.face[aria-expanded=true]{color:var(--btn)}
   .time{font-size:10.5px;line-height:1.3;color:var(--sub)}
   .pick{position:absolute;z-index:15;bottom:56px;right:0;display:flex;background:#fff;border:1px solid var(--line);border-radius:26px;padding:4px 5px;box-shadow:0 6px 22px rgba(42,36,56,.24);animation:pick .14s ease-out;transform-origin:100% 100%}
   .mine .pick{right:auto;left:0;transform-origin:0 100%}
@@ -99,7 +102,6 @@
   .chip i{font-style:normal;font-size:16px;line-height:1}
   .chip.on{background:#EAE4FB;border-color:#B9ABE8;color:var(--btn)}
   .chip.pop{transform:scale(1.2)}
-  .under .w{height:32px;border:0;background:none;color:var(--btn);font-size:12.5px;font-weight:700;padding:0 6px;cursor:pointer}
   .join{text-align:center;margin:0 0 16px}
   .join span{display:inline-block;max-width:100%;background:#fff;border:1px solid #D8D1EE;border-radius:20px;padding:7px 15px;font-size:13.5px;font-weight:700;line-height:1.55;color:#4a4362;overflow-wrap:anywhere}
   .join small{display:block;font-weight:500;font-size:11px;color:var(--sub)}
@@ -107,11 +109,20 @@
   .post.mine .col{text-align:right}
   .post.mine .bub{text-align:left}
   .join .only{margin:5px 0 0}
-  .says{text-align:left;margin:8px 0 0;display:grid;gap:6px}
-  .say{background:#FFFDF5;border:1px solid #F0E2B6;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.65}
-  .say b{display:block;font-size:11.5px;color:#6B4E00;line-height:1.5;overflow-wrap:anywhere}
-  .say p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-  .say button{border:0;background:none;color:var(--btn);font-size:12px;font-weight:700;text-decoration:underline;padding:5px 8px 3px 0;cursor:pointer}
+  /* 返事：上の半分に、元の投稿の引用（押すと元の投稿へ）。線の下に、返事の文 */
+  .bub.rep{padding:0;overflow:hidden}
+  .quo{display:flex;gap:8px;align-items:flex-start;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 12px 9px;text-align:left;cursor:pointer;color:inherit}
+  .mine .quo{border-color:#CFC4F0}
+  .quo:disabled{cursor:default}
+  .quo .ava{width:28px;height:28px;font-size:12px;border:2px solid transparent;color:#4a4362;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from 210deg,#FF8A8A,#FFC27A,#FFE97A,#9BE3A0,#8CC8FF,#B9A2FF,#FF9ED2,#FF8A8A) border-box}
+  .quo>span:last-child{flex:1;min-width:0}
+  .quo b{display:block;font-size:12px;line-height:1.45;color:#4a4362;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .quo i{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:normal;font-size:12.5px;line-height:1.55;color:var(--sub);overflow-wrap:anywhere}
+  .retext{padding:10px 14px 12px;font-size:15px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+  .post.pend{opacity:.6}
+  .post.flash .bub{animation:flash 1.8s ease-out}
+  @keyframes flash{0%,55%{box-shadow:0 0 0 3px #B9A2FF}100%{box-shadow:0 1px 3px rgba(60,42,110,.08)}}
+  .under .del{height:32px;border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:0 6px;cursor:pointer}
   .write{margin:8px 0 0;background:#fff;border:1px solid #D8D1EE;border-radius:14px;padding:10px 12px}
   .write p{margin:0 0 6px;font-size:12px;line-height:1.6;color:var(--sub)}
   .write textarea{display:block;width:100%;min-height:76px;font-family:inherit;font-size:16px;line-height:1.6;color:var(--ink);border:1.5px solid #D8D1EE;border-radius:10px;padding:8px 10px;resize:vertical}
@@ -154,7 +165,7 @@
       </div>
       <div class="now" id="now" hidden></div>
     </div>
-    <div class="trial" id="trial"><span>🌱</span><span><b>応援は、いまテスト運用中です。</b><br>感想の横の小さな顔の印を押すと、絵文字で応援できます（付いた絵文字をもう一度押すと取り消し）。<br>9日目まで終わった方は「ひとこと」も書けます。</span></div>
+    <div class="trial" id="trial"><span>🌱</span><span><b>応援は、いまテスト運用中です。</b><br>吹き出しの横の、小さな顔の印を押すと絵文字を1つ付けられます（同じ絵文字をもう一度押すと取り消し）。<br>その上の矢印の印を押すと、だれでも返事を書けます。</span></div>
     <div id="adm"></div>
     <button type="button" class="next" id="prev" hidden>↑ 前の感想を見る</button>
     <div id="list"></div>
@@ -205,51 +216,53 @@
   var closePick=null;
   document.addEventListener('pointerdown',function(e){ if(closePick&&!e.target.closest('.pick,.face')) closePick(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&closePick) closePick(); });
-  /* リアクションの保存。1つの絵文字につき1つの仕事（J）にまとめます
+  var ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6 4 11.5 9.5 17"/><path d="M4.5 11.5h9c3.6 0 6.5 2.6 6.5 6.2"/></svg>';
+  /* 絵文字は、1つの投稿に1人1個だけ。保存は、投稿ごとに1つの仕事（J）にまとめます
      ・保存の返事を待つ間に何度押しても、画面はすぐ変わり、返事のあとに「最後の状態」だけを送ります
-     ・返事で直すのは、その絵文字の数だけ。まだ押し直しが残っているときは、画面に手を付けません
+     ・まだ押し直しが残っているときは、返事が来ても画面に手を付けません
      ・つながらないときは1回だけ送り直し、それでもだめなら、最後に保存できた状態に戻して知らせます */
   var J={};
-  function face1(p,e){ return p.r.filter(function(c){ return c.e===e; })[0]; }
-  function setMe(p,e,on){ var c=face1(p,e); if(c&&c.me!==on){ c.me=on; c.n=Math.max(0,c.n+(on?1:-1)); return true; } return false; }
-  function cheerJob(p,e,on){
-    var k=p.k+'|'+p.d+'|'+e, j=J[k]; if(!j||j.end) j=J[k]={ saved:!on, e:e };
-    j.p=p; j.want=on; if(!j.fly) fly(j);
+  function pid(p){ return p.id||(p.id=p.n||p.k+'|'+p.d); }
+  function myE(p){ var c=(p.r||[]).filter(function(c){ return c.me; })[0]; return c?c.e:''; }
+  function setMy(p,e){ (p.r||[]).forEach(function(c){ var on=c.e===e; if(c.me!==on){ c.me=on; c.n=Math.max(0,c.n+(on?1:-1)); } }); }
+  function cheerJob(p,was,want){
+    var k=pid(p), j=J[k]; if(!j||j.end) j=J[k]={ saved:was };
+    j.p=p; j.want=want; if(!j.fly) fly(j);
   }
-  function cheerCall(j,on){ return BAMX.call({ action:'bamCheer', k:j.p.k, day:j.p.d, e:j.e, on:on?1:0 },true,true); }
+  function cheerCall(j,e){ var p=j.p; return BAMX.call({ action:'bamCheer', k:p.k||'', day:p.d||'', n:p.n||'', e:e||j.saved||'👍', on:e?1:0 },true,true); }
+  function inTime(pr){ return new Promise(function(ok,ng){ var t=setTimeout(function(){ ng(new Error('late')); },25000); pr.then(function(v){ clearTimeout(t); ok(v); },function(e){ clearTimeout(t); ng(e); }); }); }
   function fly(j,again){
-    var on=j.want; j.fly=true; j.sent=on;
-    var t=null, late=new Promise(function(_,ng){ t=setTimeout(function(){ ng(new Error('late')); },25000); });
-    Promise.race([cheerCall(j,on),late]).then(function(r){
-      clearTimeout(t);
+    var e=j.want; j.fly=true; j.sent=e;
+    inTime(cheerCall(j,e)).then(function(r){
       if(!r||!r.ok){ var er=new Error('ng'); er.stop=!(r&&r.error==='busy'); throw er; }
-      j.saved=on; if(j.want!==on) return fly(j);
+      j.saved=e; if(j.want!==e) return fly(j);
       j.fly=false; j.end=Date.now();
-      var s=face1(r,j.e), c=face1(j.p,j.e); if(s&&c&&(c.n!==s.n||c.me!==s.me)){ c.n=s.n; c.me=s.me; j.p._draw(); }
+      if(JSON.stringify(r.r)!==JSON.stringify(j.p.r)){ j.p.r=r.r; j.p._draw(); }
     }).catch(function(er){
-      clearTimeout(t);
       if(!again&&!er.stop) return void setTimeout(function(){ fly(j,true); },1200);
-      j.fly=false; j.end=Date.now(); j.want=j.saved; setMe(j.p,j.e,j.saved); j.p._draw();
-      j.p._err('応援を保存できなかったので、元に戻しました。電波のよい場所で、もう一度お試しください。');
+      j.fly=false; j.end=Date.now(); j.want=j.saved; setMy(j.p,j.saved); j.p._draw();
+      j.p._err('絵文字を保存できなかったので、元に戻しました。電波のよい場所で、もう一度お試しください。');
     });
   }
-  /* 更新で受け取った一覧に、保存の途中（または読み込みの間に保存が終わった）リアクションを重ねます */
+  /* 更新で受け取った一覧に、保存の途中（または読み込みの間に保存が終わった）絵文字を重ねます */
   function keepJobs(ps,t0){
     Object.keys(J).forEach(function(k){ var j=J[k]; if(j.end&&j.end<t0){ delete J[k]; return; }
-      ps.forEach(function(p){ if(p.d&&k===p.k+'|'+p.d+'|'+j.e){ j.p=p; setMe(p,j.e,j.want); } }); });
+      ps.forEach(function(p){ if(pid(p)===k){ j.p=p; setMy(p,j.want); } }); });
   }
   /* ページを移動するとき：最後に押した状態がまだ送られていなければ、送っておきます */
   window.addEventListener('pagehide',function(){ Object.keys(J).forEach(function(k){ var j=J[k]; if(!j.end&&j.want!==j.sent){ j.sent=j.want; cheerCall(j,j.want).catch(function(){}); } }); });
-  /* リアクション：line＝吹き出しと横の印が入る行。返すのは、吹き出しの下に付く部分 */
+  function isAdm(msg){ if(!BAMX.admin()) return false; msg.hidden=false; msg.textContent='管理者モード（すべて見る）では、絵文字や返事は書き込みません。管理者モードをオフにすると使えます。'; return true; }
+  /* 絵文字と返事：line＝吹き出しと横の印が入る行。返すのは、吹き出しの下に付く部分 */
   function cheerRow(p,line){
-    var box=el('div'), under=el('div','under'), msg=el('div','emsg'), says=el('div'), form=el('div'); msg.hidden=true;
-    box.appendChild(under); box.appendChild(msg); box.appendChild(says); box.appendChild(form);
-    var side=el('div','side'), face=el('button','face'); face.type='button'; face.innerHTML=FACE; face.title='絵文字で応援する'; face.setAttribute('aria-label','絵文字で応援する'); face.setAttribute('aria-expanded','false');
-    side.appendChild(face); side.appendChild(el('div','time',p.at.slice(11,16))); line.appendChild(side);
+    var box=el('div'), under=el('div','under'), msg=el('div','emsg'), form=el('div'); msg.hidden=true;
+    box.appendChild(under); box.appendChild(msg); box.appendChild(form);
+    var side=el('div','side'), face=el('button','face'); face.type='button'; face.innerHTML=FACE; face.title='絵文字を付ける'; face.setAttribute('aria-label','絵文字を付ける'); face.setAttribute('aria-expanded','false');
+    var re=el('button','rebtn'); re.type='button'; re.innerHTML=ARROW; re.title='返事を書く'; re.setAttribute('aria-label','返事を書く'); re.onclick=function(){ if(closePick) closePick(); openForm(); };
+    side.appendChild(re); side.appendChild(face); side.appendChild(el('div','time',p.at.slice(11,16))); line.appendChild(side);
     face.onclick=function(){
       var mine=line.querySelector('.pick'); if(closePick) closePick(); if(mine) return;
       var k=el('div','pick');
-      p.r.forEach(function(c){ var b=el('button',c.me?'on':'',c.e); b.type='button'; b.title=KN[c.e]||''; b.setAttribute('aria-label',(KN[c.e]||'応援')+(c.me?'（取り消す）':'')); b.onclick=function(){ closePick(); send(c); }; k.appendChild(b); });
+      p.r.forEach(function(c){ var b=el('button',c.me?'on':'',c.e); b.type='button'; b.title=KN[c.e]||''; b.setAttribute('aria-label',(KN[c.e]||'絵文字')+(c.me?'（取り消す）':'')); b.onclick=function(){ closePick(); send(c); }; k.appendChild(b); });
       line.appendChild(k); face.setAttribute('aria-expanded','true');
       if(k.getBoundingClientRect().top<$('ctl').getBoundingClientRect().bottom+4) k.classList.add('dn');   /* 上の欄にかくれるときは、下に出します */
       closePick=function(){ k.remove(); face.setAttribute('aria-expanded','false'); closePick=null; };
@@ -259,51 +272,94 @@
       under.innerHTML='';
       p.r.forEach(function(c){
         if(!c.n) return;
-        var b=el('button','chip'+(c.me?' on':'')); b.type='button'; b._c=c.e; b.setAttribute('aria-label',(KN[c.e]||'応援')+' '+c.n+'人'+(c.me?'（押すと取り消し）':'')); b.setAttribute('aria-pressed',!!c.me);
+        var b=el('button','chip'+(c.me?' on':'')); b.type='button'; b._c=c.e; b.setAttribute('aria-label',(KN[c.e]||'絵文字')+' '+c.n+'人'+(c.me?'（押すと取り消し）':'')); b.setAttribute('aria-pressed',!!c.me);
         b.appendChild(el('i','',c.e)); if(c.n>1) b.appendChild(document.createTextNode(c.n));
         b.onclick=function(){ send(c); }; under.appendChild(b);
       });
-      if(!p.mine&&(R.can||BAMX.admin())){ var w=el('button','w','✏️ ひとこと'); w.type='button'; w.onclick=openForm; under.appendChild(w); }
+      if(p.n&&p.mine){ var del=el('button','del','消す'); del.type='button'; under.appendChild(del);
+        del.onclick=function(){
+          if(isAdm(msg)) return;
+          if(!del._ok){ del._ok=true; del.textContent='本当に消す（もう一度押す）'; setTimeout(function(){ del._ok=false; if(!del.disabled) del.textContent='消す'; },4000); return; }
+          del.disabled=true; del.textContent='消しています…'; msg.hidden=true;
+          var ng=function(){ del.disabled=del._ok=false; del.textContent='消す'; msg.hidden=false; msg.textContent='消せませんでした。もう一度お試しください。'; };
+          inTime(BAMX.call({ action:'bamSay', del:p.n },true)).then(function(j){ if(j&&j.ok) dropReply(p.n); else ng(); }).catch(ng);
+        }; }
     }
-    /* ひとこと（文字は textContent で入れるので、書かれた記号はそのまま文字として出ます） */
-    function drawSays(){
-      says.innerHTML=''; says.className=p.say&&p.say.length?'says':'';
-      (p.say||[]).forEach(function(x){
-        var d=el('div','say'); d.appendChild(el('b','',nick(x)+(x.mine?'（あなた）':''))); d.appendChild(el('p','',x.text));
-        if(x.mine){ var del=el('button','','消す'); del.type='button'; del.onclick=function(){
-            if(stopAdm()) return;
-            if(!del._ok){ del._ok=true; del.textContent='本当に消す（もう一度押す）'; setTimeout(function(){ del._ok=false; del.textContent='消す'; },4000); return; }
-            del.disabled=true; post({ del:x.n },function(){ del.disabled=false; });
-          }; d.appendChild(del); }
-        says.appendChild(d);
-      });
-    }
-    function stopAdm(){ if(!BAMX.admin()) return false; msg.hidden=false; msg.textContent='管理者モード（すべて見る）では、応援は書き込みません。管理者モードをオフにすると押せます。'; return true; }
-    function post(o,bad){
-      o.action='bamSay'; o.k=p.k; o.day=p.d; msg.hidden=true;
-      var ng=function(j){ msg.hidden=false; msg.textContent=j&&j.error==='notyet'?'ひとことを書けるのは、9日目まで終わった方です。':'保存できませんでした。もう一度お試しください。'; bad(); };
-      BAMX.call(o,true).then(function(j){ if(j&&j.ok){ p.say=j.say; form.innerHTML=''; drawSays(); } else ng(j); }).catch(function(){ ng(); });
-    }
-    function openForm(){
-      if(stopAdm()) return;
-      if(form.firstChild){ form.innerHTML=''; return; }
-      var f=el('div','write'), t=el('textarea'), r=el('div','r'), n=el('small','','0 / '+SAYMAX), c=el('button','c','やめる'), g=el('button','','送る');
-      f.appendChild(el('p','','書いた言葉は、あなたのお名前・系列といっしょに、ログインした会員のみなさんに見えます。')); t.setAttribute('aria-label','ひとこと'); c.type=g.type='button'; g.disabled=true;
+    /* 返事を書く欄（文字は textContent で入れるので、書かれた記号はそのまま文字として出ます） */
+    function openForm(text,err){
+      if(isAdm(msg)) return;
+      if(form.firstChild&&!err){ form.innerHTML=''; return; }
+      form.innerHTML=''; msg.hidden=!err; msg.textContent=err||'';
+      var f=el('div','write'), t=el('textarea'), r=el('div','r'), n=el('small'), c=el('button','c','やめる'), g=el('button','','送る');
+      f.appendChild(el('p','',p.only?'仮の表示への返事なので、あなただけに見えます。':'あなたのお名前・系列といっしょに、ログインした会員のみなさんに見えます。')); t.setAttribute('aria-label','返事'); t.value=text||''; c.type=g.type='button';
       t.oninput=function(){ var L=Array.from(t.value.trim()).length; n.textContent=L+' / '+SAYMAX+(L>SAYMAX?'（長すぎます）':''); g.disabled=!L||L>SAYMAX; };
-      c.onclick=function(){ form.innerHTML=''; };
-      g.onclick=function(){ g.disabled=true; g.textContent='送っています…'; post({ text:t.value.trim() },function(){ g.disabled=false; g.textContent='送る'; }); };
-      r.appendChild(n); r.appendChild(c); r.appendChild(g); f.appendChild(t); f.appendChild(r); form.appendChild(f); t.focus();
+      c.onclick=function(){ form.innerHTML=''; msg.hidden=true; };
+      g.onclick=function(){ var v=t.value.trim(); form.innerHTML=''; msg.hidden=true; sendReply(p,v); };
+      r.appendChild(n); r.appendChild(c); r.appendChild(g); f.appendChild(t); f.appendChild(r); form.appendChild(f); t.oninput(); t.focus();
     }
     /* 押した瞬間に画面を切りかえて、保存は裏で追いかけます（上の cheerJob） */
     function send(c){
-      if(stopAdm()) return;
-      msg.hidden=true; c.me=!c.me; c.n+=c.me?1:-1; draw();
-      var b=[].filter.call(under.children,function(x){ return x._c===c.e; })[0]; if(c.me&&b){ b.classList.add('pop'); setTimeout(function(){ b.classList.remove('pop'); },170); }
-      cheerJob(p,c.e,c.me);
+      if(isAdm(msg)) return;
+      var was=myE(p), want=was===c.e?'':c.e; msg.hidden=true; setMy(p,want); draw();
+      var b=[].filter.call(under.children,function(x){ return x._c===want; })[0]; if(b){ b.classList.add('pop'); setTimeout(function(){ b.classList.remove('pop'); },170); }
+      cheerJob(p,was,want);
     }
-    p._draw=draw; p._err=function(t){ msg.hidden=false; msg.textContent=t; };
-    draw(); drawSays(); return box;
+    p._open=openForm; p._draw=draw; p._err=function(t){ msg.hidden=false; msg.textContent=t; };
+    draw(); return box;
   }
+  /* 返事を送る：すぐに、いちばん下へ薄い吹き出しで出し、保存できたら本物と入れかえます。
+     番号は画面で作るので、送り直しても、表に2つ残ることはありません */
+  function newNo(){ var a=new Uint8Array(16); crypto.getRandomValues(a); return [].map.call(a,function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }
+  function now(){ var d=new Date(Date.now()+9*36e5).toISOString(); return d.slice(0,10).replace(/-/g,'/')+' '+d.slice(11,16); }
+  function lead(p){ return (p.d?parse(p.text).map(function(x){ return x.a; }).join(' '):p.text).replace(/\s+/g,' ').trim(); }
+  function at(no){ for(var i=0;i<items.length;i++) if(pid(items[i])===no) return i; return -1; }
+  function elOf(id){ return [].filter.call($('list').children,function(x){ return x._id===id; })[0]; }
+  function sendReply(p,text){
+    var me=BAMX.me()||{}, no=newNo(), old=st.sort==='old', again=false, last=items.length?items[items.length-1].at:'', n=now();
+    if(p.only&&n.slice(0,10)<last.slice(0,10)) n=last.slice(0,10)+n.slice(10);
+    var tmp={ id:no, n:no, pend:true, name:me.name||'', kei:me.keiretsu||me.kei||'', d:0, at:n, mine:true, text:text, r:[], to:{ id:pid(p), name:p.name, kei:p.kei, text:lead(p) } };
+    if(old){ items.push(tmp); R.total++; var h=$('list'), w=itemEl(tmp); if(dayT(last)!==dayT(n)) h.appendChild(sepEl(dayT(n))); h.appendChild(w); w.scrollIntoView({block:'center',behavior:'smooth'}); } else waitOn();
+    var q={ action:'bamSay', k:p.k||'', day:p.d||'', n:p.n||'', text:text, no:no };
+    var go=function(){ return inTime(BAMX.call(q,true,true)).then(function(j){ if(!j||!j.ok){ var e=new Error('ng'); e.j=j||{}; throw e; } return j; }); };
+    go().catch(function(e){ if(e.j&&e.j.error!=='busy') throw e; return new Promise(function(r){ setTimeout(r,1200); }).then(go); }).then(function(j){
+      if(!old||st.sort!=='old') return load(false,no);
+      var i=at(no); if(i>=0) items[i]=j.post; else { items.push(j.post); R.total++; } swap(no,j.post);
+    }).catch(function(e){
+      $('wait').hidden=true; var i=at(no); if(i>=0&&items[i].pend){ items.splice(i,1); R.total--; var w=elOf(no); if(w) w.remove(); }
+      var er=e.j&&e.j.error==='nopost'?'元の投稿が見つからないため、返事を送れませんでした。「↻ 更新」を押して、確かめてください。':'返事を保存できませんでした。電波のよい場所で、もう一度「送る」を押してください。';
+      if(p._box&&document.contains(p._box)){ p._open(text,er); p._box.scrollIntoView({block:'center'}); } else alertBox(er,text);
+    });
+  }
+  /* 薄い吹き出しを、本物と入れかえます（見ている所は動かしません） */
+  function swap(no,p){ var w=elOf(no); if(w){ $('list').replaceChild(itemEl(p),w); } else drawList(); }
+  /* 書いている間に一覧を読み直したとき：書いた文が消えないように、上に出しておきます */
+  function alertBox(er,text){ var h=$('adm'), d=el('div','adm',er+'\n書いた返事：'+text); d.style.whiteSpace='pre-wrap'; h.appendChild(d); window.scrollTo(0,0); }
+  function dropReply(no){
+    var i=at(no); if(i>=0){ items.splice(i,1); R.total--; }
+    items.forEach(function(p){ if(p.to&&p.to.id===no) p.to={ gone:true }; });
+    var y=window.pageYOffset; drawList(); window.scrollTo(0,y);
+  }
+  /* 引用を押したとき：元の投稿まで動きます。まだ読んでいない所や、しぼり込みの外にあるときは、読み込みます */
+  function jump(id){
+    var w=elOf(id); if(w){ w.scrollIntoView({block:w.offsetHeight>window.innerHeight-200?'start':'center',behavior:'smooth'}); w.classList.remove('flash'); void w.offsetWidth; w.classList.add('flash'); return; }
+    if(items.length<R.total) return load(true,id);
+    if(st.kei||st.q){ st.kei=''; st.q=''; $('q').value=''; load(false,id); }
+  }
+  /* 返事の吹き出し */
+  function replyEl(p){
+    var w=el('article','post'+(p.mine?' mine':'')+(p.pend?' pend':'')); w.appendChild(ava(p.name));
+    var col=el('div','col'); w.appendChild(col); col.appendChild(el('div','who',nick(p)+(p.mine?'（あなた）':'')));
+    if(p.only) col.appendChild(el('div','only',ONLY));
+    var line=el('div','line'), b=el('div','bub rep'), q=el('button','quo'), t=el('span'); q.type='button'; col.appendChild(line); line.appendChild(b); b.appendChild(q);
+    if(p.to.gone){ q.disabled=true; q.appendChild(t); t.appendChild(el('i','','元の返事は消されました')); }
+    else { q.setAttribute('aria-label','元の投稿を見る'); q.appendChild(ava(p.to.name)); q.appendChild(t); t.appendChild(el('b','',nick(p.to))); t.appendChild(el('i','',p.to.text)); q.onclick=function(){ jump(p.to.id); }; }
+    if(st.sort==='name'||st.sort==='kei') b.appendChild(el('div','dayt',dayT(p.at))).style.margin='8px 0 0 12px';
+    b.appendChild(el('div','retext',p.text));
+    if(p.pend){ var s=el('div','side'); s.appendChild(el('div','time','送信中')); line.appendChild(s); } else col.appendChild(p._box=cheerRow(p,line));
+    return w;
+  }
+  function sepEl(s){ var d=el('div','sep'); d.appendChild(el('span','',s)); return d; }
+  function itemEl(p){ var e=p.n?replyEl(p):p.d?postEl(p):joinEl(p); e._id=pid(p); return e; }
   /* 参加のお知らせ（1日目を始めた方） */
   function joinEl(p){
     var d=el('div','join'), s=el('span','',nick(p)+' が参加しました');
@@ -328,15 +384,15 @@
       f.onclick=function(){ var open=b.classList.toggle('fold')===false; b.querySelectorAll('.q').forEach(function(q){ q.textContent=open?q._l:q._s; }); f.textContent=open?'たたむ':t; if(!open&&w.getBoundingClientRect().top<0) w.scrollIntoView({block:'start'}); };
       b.appendChild(f);
     }
-    col.appendChild(cheerRow(p,line));
+    col.appendChild(p._box=cheerRow(p,line));
     return w;
   }
   function drawList(){
     var h=$('list'), last=''; h.innerHTML='';
     items.forEach(function(p){
       var s=st.sort==='kei'?(p.kei||'系列なし'):st.sort==='name'?p.name:dayT(p.at);
-      if(s!==last){ last=s; var d=el('div','sep'); d.appendChild(el('span','',s)); h.appendChild(d); }
-      h.appendChild(p.d?postEl(p):joinEl(p));
+      if(s!==last){ last=s; h.appendChild(sepEl(s)); }
+      h.appendChild(itemEl(p));
     });
     var more=items.length<R.total; $('prev').hidden=!(more&&st.sort==='old'); $('next').hidden=!(more&&st.sort!=='old');
   }
@@ -358,10 +414,11 @@
     var i=0; try{ i=+sessionStorage.getItem('bam-wait-tip')||0; sessionStorage.setItem('bam-wait-tip',(i+1)%TIPS.length); }catch(e){ i=Math.floor(Math.random()*TIPS.length); }
     $('waitTip').textContent='💡 '+TIPS[i%TIPS.length]; $('wait').hidden=false;
   }
-  function load(more){
+  /* more：さかのぼって足す／till：この投稿が入る所まで読んで、そこへ動く */
+  function load(more,till){
     var my=++req, t0=Date.now(); more=more===true; $('list').classList.toggle('busy',!more); $('next').disabled=$('prev').disabled=true;
     if(!R){ if(typeof window.skyLoading==='function') window.skyLoading('みんなの感想を読み込んでいます',''); } else waitOn();
-    return BAMX.call({ action:'bamWall', kei:st.kei, q:st.q, sort:st.sort, off:more?items.length:0 }).then(function(j){
+    return BAMX.call({ action:'bamWall', kei:st.kei, q:st.q, sort:st.sort, off:more?items.length:0, till:till||'' }).then(function(j){
       if(typeof window.skyLoadingDone==='function') window.skyLoadingDone();
       if(my!==req) return;
       $('wait').hidden=true; $('next').disabled=$('prev').disabled=false; $('list').classList.remove('busy');
@@ -371,13 +428,16 @@
       if(more){
         /* さかのぼって足すときは、いま見ている所が動かないようにします */
         var H=document.documentElement, below=H.scrollHeight-window.pageYOffset, up=st.sort==='old', y=window.pageYOffset;
-        items=up?j.posts.concat(items):items.concat(j.posts); drawList(); window.scrollTo(0,up?H.scrollHeight-below:y); return;
+        
+        var add=j.posts.filter(function(p){ return at(pid(p))<0; });   /* 読んでいる間に新しい投稿が入ると、同じものがもう一度届くので、のぞきます */
+        items=up?add.concat(items):items.concat(add); drawList(); window.scrollTo(0,up?H.scrollHeight-below:y); if(till) jump2(till); return;
       }
       items=j.posts; drawTools(); drawNow(); drawList();
       if(!j.total) $('list').appendChild(st.kei||st.q?nohit():empty());
-      toEnd();
+      if(till) jump2(till); else toEnd();
     }).catch(function(e){ if(typeof window.skyLoadingDone==='function') window.skyLoadingDone(); if(my===req){ $('wait').hidden=true; $('next').disabled=$('prev').disabled=false; $('list').classList.remove('busy'); console.error('BAMWALL',e); fail(); } });
   }
+  function jump2(id){ if(elOf(id)) requestAnimationFrame(function(){ jump(id); }); }
   function fail(j){
     var h=$('mount'); h.innerHTML='';
     var d=el('div','panel empty'), login=j&&(j.error==='pin'||j.error==='nomember'||j.error==='missing');
@@ -395,7 +455,7 @@
   window.BAMWALL={ load:load, st:st };
   /* ログインと、入口のパスワードの決まりは、BAMレクチャーのほかのページと同じです（bam-core.js の boot） */
   BAMX.boot($('mount'),function(){
-    if(BAMX.admin()) $('adm').appendChild(el('div','adm','🛠 管理者モード（すべて見る）：見るだけです。応援はスプレッドシートに書きません。'));
+    if(BAMX.admin()) $('adm').appendChild(el('div','adm','🛠 管理者モード（すべて見る）：見るだけです。絵文字や返事は、スプレッドシートに書きません。'));
     load();
   });
 })();
