@@ -41,12 +41,14 @@
   .months button{flex:0 0 auto;border:1px solid #D8D1EE;background:#fff;color:var(--btn);border-radius:22px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
   .months button.on{background:var(--btn);border-color:var(--btn);color:#fff}
   h2{font-family:var(--f-head);font-size:16px;line-height:1.5;margin:2px 0 8px;color:var(--deep)}
-  .people{display:flex;flex-wrap:wrap;gap:7px}
+  h2 small{font-family:var(--f-body);font-size:13px;font-weight:700;color:var(--sub);margin-left:8px;white-space:nowrap}
+  /* お名前は、2段で横に流して見ます */
+  .people{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:max-content;justify-content:start;gap:7px;overflow-x:auto;margin:0 -14px;padding:0 14px 6px;scrollbar-width:thin;scrollbar-color:#CFC6EC transparent}
+  .people.one{grid-template-rows:auto}
   .people button{display:flex;align-items:center;gap:6px;max-width:100%;border:1px solid var(--line);background:#F8F6FD;color:var(--ink);border-radius:20px;padding:6px 11px 6px 6px;font-size:13px;font-weight:700;cursor:pointer;text-align:left;line-height:1.35}
   .people button small{font-weight:500;color:var(--sub);font-size:11.5px;white-space:nowrap}
   .people button.on{background:var(--btn);border-color:var(--btn);color:#fff}
   .people button.on small{color:#fff}
-  .people .more{padding:8px 13px;color:var(--btn);background:#fff;border-color:#D8D1EE}
   .ava{flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:700;font-family:var(--f-head)}
   .people .ava{width:24px;height:24px;font-size:12px}
   .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
@@ -102,7 +104,7 @@
 <div class="wrap">
   <div id="mount"></div>
   <div id="app" hidden>
-    <div class="trial" id="trial"><span>🌱</span><span><b>応援は、いまテスト運用中です。</b>感想の下の 👏🔥💖🙌 を押すと、応援が届きます。もう一度押すと取り消せます。</span></div>
+    <div class="trial" id="trial"><span>🌱</span><span><b>応援は、いまテスト運用中です。</b><br>👏🔥💖🙌 を押すと届きます（もう一度で取り消し）</span></div>
     <div id="adm"></div>
     <div class="panel">
       <div class="months" id="months"></div>
@@ -125,7 +127,7 @@
 (function(){
   "use strict";
   var $=function(id){ return document.getElementById(id); };
-  var st={ ym:'', kei:'', who:'', sort:'new' }, R=null, shown=0, req=0, peopleAll=false, lastSep='';
+  var st={ ym:'', kei:'', who:'', sort:'new' }, R=null, shown=0, req=0, lastSep='';
   var KN={ '👏':'すばらしい', '🔥':'熱い', '💖':'心にひびいた', '🙌':'いっしょにがんばろう' };
   var COL=['#6E5FB5','#3F7FB8','#2F8F7B','#B8643F','#A84C86','#5E7D2F','#8A5FBF','#B04A5A'];
   function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
@@ -141,29 +143,27 @@
     return out.length?out:[{ q:'', a:String(t||'').trim() }];
   }
   /* 質問の見出し（たたんでいるとき）。かざりの記号を外して、1行で見せます */
-  function shortQ(q){ return q.replace(/^[\s　※✅⚫︎◉【】《》『』❶-❿①-⑳]+/,'').replace(/[【】]/g,'').replace(/\s+/g,' '); }
+  function shortQ(q){ return q.replace(/^[\s　※✅⚫︎◉【】《》『』❶-❿①-⑳]+/,'').replace(/[【】《》『』]/g,'').replace(/\s+/g,' '); }
 
   function drawMonths(){
     var h=$('months'); h.innerHTML='';
     R.months.forEach(function(m){
       var b=el('button',m.ym===R.ym?'on':'',ymT(m.ym)); b.type='button';
-      b.onclick=function(){ if(st.ym===m.ym) return; st.ym=m.ym; st.who=''; peopleAll=false; load(); };
+      b.onclick=function(){ if(st.ym===m.ym) return; st.ym=m.ym; st.who=''; load(); };
       h.appendChild(b); if(m.ym===R.ym) setTimeout(function(){ h.scrollLeft=Math.max(0,b.offsetLeft-60); },0);
     });
   }
   function drawPeople(){
     var ps=R.people.filter(function(p){ return !st.kei||p.kei===st.kei; });
-    $('ptitle').textContent=ymT(R.ym)+'にBAMを受けて、感想を書いた人'+(st.kei?'（'+st.kei+'：'+ps.length+'人）':'（'+ps.length+'人）');
-    var h=$('people'); h.innerHTML='';
-    var lim=peopleAll?ps.length:10;
-    ps.forEach(function(p,i){
-      if(i>=lim && p.k!==st.who) return;
+    $('ptitle').textContent=ymT(R.ym)+'のBAM'; $('ptitle').appendChild(el('small','','感想を書いた人 '+ps.length+'人'));
+    var h=$('people'); h.innerHTML=''; h.classList.toggle('one',ps.length<3);
+    ps.forEach(function(p){
       var b=el('button',p.k===st.who?'on':''); b.type='button'; b.setAttribute('aria-pressed',p.k===st.who);
       b.appendChild(ava(p.name,p.k)); b.appendChild(el('span','',p.name)); b.appendChild(el('small','',p.all?'🎉 完走':p.n+'日目'));
       b.onclick=function(){ st.who=st.who===p.k?'':p.k; load(); };
       h.appendChild(b);
     });
-    if(ps.length>lim){ var mo=el('button','more','ほか'+(ps.length-lim)+'人も見る'); mo.type='button'; mo.onclick=function(){ peopleAll=true; drawPeople(); }; h.appendChild(mo); }
+    var on=h.querySelector('.on'); if(on) setTimeout(function(){ h.scrollLeft=Math.max(0,on.offsetLeft-h.offsetLeft-40); },0);
   }
   function drawTools(){
     var c={}, s=$('kei'); R.people.forEach(function(p){ if(p.kei) c[p.kei]=(c[p.kei]||0)+1; });
@@ -264,7 +264,7 @@
     b.onclick=function(){ if(login&&typeof window.skyLoginRequired==='function') window.skyLoginRequired(function(){ location.reload(); }); else load(); };
     d.appendChild(b); h.appendChild(d); window.scrollTo(0,0);
   }
-  $('kei').onchange=function(){ st.kei=this.value; st.who=''; peopleAll=false; load(); };
+  $('kei').onchange=function(){ st.kei=this.value; st.who=''; load(); };
   $('sort').onchange=function(){ st.sort=this.value; load(); };
   $('reload').onclick=function(){ if(BAMX.me()) load(); };
   $('next').onclick=function(){ load(true); };
