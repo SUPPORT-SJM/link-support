@@ -1,5 +1,5 @@
 (async()=>{
-const raw=await fetch('https://raw.githubusercontent.com/SUPPORT-SJM/link-support/5a16daeee72cfd1260e489e2dc1c4f56ad4c648a/BAM/lecture/minna.html',{cache:'no-store'}).then(r=>r.text());
+const raw=await fetch('https://raw.githubusercontent.com/SUPPORT-SJM/link-support/f8f9edc3d48b333c71e0ba088340bd3b952729aa/BAM/lecture/minna.html',{cache:'no-store'}).then(r=>r.text());
 const mock=`<script>(function(){
 var K=['👍','💖','⭐','💪','👏','🔥','🙌'],W=Date.now(),L=window.LOG=[];window.DELAY=3000;window.FAIL='';
 function R(o,me){return K.map(function(e){return{e:e,n:(o||{})[e]||0,me:me===e,names:[]}})}
@@ -17,7 +17,7 @@ function cp(x){return JSON.parse(JSON.stringify(x))}
 BAMX.me=function(){return{id:'0',pin:'0',name:'見本 じぶん',keiretsu:'HERO'}};BAMX.admin=function(){return false};BAMX.boot=function(m,f){f()};
 BAMX.call=function(q){L.push(q);return new Promise(function(ok,ng){setTimeout(function(){
  if(FAIL==='net')return ng(new Error('x'));
- if(q.action==='bamWall'){if(q.who!==undefined)return ok({ok:true,who:D.filter(function(x){return (x.d===1||x.w)&&x.name.indexOf(q.who)>=0&&x.id.indexOf('old')}).map(function(x){return{k:x.k,name:x.name,kei:x.kei,mine:x.mine,from:x.at,last:x.l||1}})});var p=D.filter(function(x){return(!q.kei||x.kei===q.kei)&&(!q.w||(x.text||'').indexOf(q.w)>=0)&&(!q.k||(x.k===q.k&&!x.n))});var T=p.length,o=+q.off||0,old=true,f=old?Math.max(0,T-o-20):o,t=old?Math.max(0,T-o):o+20;if(q.till){var i=p.findIndex(function(x){return x.id===q.till});if(i>=0){if(old)f=Math.min(f,Math.max(0,i-2));else t=Math.max(t,i+3)}}return ok(cp({ok:true,keis:['HERO','ルミナス'],posts:p.slice(f,t),total:T,off:o,can:true}))}
+ if(q.action==='bamWall'){if(q.who!==undefined)return ok({ok:true,who:D.filter(function(x){return (x.d===1||x.w)&&x.name.indexOf(q.who)>=0&&x.id.indexOf('old')}).map(function(x){return{k:x.k,name:x.name,kei:x.kei,mine:x.mine,from:x.at,last:x.l||1}})});var p=D.filter(function(x){return(!q.kei||x.kei===q.kei)&&(!q.w||(x.text||'').indexOf(q.w)>=0)&&(!q.k||(x.k===q.k)||(x.n&&q.k==='h'&&x.name==='見本 はなこ'))});var T=p.length,o=+q.off||0,old=true,f=old?Math.max(0,T-o-20):o,t=old?Math.max(0,T-o):o+20;if(q.till){var i=p.findIndex(function(x){return x.id===q.till});if(i>=0){if(old)f=Math.min(f,Math.max(0,i-2));else t=Math.max(t,i+3)}}return ok(cp({ok:true,keis:['HERO','ルミナス'],posts:p.slice(f,t),total:T,off:o,can:true}))}
  if(FAIL==='ng')return ok({ok:false,error:'nopost'});
  if(q.action==='bamCheer'){var x=D.filter(function(x){return q.n?x.n===q.n:x.id===q.k+'|'+q.day})[0];x.r.forEach(function(c){if(c.me){c.me=false;c.n--}});if(q.on)x.r.forEach(function(c){if(c.e===q.e){c.me=true;c.n++}});return ok(cp({ok:true,r:x.r}))}
  if(q.del){DATA=D=D.filter(function(x){return x.n!==q.del});return ok({ok:true})}
