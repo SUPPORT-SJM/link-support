@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- ================================================================
+   2つのチャットの参加ページ（v1.2.274）
+   ----------------------------------------------------------------
+   ・Skyarcの交流チャットとPRチャットに、まだ入っていない方へ、LINEでURLを送るページです
+   ・ログインも質問もありません（トップページの「Skyarcの交流＆PRチャット」は今までどおり、質問つきです）
+   ・名前の作り方は nickname.js、系列の一覧は config.js を使っています
+   ・招待のURLとQRコードは、index.html の flowPassShow() と同じものです。変えるときは、両方を直してください
+================================================================ -->
+<script src="config.js"></script>
+<script src="nickname.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<title>Skyarcの2つのチャットに参加する</title>
+<meta property="og:title" content="Skyarcの2つのチャットに参加する">
+<meta property="og:description" content="名前を作ってコピーすると、交流チャットとPRチャットに入れます（ログインなし）">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://support-sjm.github.io/link-support/img/app-icon-512.png">
+<link rel="icon" type="image/png" sizes="64x64" href="img/app-icon-64.png">
+<link rel="apple-touch-icon" href="img/app-icon-180.png">
+<meta name="theme-color" content="#FFF8F0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:16px;line-height:1.8;color:#4E342E;
+  background:radial-gradient(ellipse at 50% 0%,#FFFFFF 0%,#FFF8F0 45%,#FDEFE3 100%) no-repeat #FDEFE3;min-height:100vh;
+  padding:calc(env(safe-area-inset-top) + 30px) 16px calc(env(safe-area-inset-bottom) + 20px)}
+.wrap{max-width:440px;margin:0 auto}
+h1,h2,h3,.btn{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;font-weight:900}
+.hero{text-align:center;margin-bottom:24px}
+.hero .team{font-size:13px;font-weight:700;letter-spacing:.12em;color:#B8582B;margin-bottom:4px}
+.hero h1{font-size:25px;line-height:1.45;color:#4E342E}
+.hero p{margin-top:10px;font-size:15px;color:#6D4C41}
+
+.step{background:#fff;border-radius:20px;padding:20px 18px;margin-bottom:16px;box-shadow:0 6px 22px rgba(140,70,30,.09)}
+.step-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.step-h i{flex:none;width:30px;height:30px;border-radius:50%;background:#FFE9DC;color:#C2410C;font-style:normal;font-weight:700;font-size:16px;line-height:30px;text-align:center;transition:background .25s,color .25s}
+.step-h h2{font-size:18px;line-height:1.5}
+.step.ok .step-h i{background:#0B7A4B;color:#fff}
+
+label{display:block;font-size:14px;font-weight:700;color:#8A4A2A;margin-bottom:6px}
+/* 欄の文字は16px（iPhoneで欄を押しても、画面が拡大しないように） */
+input,select{display:block;width:100%;height:52px;padding:0 14px;font-family:inherit;font-size:17px;color:#4E342E;background:#FFFCFA;border:1.5px solid #E8CDBE;border-radius:12px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{border-color:#E8642F;box-shadow:0 0 0 4px rgba(232,100,47,.13)}
+select{-webkit-appearance:none;appearance:none;padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%238A4A2A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center}
+input::placeholder{color:#B5A39A}
+.f + .f{margin-top:16px}
+.msg{white-space:pre-line}
+.hint{font-size:13px;color:#7B6358;line-height:1.7;margin-top:6px}
+
+.res{min-height:60px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;border-radius:14px;background:#FFF3EC;border:1.5px dashed #EDB597;
+  font-size:15px;color:#8A6A5B;line-height:1.6;overflow-wrap:anywhere}
+.res.made{border-style:solid;border-color:#E8642F;font-size:18px;font-weight:700;color:#4E342E;-webkit-user-select:all;user-select:all}
+.nick-warn{margin:8px 0 0 !important;font-size:13px !important}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:10px 12px;border:none;border-radius:14px;font-size:17px;line-height:1.4;text-align:center;text-decoration:none;color:#fff;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:background .25s,color .25s,transform .12s,box-shadow .25s}
+.btn:active{transform:scale(.985)}
+.btn:focus-visible{outline:3px solid #2B5C93;outline-offset:2px}
+.copy{background:#C9440F;margin-top:12px;box-shadow:0 6px 16px rgba(201,68,15,.22)}
+.copy.off{background:#F3E4DB;color:#806257;box-shadow:none}
+.copy.done{background:#0B7A4B;box-shadow:0 6px 16px rgba(11,122,75,.2)}
+.msg{font-size:14px;line-height:1.7;text-align:center;color:#6D4C41;margin-top:10px}
+.msg.ng{color:#B3261E;font-weight:700}
+.msg.good{color:#0B6B42;font-weight:700}
+
+.chat{border-top:1px solid #F3E2D8;padding-top:16px;margin-top:16px}
+.chat h3{font-size:17px;line-height:1.5;margin-bottom:10px}
+.join{background:#0B7A4B;box-shadow:0 6px 16px rgba(11,122,75,.2)}
+.locked .join{background:#E6EDE8;color:#566A5E;box-shadow:none}
+.qr{margin-top:16px;border-top:1px solid #F3E2D8;padding-top:6px}
+.qr summary{min-height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#6D4C41;text-decoration:underline;text-underline-offset:4px;cursor:pointer;list-style:none}
+.qr summary::-webkit-details-marker{display:none}
+.qr-in{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;text-align:center;padding-top:8px}
+.qr-in figure{width:140px}
+.qr-in img{display:block;width:140px;height:140px;border-radius:10px;border:1px solid #E8DDD6}
+.qr-in figcaption{font-size:13px;line-height:1.5;margin-top:6px}
+
+.shake{animation:sh .45s}
+@keyframes sh{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.hero,.step{animation:up .6s cubic-bezier(.2,.7,.2,1) both}
+.step:nth-of-type(1){animation-delay:.08s}.step:nth-of-type(2){animation-delay:.16s}.step:nth-of-type(3){animation-delay:.24s}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hero,.step,.shake{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <p class="team">🌈 Skyarc（スカイアーク）</p>
+    <h1>2つのチャットに<br>参加しましょう</h1>
+    <p>チームの大事な情報が届きます。<br>登録もログインも要りません。</p>
+  </header>
+
+  <section class="step" id="s1">
+    <div class="step-h"><i>1</i><h2>お名前と系列を入れる</h2></div>
+    <div class="f">
+      <label for="nm">お名前（ニックネームでも大丈夫です）</label>
+      <input id="nm" type="text" autocomplete="off" enterkeyhint="done" maxlength="40" placeholder="例：山田はなこ">
+    </div>
+    <div class="f">
+      <label for="kei">系列</label>
+      <select id="kei"></select>
+      <p class="hint">分からないときは、<br>このページを送ってくれた方に聞いてください。</p>
+    </div>
+  </section>
+
+  <section class="step" id="s2">
+    <div class="step-h"><i>2</i><h2>できた名前をコピーする</h2></div>
+    <div class="res" id="res" aria-live="polite"></div>
+    <button type="button" class="btn copy off" id="copy">📋 名前をコピーする</button>
+    <p class="msg" id="copyMsg" aria-live="polite" hidden></p>
+  </section>
+
+  <section class="step locked" id="s3">
+    <div class="step-h"><i>3</i><h2>2つのチャットに入る</h2></div>
+    <p id="joinMsg" class="msg" style="margin:0;text-align:left" aria-live="polite"></p>
+    <div class="chat">
+      <h3>チームの交流チャット</h3>
+      <a class="btn join" href="https://line.me/ti/g2/TJLFirmMubg3EgD_Eu1NFg-0dak0Mggqg4l-Hw?utm_source=invitation&amp;utm_medium=link_copy&amp;utm_campaign=default" target="_blank" rel="noopener">交流チャットに参加する</a>
+    </div>
+    <div class="chat">
+      <h3>PR・体験受講 専用チャット</h3>
+      <a class="btn join" href="https://line.me/ti/g2/gbb3x61l5IuzViBiZ6xVG9NeyGN57yxlA9GBFw?utm_source=invitation&amp;utm_medium=link_copy&amp;utm_campaign=default" target="_blank" rel="noopener">PRチャットに参加する</a>
+    </div>
+    <details class="qr" id="qr">
+      <summary>パソコンで見ている方はQRコードで</summary>
+      <p class="hint">スマホのカメラで読み取り、<br>2でできた名前を入れて参加してください。</p>
+      <div class="qr-in">
+        <figure><img src="img/qr-skyarc-chat.png" alt="交流チャットのQRコード" width="140" height="140"><figcaption>交流チャット</figcaption></figure>
+        <figure><img src="img/qr-skyarc-pr.png" alt="PRチャットのQRコード" width="140" height="140"><figcaption>PRチャット</figcaption></figure>
+      </div>
+    </details>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const nm = $("nm"), kei = $("kei"), res = $("res"), copy = $("copy"), copyMsg = $("copyMsg"), joinMsg = $("joinMsg"), s3 = $("s3");
+  const KEY = "sky_chat_join_v1";   /* LINEから戻ってきたときに、続きから使えるように、この端末の中にだけ覚えます */
+  let copied = "";                  /* コピーずみの名前 */
+
+  /* 系列の選択肢（新しい一覧が届いたら、config.js が自動で入れかえます） */
+  kei.add(new Option("選んでください", ""));
+  (window.SKY_KEIRETSU || []).forEach(k => kei.add(new Option(k, k)));
+  function pickKei(v){
+    if(!v) return;
+    if(!Array.from(kei.options).some(o => o.value === v)) return;
+    kei.value = v;
+  }
+
+  function nick(){ const n = nm.value.trim(); return n && kei.value ? skyNick.make(n, kei.value).text : ""; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify({ n:nm.value.trim(), k:kei.value, c:copied, t:Date.now() })); }catch(e){} }
+  function say(el, text, cls){ el.textContent = text; el.className = "msg" + (cls ? " " + cls : ""); el.hidden = !text; }
+
+  function paint(){
+    const t = nick(), ok = !!t && copied === t;
+    $("s1").classList.toggle("ok", !!t);
+    $("s2").classList.toggle("ok", ok);
+    res.classList.toggle("made", !!t);
+    if(t) skyNick.render(res, nm.value.trim(), kei.value);
+    else{ skyNick.clearWarn(res); res.textContent = !nm.value.trim() ? (kei.value ? "お名前を入れてください" : "ここに、名前ができます") : "系列を選んでください"; }
+    copy.className = "btn copy" + (!t ? " off" : ok ? " done" : "");
+    copy.textContent = ok ? "✓ コピーしました" : "📋 名前をコピーする";
+    s3.classList.toggle("locked", !ok);
+    if(!ok) $("qr").open = false;
+    say(joinMsg, ok ? "参加するとき、コピーした名前を\nニックネームの欄に貼り付けてください。" : "先に、名前をコピーしてください。", ok ? "good" : "");
+  }
+  function shake(el){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); setTimeout(() => el.classList.remove("shake"), 500); }
+
+  /* 足りない所まで戻って、何をすればいいかをお知らせします */
+  function guide(){
+    const t = nick();
+    const el = !nm.value.trim() ? nm : !kei.value ? kei : copy;
+    el.scrollIntoView({ behavior:"smooth", block:"center" });
+    shake(el);
+    say(copyMsg, t ? "先に「名前をコピーする」を押してください" : (!nm.value.trim() ? "先に、お名前を入れてください" : "先に、系列を選んでください"), "ng");
+  }
+
+  function changed(){ say(copyMsg, ""); paint(); save(); }
+  nm.addEventListener("input", changed);
+  nm.addEventListener("keydown", e => { if(e.key === "Enter" && !e.isComposing) nm.blur(); });
+  kei.addEventListener("change", changed);
+  document.addEventListener("sky-keiretsu", paint);
+
+  copy.addEventListener("click", async () => {
+    const t = nick();
+    if(!t){ guide(); return; }
+    const ok = await skyNick.copy(t);
+    copied = t; paint(); save();
+    if(ok) say(copyMsg, "");
+    else{   /* コピーできない端末でも、止まらずに進めるように */
+      copy.className = "btn copy"; copy.textContent = "📋 名前をコピーする";
+      say(copyMsg, "自動でコピーできませんでした。\n上の名前を長押しして、コピーしてください", "ng");
+    }
+  });
+
+  document.querySelectorAll(".join").forEach(a => a.addEventListener("click", e => { if(s3.classList.contains("locked")){ e.preventDefault(); guide(); } }));
+  $("qr").querySelector("summary").addEventListener("click", e => { if(s3.classList.contains("locked")){ e.preventDefault(); guide(); } });
+
+  /* 前に入れた内容、またはログインずみの方のお名前と系列を、先に入れておきます */
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY) || "null");
+    const m = JSON.parse(localStorage.getItem("skyarc_member") || "null");
+    if(s && (s.n || s.k)){ nm.value = s.n || ""; pickKei(s.k); copied = Date.now() - (s.t || 0) < 30 * 60 * 1000 ? (s.c || "") : ""; }
+    else if(m && m.id){ nm.value = m.name || ""; pickKei(m.keiretsu); }
+  }catch(e){}
+  paint();
+})();
+</script>
+<script src="track.js"></script>
+</body>
+</html>
