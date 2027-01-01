@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="../../beta.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<!-- BAMの「みんなの感想」（v1.2.274）
+<!-- BAMの「みんなの感想」（v1.2.275）
      ・BAMレクチャーで提出されたフィードバックが、オープンチャットのように並びます
      ・年月は「0日目を了承した月」。月の切り替え・系列でしぼる・並べ替え・お名前でしぼる ができます
      ・応援（👏🔥💖🙌）は、スプレッドシートの「BAM応援」タブに残ります
@@ -190,7 +190,8 @@
         row.appendChild(b);
       });
       if(row.childNodes.length) box.appendChild(row);
-      if(any){ var t=names.slice(0,3).map(function(x){ return x+'さん'; }).join('、')+(names.length>3?' ほか'+(names.length-3)+'人':'')+'が応援しています'; box.appendChild(el('div','names',t)); }
+      if(any){ var mn=p.r.some(function(c){ return c.me; })?(BAMX.me()||{}).name:null; names.sort(function(x,y){ return (y===mn)-(x===mn); });
+        var t=names.slice(0,3).map(function(x){ return x===mn?'あなた':x+'さん'; }).join('、')+(names.length>3?' ほか'+(names.length-3)+'人':'')+'が応援しています'; box.appendChild(el('div','names',t)); }
       box.appendChild(msg);
     }
     var busy=false;

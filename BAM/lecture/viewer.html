@@ -278,6 +278,7 @@
   .lcard ol.rules{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:9px}
   .lcard ol.rules li{background:#F6F4FC;border-radius:10px;padding:10px 12px}
   .lcard ol.rules b{display:block;color:#6E5FB5;margin-bottom:2px}
+  .lcard .lc-share{margin:0 0 12px;font-size:13.5px;line-height:1.7;background:#F0EDF9;border-radius:12px;padding:10px 12px;color:#4a4362}
   .lcard .lc-prog{font-size:12.5px;color:#7A7390;margin:0 0 10px}
   .lcard .lc-prog.ok{color:#2E7D32;font-weight:700}
   .lcard label.lc-ck{display:flex;gap:9px;align-items:flex-start;margin:10px 0;font-size:14px;cursor:pointer}
@@ -749,6 +750,7 @@ window.__bamMain=function(S){
       var s=S.days[day];
       d.innerHTML='<h3>フィードバックフォーム</h3><p class="lc-msg ok">✓ 提出済みです（'+s.fb+'）。</p><div class="fdone"></div>'
         +(day<9?'<a class="lc-link" href="viewer.html?day='+(day+1)+'">'+(day+1)+'日目へ進む →</a>':'<p class="lc-msg ok">これで全日程が完了です。</p><a class="lc-link" href="ending.html?v='+window.BAM_DATA_V+'">🎬 エンディングを見る</a>')
+        +'<a class="lc-link" href="minna.html">💬 みんなの感想を見て、応援する</a>'
         +'<a class="lc-link" href="index.html">≡ 目次に戻る</a>'
         +(ADM?'':'<button type="button" class="lc-go lc-edit" style="margin-top:12px">✏️ フィードバックを書き直す</button>');
       d.querySelector('.fdone').textContent=s.text||'';
@@ -777,7 +779,8 @@ window.__bamMain=function(S){
         ta.addEventListener('input',function(){ ta.classList.remove('bad'); w.classList.remove('bad'); warn.hidden=true; });
         tas.push(ta); w.appendChild(ta); d.appendChild(w);
       });
-      var send=document.createElement('button'); send.type='button'; send.className='lc-go'; send.textContent='書き直して保存する'; d.appendChild(send);
+      var send=document.createElement('button'); send.type='button'; send.className='lc-go'; send.textContent='書き直して保存する';
+      var shr=document.createElement('p'); shr.className='lc-share'; shr.textContent='💬「みんなの感想」に並んでいる分は、そちらも書き直した内容に変わります。'; d.appendChild(shr); d.appendChild(send);
       var back=document.createElement('button'); back.type='button'; back.className='lc-go'; back.textContent='書き直さずに戻る'; back.style.cssText='margin-top:10px;background:#F0EDF9;color:#5B4BA8'; d.appendChild(back);
       var msg=document.createElement('div'); msg.className='lc-msg'; d.appendChild(msg);
       back.addEventListener('click',function(){ showDone(); d.scrollIntoView({block:'start',behavior:'smooth'}); });
@@ -804,7 +807,7 @@ window.__bamMain=function(S){
       d.insertBefore(admNote(), d.querySelector('.lc-link'));
       return d;
     }
-    d.innerHTML='<h3>フィードバックフォームを記入する</h3><p class="lc-lead">上のフォームの内容を、ここに記入して提出します。</p>'
+    d.innerHTML='<h3>フィードバックフォームを記入する</h3><p class="lc-lead">上のフォームの内容を、ここに記入して提出します。</p><p class="lc-share">💬 提出した内容は、お名前・系列といっしょに「みんなの感想」に並び、ログインした会員のみなさんが読めます。'+(day===6?'「LINKでは誰に相談しますか」の答えだけは、ほかの方のお名前が入るため、並びません。':'')+'</p>'
       +'<div class="lc-prog" id="fbProg"></div><button type="button" class="lc-go" id="fbOpen">フォームを開く</button><div class="lc-msg" id="fbOpenMsg"></div><div id="fbBody" hidden></div>';
     var prog=d.querySelector('#fbProg'), open=d.querySelector('#fbOpen'), body=d.querySelector('#fbBody');
     var draft=[]; try{ draft=JSON.parse(localStorage.getItem(DKEY)||'[]'); }catch(e){}
@@ -818,6 +821,7 @@ window.__bamMain=function(S){
       tas.push(ta); w.appendChild(ta); body.appendChild(w);
     });
     var ck=document.createElement('label'); ck.className='lc-ck'; ck.innerHTML='<input type="checkbox"><span>すべての項目を記入しました。</span>'; body.appendChild(ck);
+    var sh=document.createElement('p'); sh.className='lc-share'; sh.textContent='💬 提出すると、お名前・系列といっしょに「みんなの感想」に並びます。'; body.appendChild(sh);
     var send=document.createElement('button'); send.type='button'; send.className='lc-go'; send.textContent='提出する'; send.disabled=true; body.appendChild(send);
     var msg=document.createElement('div'); msg.className='lc-msg'; body.appendChild(msg);
     var cb=ck.querySelector('input');
