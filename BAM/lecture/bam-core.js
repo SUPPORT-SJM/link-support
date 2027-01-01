@@ -148,5 +148,5 @@
     for (var i = 1; i <= 9; i++) { if (!(d[i] && d[i].fb)) return false; }
     return true;
   }
-  window.BAMX = { who: who, me: me, call: call, unlocked: unlocked, admin: admin, boot: boot, save: save, cleared: cleared };
+  window.BAMX = { tips: TIPS, who: who, me: me, call: call, unlocked: unlocked, admin: admin, boot: boot, save: save, cleared: cleared };
 })();

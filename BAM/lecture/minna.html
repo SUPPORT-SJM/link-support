@@ -12,13 +12,14 @@
 <script src="../../login.js"></script>
 <script src="../../nickname.js"></script>
 <script src="bam-pass.js?v=20270101-2"></script>
-<script src="bam-core.js?v=20270101-2"></script>
+<script src="bam-core.js?v=20270101-279"></script>
 <link rel="stylesheet" href="../../beta.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <!-- BAMの「みんなの感想」（v1.2.275）
-     ・BAMレクチャーで提出されたフィードバックが、オープンチャットのように並びます
-     ・年月は「0日目を了承した月」。月の切り替え・系列でしぼる・並べ替え・お名前でしぼる ができます
+     ・BAMレクチャーで提出されたフィードバックが、オープンチャットのように、上から下へ1本で並びます（新しいものが下。月では分けず、ずっと残ります。v1.2.279）
+     ・開いたときは、いちばん下（最新）から。上の「前の感想を見る」でさかのぼります
+     ・検索（お名前・感想の中の言葉）・系列でしぼる・並べ替え ができます。人数・件数・だれが応援したかは出しません
      ・1日目を始めると「🌈お名前/系列 が参加しました」が流れに入ります（v1.2.277）
      ・お名前の出し方は、オープンチャットの名前づくり（nickname.js）と同じ決まりです（🌈お名前/Skyarc＋系列）
      ・only が付いた感想・参加は、ご本人のログインの時だけGASが返す、仮の表示です
@@ -38,37 +39,25 @@
        padding:calc(env(safe-area-inset-top,0px) + 9px) 10px 9px}
   #bar a,#bar button{flex:0 0 auto;color:#fff;background:rgba(255,255,255,.17);border:0;border-radius:10px;padding:9px 11px;font-size:13px;font-weight:700;line-height:1.1;text-decoration:none;cursor:pointer;white-space:nowrap}
   #bar b{flex:1;min-width:0;text-align:center;font-family:var(--f-head);font-size:16px;line-height:1.3}
+  #bar b small{display:block;font-family:var(--f-body);font-size:11px;font-weight:500;line-height:1.3}
   .wrap{max-width:600px;margin:0 auto;min-height:100vh;background:rgba(240,237,249,.94);padding:14px 12px calc(env(safe-area-inset-bottom,0px) + 110px)}
+  /* 検索・系列・並べ替え（画面の上に残ります） */
+  #ctl{position:sticky;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:20;padding:10px 12px;margin:0 0 14px}
   .panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 4px 14px rgba(60,42,110,.07)}
   .trial{display:flex;gap:8px;align-items:flex-start;background:#FFF7E3;border:1px solid #F0D48A;color:#6B4E00;border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:13px;line-height:1.65}
-  .months{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}
-  .months::-webkit-scrollbar{display:none}
-  .months button{flex:0 0 auto;border:1px solid #D8D1EE;background:#fff;color:var(--btn);border-radius:22px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
-  .months button.on{background:var(--btn);border-color:var(--btn);color:#fff}
-  h2{font-family:var(--f-head);font-size:16px;line-height:1.5;margin:2px 0 8px;color:var(--deep)}
-  h2 small{font-family:var(--f-body);font-size:13px;font-weight:700;color:var(--sub);margin-left:8px;white-space:nowrap}
-  /* お名前は、2段で横に流して見ます */
-  .people{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:max-content;justify-content:start;gap:7px;overflow-x:auto;margin:0 -14px;padding:0 14px 6px;scrollbar-width:thin;scrollbar-color:#CFC6EC transparent}
-  .people.one{grid-template-rows:auto}
-  .people button{display:flex;align-items:center;gap:6px;max-width:100%;border:1px solid var(--line);background:#F8F6FD;color:var(--ink);border-radius:20px;padding:6px 11px 6px 6px;font-size:13px;font-weight:700;cursor:pointer;text-align:left;line-height:1.35}
-  .people button small{font-weight:500;color:var(--sub);font-size:11.5px;white-space:nowrap}
-  .people button.on{background:var(--btn);border-color:var(--btn);color:#fff}
-  .people button.on small{color:#fff}
-  .ava{flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:700;font-family:var(--f-head)}
-  .people .ava{width:24px;height:24px;font-size:12px}
-  .find{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .find{display:flex;gap:8px}
   .find input{flex:1;min-width:0;font-family:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #D8D1EE;border-radius:12px;padding:9px 12px;height:44px}
   .find input:focus,.tools select:focus,.write textarea:focus{outline:none;border-color:var(--btn)}
   .find button{flex:0 0 auto;border:0;border-radius:12px;background:var(--btn);color:#fff;font-size:14px;font-weight:700;padding:0 16px;height:44px;cursor:pointer}
-  .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-  .tools label{display:block;min-width:0;font-size:12px;font-weight:700;color:var(--sub)}
-  .tools select{display:block;width:100%;margin-top:4px;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #D8D1EE;border-radius:12px;padding:9px 8px;height:44px}
-  .now{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--sub);margin:2px 4px 12px}
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .tools select{display:block;width:100%;min-width:0;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #D8D1EE;border-radius:12px;padding:9px 8px;height:44px}
+  .now{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--sub);margin:8px 2px 0}
   .now button{border:0;background:var(--btn);color:#fff;border-radius:16px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer}
   .sep{text-align:center;margin:16px 0 12px}
   .sep span{display:inline-block;background:#DFD8F3;color:#5a4fa0;font-size:12px;font-weight:700;border-radius:20px;padding:4px 13px}
   .post{display:flex;gap:8px;align-items:flex-start;margin:0 0 20px}
-  .post>.ava{width:38px;height:38px;font-size:16px;margin-top:2px}
+  /* 丸いしるしは、虹色のふちで明るく見せます */
+  .post>.ava{width:42px;height:42px;font-size:16px;margin-top:0;border:3px solid transparent;color:#4a4362;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from 210deg,#FF8A8A,#FFC27A,#FFE97A,#9BE3A0,#8CC8FF,#B9A2FF,#FF9ED2,#FF8A8A) border-box}
   .post .col{flex:1;min-width:0}
   .who{font-size:12.5px;font-weight:700;color:#4a4362;margin:0 0 4px 4px;line-height:1.5;overflow-wrap:anywhere}
   .bub{position:relative;background:#fff;border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:12px 14px;box-shadow:0 1px 3px rgba(60,42,110,.08)}
@@ -83,14 +72,16 @@
   .qa .a{font-size:15px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
   .bub.fold .qa.x{display:none}
   .bub.fold .qa .a{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .bub.fold .qa.hit .a{display:block;overflow:visible}
   .bub:not(.fold) .qa .q{white-space:pre-wrap;overflow:visible}
   .full{display:block;width:100%;margin-top:10px;border:0;border-top:1px solid var(--line);background:none;color:var(--btn);font-size:13.5px;font-weight:700;padding:10px 0 0;cursor:pointer}
   .time{font-size:11px;color:var(--sub);margin:4px 6px 0}
   .mine .time{text-align:right}
   .cheer{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:330px;margin:7px 0 0}
-  .mine .cheer{display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:none}
-  .cheer button,.cheer span{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:40px;border-radius:20px;border:1px solid #D8D1EE;background:#fff;color:var(--btn);font-size:13px;font-weight:700;padding:0 8px;transition:transform .15s,background .15s}
+  .mine .cheer{margin-left:auto}
+  .cheer button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:40px;border-radius:20px;border:1px solid #D8D1EE;background:#fff;color:var(--btn);font-size:13px;font-weight:700;padding:0 8px;transition:transform .15s,background .15s}
   .cheer button{cursor:pointer}
+  .cheer button:active{background:#E9E3FB}
   .cheer i{font-style:normal;font-size:18px;line-height:1}
   .cheer button.on{background:var(--btn);border-color:var(--btn);color:#fff}
   .cheer button.pop{transform:scale(1.13)}
@@ -103,7 +94,7 @@
   .post.mine .col{text-align:right}
   .post.mine .bub{text-align:left}
   .join .only{margin:5px 0 0}
-  .says{margin:8px 0 0;display:grid;gap:6px}
+  .says{text-align:left;margin:8px 0 0;display:grid;gap:6px}
   .say{background:#FFFDF5;border:1px solid #F0E2B6;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.65}
   .say b{display:block;font-size:11.5px;color:#6B4E00;line-height:1.5;overflow-wrap:anywhere}
   .say p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -116,8 +107,6 @@
   .write .r button{border:0;border-radius:18px;padding:10px 16px;font-size:13.5px;font-weight:700;cursor:pointer;background:var(--btn);color:#fff}
   .write .r button.c{background:var(--mist);color:var(--btn)}
   .write .r button:disabled{opacity:.5}
-  .names{font-size:12px;color:var(--sub);margin:5px 6px 0;line-height:1.6}
-  .mine .names{text-align:right}
   .emsg{font-size:12.5px;color:#C62828;font-weight:700;margin:6px 4px 0}
   .next{display:block;width:100%;border:0;border-radius:24px;background:var(--btn);color:#fff;font-size:15px;font-weight:700;padding:13px;cursor:pointer;box-shadow:0 3px 10px rgba(91,75,168,.3)}
   .empty{text-align:center;padding:26px 18px}
@@ -126,31 +115,37 @@
   .empty a{display:inline-block;background:var(--btn);color:#fff;text-decoration:none;font-weight:700;border-radius:22px;padding:11px 22px}
   .foot{margin:26px 0 0;text-align:center;font-size:11.5px;color:var(--sub);line-height:1.7}
   .adm{background:#FFF3E0;border:1px solid #FFCC80;border-radius:12px;padding:10px 12px;margin:0 0 12px;color:#8A4B00;font-size:13px;line-height:1.7}
+  #prev{margin:0 0 16px}
+  /* 待っている間のぐるぐる（どこまで流していても、画面のまん中に出ます） */
+  #wait{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  #wait p{margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);font-size:14px;font-weight:500;line-height:1.75;text-align:left}
+  #wait>div{width:min(320px,calc(100vw - 40px));background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 36px rgba(42,36,56,.28);padding:22px 26px;text-align:center;font-size:15px;font-weight:700;line-height:1.7;color:var(--ink)}
+  #wait i{display:block;width:46px;height:46px;margin:0 auto 12px;border-radius:50%;border:5px solid #EDEAF9;border-top-color:var(--btn);animation:spin .85s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
   #list.busy{opacity:.45;pointer-events:none}
 </style>
 </head>
 <body>
-<header id="bar"><a href="index.html">≡ 目次に戻る</a><b>みんなの感想</b><button type="button" id="reload">↻ 更新</button></header>
+<header id="bar"><a href="index.html">≡ 目次に戻る</a><b>みんなの感想<small>🌱 応援はテスト運用中</small></b><button type="button" id="reload">↻ 更新</button></header>
+<div id="wait" role="status" hidden><div><i></i>読み込んでいます。<br>少しお待ちください<p id="waitTip"></p></div></div>
 <div class="wrap">
   <div id="mount"></div>
   <div id="app" hidden>
-    <div class="trial" id="trial"><span>🌱</span><span><b>応援は、いまテスト運用中です。</b><br>マークを押すと届きます（もう一度で取り消し）。<br>9日目まで終わった方は「ひとこと」も書けます。</span></div>
-    <div id="adm"></div>
-    <div class="panel">
-      <div class="months" id="months"></div>
-      <h2 id="ptitle"></h2>
-      <div class="people" id="people"></div>
-      <form class="find" id="find"><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="🔍 名前でさがす" aria-label="名前でさがす"><button type="submit">さがす</button></form>
+    <div class="panel" id="ctl">
+      <form class="find" id="find"><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="🔍 名前や言葉でさがす" aria-label="名前や感想の中の言葉でさがす"><button type="submit">さがす</button></form>
       <div class="tools">
-        <label>系列でしぼる<select id="kei"></select></label>
-        <label>並べ替え<select id="sort">
-          <option value="new">新しい順</option><option value="old">古い順</option><option value="name">お名前順</option><option value="kei">系列順</option>
-        </select></label>
+        <select id="kei" aria-label="系列でしぼる"></select>
+        <select id="sort" aria-label="並べ替え">
+          <option value="old">新しいものが下</option><option value="new">新しいものが上</option><option value="name">お名前順</option><option value="kei">系列順</option>
+        </select>
       </div>
+      <div class="now" id="now" hidden></div>
     </div>
-    <div class="now" id="now"></div>
+    <div class="trial" id="trial"><span>🌱</span><span><b>応援は、いまテスト運用中です。</b><br>感想の下のマークを押すと、応援が届きます（もう一度押すと取り消し）。<br>9日目まで終わった方は「ひとこと」も書けます。</span></div>
+    <div id="adm"></div>
+    <button type="button" class="next" id="prev" hidden>↑ 前の感想を見る</button>
     <div id="list"></div>
-    <button type="button" class="next" id="next" hidden>続きの感想を見る</button>
+    <button type="button" class="next" id="next" hidden>続きを見る</button>
     <div class="foot">Skyarc内だけの場所です。外部への共有はしないでください。</div>
   </div>
 </div>
@@ -158,14 +153,12 @@
 (function(){
   "use strict";
   var $=function(id){ return document.getElementById(id); };
-  var st={ ym:'', kei:'', who:'', q:'', sort:'new' }, R=null, shown=0, req=0, lastSep='';
+  var st={ kei:'', q:'', sort:'old' }, R=null, items=[], req=0;
   var KN={ '👍':'いいね', '💖':'ハート', '⭐':'星', '💪':'応援してるよ', '👏':'すばらしい', '🔥':'熱い', '🙌':'いっしょにがんばろう' };
   var SAYMAX=200;
-  var COL=['#6E5FB5','#3F7FB8','#2F8F7B','#B8643F','#A84C86','#5E7D2F','#8A5FBF','#B04A5A'];
   function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
-  function ymT(s){ var m=/^(\d{4})\/(\d{2})/.exec(s||''); return m?m[1]+'年'+(+m[2])+'月':''; }
-  function dayT(s){ var m=/^(\d{4})\/(\d{2})\/(\d{2})/.exec(s||''); if(!m) return ''; var w='日月火水木金土'.charAt(new Date(+m[1],+m[2]-1,+m[3]).getDay()); return (+m[2])+'月'+(+m[3])+'日（'+w+'）'; }
-  function ava(name,key){ var h=0,s=String(key||name); for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; var a=el('span','ava',Array.from(String(name||'？').trim())[0]||'？'); a.style.background=COL[h%COL.length]; return a; }
+  function dayT(s){ var m=/^(\d{4})\/(\d{2})\/(\d{2})/.exec(s||''); if(!m) return ''; var w='日月火水木金土'.charAt(new Date(+m[1],+m[2]-1,+m[3]).getDay()); return (+m[1]!==new Date().getFullYear()?m[1]+'年':'')+(+m[2])+'月'+(+m[3])+'日（'+w+'）'; }
+  function ava(name){ return el('span','ava',Array.from(String(name||'？').trim())[0]||'？'); }
 
   /* お名前の出し方は、オープンチャットの名前づくりと同じです */
   function nick(p){ return p.kei?window.skyNick.make(p.name,p.kei).text:'🌈'+p.name; }
@@ -182,55 +175,30 @@
   function shortQ(q){ return q.replace(/^[\s　※✅⚫︎◉【】《》『』❶-❿①-⑳]+/,'').replace(/[【】《》『』]/g,'').replace(/\s+/g,' '); }
 
   function norm(s){ return String(s||'').normalize('NFKC').toLowerCase().replace(/\s/g,'').replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 96); }); }
-  function drawMonths(){
-    var h=$('months'); h.innerHTML='';
-    R.months.forEach(function(m){
-      var b=el('button',m.ym===R.ym?'on':'',ymT(m.ym)); b.type='button';
-      b.onclick=function(){ if(st.ym===m.ym) return; st.ym=m.ym; st.who=''; load(); };
-      h.appendChild(b); if(m.ym===R.ym) setTimeout(function(){ h.scrollLeft=Math.max(0,b.offsetLeft-60); },0);
-    });
-  }
-  function drawPeople(){
-    var k=norm(st.q), ps=R.people.filter(function(p){ return (!st.kei||p.kei===st.kei)&&(!k||norm(p.name+p.kei).indexOf(k)>=0); });
-    $('ptitle').textContent=ymT(R.ym)+'のBAM'; $('ptitle').appendChild(el('small','','参加した人 '+ps.length+'人'));
-    var h=$('people'); h.innerHTML=''; h.classList.toggle('one',ps.length<3);
-    ps.forEach(function(p){
-      var b=el('button',p.k===st.who?'on':''); b.type='button'; b.setAttribute('aria-pressed',p.k===st.who);
-      b.appendChild(ava(p.name,p.k)); b.appendChild(el('span','',p.name)); b.appendChild(el('small','',p.all?'🎉 完走':p.n?p.n+'日目':'始めました'));
-      b.onclick=function(){ st.who=st.who===p.k?'':p.k; load(); };
-      h.appendChild(b);
-    });
-    var on=h.querySelector('.on'); if(on) setTimeout(function(){ h.scrollLeft=Math.max(0,on.offsetLeft-h.offsetLeft-40); },0);
-  }
   function drawTools(){
-    var c={}, s=$('kei'); (window.SKY_KEIRETSU||[]).forEach(function(k){ c[k]=0; }); if(st.kei) c[st.kei]=0; R.people.forEach(function(p){ if(p.kei) c[p.kei]=(c[p.kei]||0)+1; });
+    var s=$('kei'), c=(window.SKY_KEIRETSU||[]).slice(); (R.keis||[]).concat(st.kei||[]).forEach(function(k){ if(c.indexOf(k)<0) c.push(k); });
     s.innerHTML=''; var o=el('option','','すべての系列'); o.value=''; s.appendChild(o);
-    Object.keys(c).sort(function(a,b){ return (c[b]>0)-(c[a]>0)||a.localeCompare(b,'ja'); }).forEach(function(k){ var x=el('option','',k+'（'+c[k]+'人）'); x.value=k; s.appendChild(x); });
+    c.forEach(function(k){ var x=el('option','',k); x.value=k; s.appendChild(x); });
     s.value=st.kei; $('sort').value=st.sort;
   }
-  function reset(){ st.kei=''; st.who=''; st.q=''; $('q').value=''; load(); }
+  function reset(){ st.kei=''; st.q=''; $('q').value=''; load(); }
   function drawNow(){
-    var n=$('now'); n.innerHTML=''; var who=R.people.filter(function(p){ return p.k===st.who; })[0];
-    n.appendChild(el('span','','感想 '+R.count+'件'+(st.kei?'／'+st.kei+' だけ':'')+(who?'／'+who.name+' さんだけ':'')+(st.q?'／「'+st.q+'」でさがしています':'')));
-    if(R.total&&(st.kei||who||st.q)){ var b=el('button','','全員の感想に戻す'); b.type='button'; b.onclick=reset; n.appendChild(b); }
+    var n=$('now'), on=!!R.total&&!!(st.kei||st.q); n.innerHTML=''; n.hidden=!on; if(!on) return;
+    n.appendChild(el('span','',(st.kei?st.kei+' だけ':'')+(st.kei&&st.q?'／':'')+(st.q?'「'+st.q+'」でさがしています':'')));
+    var b=el('button','','全員の感想に戻す'); b.type='button'; b.onclick=reset; n.appendChild(b);
   }
   function cheerRow(p){
     var box=el('div'), msg=el('div','emsg'), says=el('div'), form=el('div'); msg.hidden=true;
     function draw(){
-      box.innerHTML=''; var row=el('div','cheer'), names=[], any=false;
+      box.innerHTML=''; var row=el('div','cheer');
       p.r.forEach(function(c){
-        if(c.n) any=true;
-        c.names.forEach(function(x){ if(names.indexOf(x)<0) names.push(x); });
-        if(p.mine){ if(!c.n) return; var s=el('span'); s.appendChild(el('i','',c.e)); s.appendChild(document.createTextNode(c.n)); row.appendChild(s); return; }
         var b=el('button',c.me?'on':''); b.type='button'; b.title=KN[c.e]||''; b.setAttribute('aria-label',(KN[c.e]||'応援')+' '+c.n+'人'); b.setAttribute('aria-pressed',!!c.me);
         b.appendChild(el('i','',c.e)); if(c.n) b.appendChild(document.createTextNode(c.n));
         b.onclick=function(){ send(c); };
         row.appendChild(b);
       });
       if(!p.mine&&(R.can||BAMX.admin())){ var w=el('button','w','ひとこと'); w.type='button'; w.onclick=openForm; row.appendChild(w); }
-      if(row.childNodes.length) box.appendChild(row);
-      if(any){ var mn=p.r.some(function(c){ return c.me; })?(BAMX.me()||{}).name:null; names.sort(function(x,y){ return (y===mn)-(x===mn); });
-        var t=names.slice(0,3).map(function(x){ return x===mn?'あなた':x+'さん'; }).join('、')+(names.length>3?' ほか'+(names.length-3)+'人':'')+'が応援しています'; box.appendChild(el('div','names',t)); }
+      box.appendChild(row);
       box.appendChild(msg); box.appendChild(says); box.appendChild(form);
     }
     /* ひとこと（文字は textContent で入れるので、書かれた記号はそのまま文字として出ます） */
@@ -266,8 +234,8 @@
     function send(c){
       if(busy) return;
       if(stopAdm()) return;
-      busy=true; msg.hidden=true; var on=!c.me, before=JSON.stringify(p.r), me=(BAMX.me()||{}).name||'あなた';
-      c.me=on; c.n+=on?1:-1; if(on) c.names.push(me); else c.names=c.names.filter(function(x){ return x!==me; });
+      busy=true; msg.hidden=true; var on=!c.me, before=JSON.stringify(p.r);
+      c.me=on; c.n+=on?1:-1;
       draw(); var b=box.querySelectorAll('.cheer button')[p.r.indexOf(c)]; if(on&&b){ b.classList.add('pop'); setTimeout(function(){ b.classList.remove('pop'); },170); }
       var bad=function(t){ p.r=JSON.parse(before); msg.hidden=false; msg.textContent=t; draw(); };
       BAMX.call({ action:'bamCheer', k:p.k, day:p.d, e:c.e, on:on?1:0 },true).then(function(j){ busy=false; if(j&&j.ok){ p.r=j.r; draw(); } else bad('応援を送れませんでした。もう一度お試しください。'); })
@@ -281,19 +249,21 @@
     s.appendChild(el('small','',(st.sort==='name'||st.sort==='kei'?dayT(p.at)+' ':'')+p.at.slice(11,16)+'　1日目スタート')); d.appendChild(s); if(p.only){ d.appendChild(el('br')); d.appendChild(el('div','only',ONLY)); } return d;
   }
   function postEl(p){
-    var w=el('article','post'+(p.mine?' mine':'')); w.appendChild(ava(p.name,p.k));
+    var w=el('article','post'+(p.mine?' mine':'')); w.appendChild(ava(p.name));
     var col=el('div','col'); w.appendChild(col);
     col.appendChild(el('div','who',nick(p)+(p.mine?'（あなた）':'')));
     if(p.only) col.appendChild(el('div','only',ONLY));
     var b=el('div','bub fold'); col.appendChild(b); b.appendChild(el('span','dayt',p.d+'日目のフィードバック'));
-    var qa=parse(p.text), FOLD=2, long=qa.length>FOLD||qa.some(function(x){ return x.a.length>90||x.a.split('\n').length>4; });
+    /* 言葉でさがしたときは、その言葉がある答えを先に見せます */
+    var qa=parse(p.text), FOLD=2, k=norm(st.q), hits=[]; if(k&&norm(p.name+p.kei).indexOf(k)<0) qa.forEach(function(x,i){ if(norm(x.a).indexOf(k)>=0) hits.push(i); });
+    var seen=hits.length?hits.slice(0,FOLD):[0,1], long=qa.length>FOLD||qa.some(function(x){ return x.a.length>90||x.a.split('\n').length>4; });
     qa.forEach(function(x,i){
-      var d=el('div','qa'+(i>=FOLD?' x':'')), q=null;
+      var d=el('div','qa'+(seen.indexOf(i)<0?' x':hits.length?' hit':'')), q=null;
       if(x.q){ q=el('div','q',shortQ(x.q)); q._s=shortQ(x.q); q._l=x.q; d.appendChild(q); }
       d.appendChild(el('div','a',x.a)); b.appendChild(d);
     });
     if(long||qa[0].q){
-      var t=qa.length>FOLD?'もっと見る（あと'+(qa.length-FOLD)+'個の答え）':'全部見る', f=el('button','full',t); f.type='button';
+      var t=qa.length>FOLD?'もっと見る（あと'+(qa.length-Math.min(seen.length,qa.length))+'個の答え）':'全部見る', f=el('button','full',t); f.type='button';
       f.onclick=function(){ var open=b.classList.toggle('fold')===false; b.querySelectorAll('.q').forEach(function(q){ q.textContent=open?q._l:q._s; }); f.textContent=open?'たたむ':t; if(!open&&w.getBoundingClientRect().top<0) w.scrollIntoView({block:'start'}); };
       b.appendChild(f);
     }
@@ -301,14 +271,14 @@
     col.appendChild(cheerRow(p));
     return w;
   }
-  function addPosts(ps){
-    var h=$('list');
-    ps.forEach(function(p){
+  function drawList(){
+    var h=$('list'), last=''; h.innerHTML='';
+    items.forEach(function(p){
       var s=st.sort==='kei'?(p.kei||'系列なし'):st.sort==='name'?p.name:dayT(p.at);
-      if(s!==lastSep){ lastSep=s; var d=el('div','sep'); d.appendChild(el('span','',s)); h.appendChild(d); }
+      if(s!==last){ last=s; var d=el('div','sep'); d.appendChild(el('span','',s)); h.appendChild(d); }
       h.appendChild(p.d?postEl(p):joinEl(p));
     });
-    shown+=ps.length; $('next').hidden=shown>=R.total;
+    var more=items.length<R.total; $('prev').hidden=!(more&&st.sort==='old'); $('next').hidden=!(more&&st.sort!=='old');
   }
   function empty(){
     var d=el('div','panel empty'); d.appendChild(el('div','big','💬')); d.appendChild(el('p','','BAMレクチャーのフィードバックを提出すると、ここに並んでいきます。どしどしフィードバックを書いて、みんなでやりたいことを叶えていきましょう！'));
@@ -319,21 +289,33 @@
     var d=el('div','panel empty'); d.appendChild(el('div','big','🔍')); d.appendChild(el('p','','合う感想が見つかりませんでした。'));
     var b=el('button','next','全員の感想に戻す'); b.type='button'; b.onclick=reset; d.appendChild(b); return d;
   }
+  /* 新しいものが下のときは、いちばん下（最新）から見せます */
+  function toEnd(){ var go=function(){ window.scrollTo(0,st.sort==='old'&&items.length?document.documentElement.scrollHeight:0); }; go(); requestAnimationFrame(go); }
+  /* 待っている間に出す、BAMのTips（1回に1つ、順ぐりに）。文は元のまま使っています：
+     「10個のBAMルール」の8番・9番（viewer.html の RULES）と、BAMを開くときの案内（bam-core.js の TIPS） */
+  var TIPS=['他者のフィードバックフォームも沢山読み、リアクションボタンを押していこう。お互いの書き込みに、賛同し合いましょう。','僕のレクチャーや書き込みは読んだり見たら、【必ずリアクションボタンを押すこと】それにより進行状態を見て、会を進めます。'].concat(BAMX.tips||[]);
+  function waitOn(){
+    var i=0; try{ i=+sessionStorage.getItem('bam-wait-tip')||0; sessionStorage.setItem('bam-wait-tip',(i+1)%TIPS.length); }catch(e){ i=Math.floor(Math.random()*TIPS.length); }
+    $('waitTip').textContent='💡 '+TIPS[i%TIPS.length]; $('wait').hidden=false;
+  }
   function load(more){
-    var my=++req; $('list').classList.toggle('busy',!more); $('next').disabled=true;
-    if(!R&&typeof window.skyLoading==='function') window.skyLoading('みんなの感想を読み込んでいます','');
-    return BAMX.call({ action:'bamWall', ym:st.ym, kei:st.kei, who:st.who, q:st.q, sort:st.sort, off:more?shown:0 }).then(function(j){
+    var my=++req; more=more===true; $('list').classList.toggle('busy',!more); $('next').disabled=$('prev').disabled=true;
+    if(!R){ if(typeof window.skyLoading==='function') window.skyLoading('みんなの感想を読み込んでいます',''); } else waitOn();
+    return BAMX.call({ action:'bamWall', kei:st.kei, q:st.q, sort:st.sort, off:more?items.length:0 }).then(function(j){
       if(typeof window.skyLoadingDone==='function') window.skyLoadingDone();
       if(my!==req) return;
-      $('next').disabled=false; $('list').classList.remove('busy');
+      $('wait').hidden=true; $('next').disabled=$('prev').disabled=false; $('list').classList.remove('busy');
       if(!j||!j.ok) return fail(j);
       $('mount').innerHTML=''; $('app').hidden=false; R=j;
-      if(!j.ym){ var nw=new Date(Date.now()+9*3600000).toISOString(); j.ym=nw.slice(0,4)+'/'+nw.slice(5,7); j.months=[{ ym:j.ym, n:0 }]; }   /* まだ1件もないときは、今月を出します */
-      st.ym=j.ym;
-      if(!more){ shown=0; lastSep=''; $('list').innerHTML=''; drawMonths(); drawPeople(); drawTools(); drawNow(); }
-      if(!j.total){ $('list').appendChild(st.kei||st.who||st.q?nohit():empty()); $('next').hidden=true; return; }
-      addPosts(j.posts);
-    }).catch(function(e){ if(typeof window.skyLoadingDone==='function') window.skyLoadingDone(); if(my===req){ $('next').disabled=false; $('list').classList.remove('busy'); console.error('BAMWALL',e); fail(); } });
+      if(more){
+        /* さかのぼって足すときは、いま見ている所が動かないようにします */
+        var H=document.documentElement, below=H.scrollHeight-window.pageYOffset, up=st.sort==='old', y=window.pageYOffset;
+        items=up?j.posts.concat(items):items.concat(j.posts); drawList(); window.scrollTo(0,up?H.scrollHeight-below:y); return;
+      }
+      items=j.posts; drawTools(); drawNow(); drawList();
+      if(!j.total) $('list').appendChild(st.kei||st.q?nohit():empty());
+      toEnd();
+    }).catch(function(e){ if(typeof window.skyLoadingDone==='function') window.skyLoadingDone(); if(my===req){ $('wait').hidden=true; $('next').disabled=$('prev').disabled=false; $('list').classList.remove('busy'); console.error('BAMWALL',e); fail(); } });
   }
   function fail(j){
     var h=$('mount'); h.innerHTML='';
@@ -343,12 +325,12 @@
     b.onclick=function(){ if(login&&typeof window.skyLoginRequired==='function') window.skyLoginRequired(function(){ location.reload(); }); else load(); };
     d.appendChild(b); h.appendChild(d); window.scrollTo(0,0);
   }
-  $('kei').onchange=function(){ st.kei=this.value; st.who=''; load(); };
-  $('find').onsubmit=function(e){ e.preventDefault(); st.q=$('q').value.trim(); st.who=''; $('q').blur(); load(); };
+  $('kei').onchange=function(){ st.kei=this.value; load(); };
+  $('find').onsubmit=function(e){ e.preventDefault(); st.q=$('q').value.trim(); $('q').blur(); load(); };
   $('q').addEventListener('search',function(){ if(!this.value&&st.q){ st.q=''; load(); } });
   $('sort').onchange=function(){ st.sort=this.value; load(); };
   $('reload').onclick=function(){ if(BAMX.me()) load(); };
-  $('next').onclick=function(){ load(true); };
+  $('next').onclick=$('prev').onclick=function(){ load(true); };
   window.BAMWALL={ load:load, st:st };
   /* ログインと、入口のパスワードの決まりは、BAMレクチャーのほかのページと同じです（bam-core.js の boot） */
   BAMX.boot($('mount'),function(){
