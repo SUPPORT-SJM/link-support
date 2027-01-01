@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BAM みんなの感想</title>
+<script src="../../config.js"></script>
+<script src="../../loading.js"></script>
+<script src="../../tips.js"></script>
+<script src="bam-tips.js?v=20261221-1"></script>
+<script src="../../login.js"></script>
+<script src="bam-core.js?v=20261223-1"></script>
+<link rel="stylesheet" href="../../beta.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- BAMの「みんなの感想」（v1.2.273）
+     ・BAMレクチャーで提出されたフィードバックが、オープンチャットのように並びます
+     ・年月は「0日目を了承した月」。月の切り替え・系列でしぼる・並べ替え・お名前でしぼる ができます
+     ・応援（👏🔥💖🙌）は、スプレッドシートの「BAM応援」タブに残ります
+     ・管理者モードの「すべて見る」のときは、見るだけです（応援は書き込みません） -->
+<style>
+  :root{--ink:#2A2438;--sub:#6F6888;--deep:#6E5FB5;--btn:#5B4BA8;--mist:#F0EDF9;--line:#E4E0F0;
+        --f-head:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
+        --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;overflow-x:hidden}
+  body{background:var(--mist);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;min-height:100vh}
+  button,select{font-family:inherit}
+  #bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;background:var(--deep);color:#fff;
+       padding:calc(env(safe-area-inset-top,0px) + 9px) 10px 9px}
+  #bar a,#bar button{flex:0 0 auto;color:#fff;background:rgba(255,255,255,.17);border:0;border-radius:10px;padding:9px 11px;font-size:13px;font-weight:700;line-height:1.1;text-decoration:none;cursor:pointer;white-space:nowrap}
+  #bar b{flex:1;min-width:0;text-align:center;font-family:var(--f-head);font-size:16px;line-height:1.3}
+  .wrap{max-width:600px;margin:0 auto;padding:14px 12px calc(env(safe-area-inset-bottom,0px) + 110px)}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 4px 14px rgba(60,42,110,.07)}
+  .trial{display:flex;gap:8px;align-items:flex-start;background:#FFF7E3;border:1px solid #F0D48A;color:#6B4E00;border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:13px;line-height:1.65}
+  .months{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}
+  .months::-webkit-scrollbar{display:none}
+  .months button{flex:0 0 auto;border:1px solid #D8D1EE;background:#fff;color:var(--btn);border-radius:22px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
+  .months button.on{background:var(--btn);border-color:var(--btn);color:#fff}
+  h2{font-family:var(--f-head);font-size:16px;line-height:1.5;margin:2px 0 8px;color:var(--deep)}
+  .people{display:flex;flex-wrap:wrap;gap:7px}
+  .people button{display:flex;align-items:center;gap:6px;max-width:100%;border:1px solid var(--line);background:#F8F6FD;color:var(--ink);border-radius:20px;padding:6px 11px 6px 6px;font-size:13px;font-weight:700;cursor:pointer;text-align:left;line-height:1.35}
+  .people button small{font-weight:500;color:var(--sub);font-size:11.5px;white-space:nowrap}
+  .people button.on{background:var(--btn);border-color:var(--btn);color:#fff}
+  .people button.on small{color:#fff}
+  .people .more{padding:8px 13px;color:var(--btn);background:#fff;border-color:#D8D1EE}
+  .ava{flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:700;font-family:var(--f-head)}
+  .people .ava{width:24px;height:24px;font-size:12px}
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .tools label{display:block;min-width:0;font-size:12px;font-weight:700;color:var(--sub)}
+  .tools select{display:block;width:100%;margin-top:4px;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #D8D1EE;border-radius:12px;padding:9px 8px;height:44px}
+  .now{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--sub);margin:2px 4px 12px}
+  .now button{border:0;background:var(--btn);color:#fff;border-radius:16px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .sep{text-align:center;margin:16px 0 12px}
+  .sep span{display:inline-block;background:rgba(110,95,181,.14);color:#5a4fa0;font-size:12px;font-weight:700;border-radius:20px;padding:4px 13px}
+  .post{display:flex;gap:8px;align-items:flex-start;margin:0 0 20px}
+  .post>.ava{width:38px;height:38px;font-size:16px;margin-top:2px}
+  .post .col{flex:1;min-width:0}
+  .who{font-size:12.5px;font-weight:700;color:#4a4362;margin:0 0 4px 4px;line-height:1.5;overflow-wrap:anywhere}
+  .bub{position:relative;background:#fff;border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:12px 14px;box-shadow:0 1px 3px rgba(60,42,110,.08)}
+  .post.mine{flex-direction:row-reverse}
+  .post.mine .who{text-align:right;margin:0 4px 4px 0}
+  .post.mine .bub{background:#E9E3FB;border-color:#D5CBF3;border-radius:18px 4px 18px 18px}
+  .dayt{display:inline-block;background:var(--mist);color:var(--btn);font-size:12px;font-weight:700;border-radius:12px;padding:2px 10px;margin:0 0 8px}
+  .mine .dayt{background:#fff}
+  .qa{margin:0 0 12px}
+  .qa:last-of-type{margin-bottom:0}
+  .qa .q{font-size:12px;line-height:1.6;color:var(--sub);margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qa .a{font-size:15px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+  .bub.fold .qa.x{display:none}
+  .bub.fold .qa .a{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .bub:not(.fold) .qa .q{white-space:pre-wrap;overflow:visible}
+  .full{display:block;width:100%;margin-top:10px;border:0;border-top:1px solid var(--line);background:none;color:var(--btn);font-size:13.5px;font-weight:700;padding:10px 0 0;cursor:pointer}
+  .time{font-size:11px;color:var(--sub);margin:4px 6px 0}
+  .mine .time{text-align:right}
+  .cheer{display:flex;flex-wrap:wrap;gap:7px;margin:7px 0 0}
+  .mine .cheer{justify-content:flex-end}
+  .cheer button,.cheer span{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:52px;height:40px;border-radius:20px;border:1px solid #D8D1EE;background:#fff;color:var(--btn);font-size:13px;font-weight:700;padding:0 11px;transition:transform .15s,background .15s}
+  .cheer button{cursor:pointer}
+  .cheer i{font-style:normal;font-size:18px;line-height:1}
+  .cheer button.on{background:var(--btn);border-color:var(--btn);color:#fff}
+  .cheer button.pop{transform:scale(1.13)}
+  .cheer button:disabled{opacity:.6}
+  .names{font-size:12px;color:var(--sub);margin:5px 6px 0;line-height:1.6}
+  .mine .names{text-align:right}
+  .emsg{font-size:12.5px;color:#C62828;font-weight:700;margin:6px 4px 0}
+  .next{display:block;width:100%;border:0;border-radius:24px;background:var(--btn);color:#fff;font-size:15px;font-weight:700;padding:13px;cursor:pointer;box-shadow:0 3px 10px rgba(91,75,168,.3)}
+  .empty{text-align:center;padding:26px 18px}
+  .empty .big{font-size:38px;line-height:1.2;margin:0 0 8px}
+  .empty p{margin:0 0 12px;font-size:14px;line-height:1.8}
+  .empty a{display:inline-block;background:var(--btn);color:#fff;text-decoration:none;font-weight:700;border-radius:22px;padding:11px 22px}
+  .foot{margin:26px 0 0;text-align:center;font-size:11.5px;color:var(--sub);line-height:1.7}
+  .adm{background:#FFF3E0;border:1px solid #FFCC80;border-radius:12px;padding:10px 12px;margin:0 0 12px;color:#8A4B00;font-size:13px;line-height:1.7}
+  #list.busy{opacity:.45;pointer-events:none}
+</style>
+</head>
+<body>
+<header id="bar"><a href="index.html">≡ 目次に戻る</a><b>みんなの感想</b><button type="button" id="reload">↻ 更新</button></header>
+<div class="wrap">
+  <div id="mount"></div>
+  <div id="app" hidden>
+    <div class="trial" id="trial"><span>🌱</span><span><b>応援は、いまテスト運用中です。</b>感想の下の 👏🔥💖🙌 を押すと、応援が届きます。もう一度押すと取り消せます。</span></div>
+    <div id="adm"></div>
+    <div class="panel">
+      <div class="months" id="months"></div>
+      <h2 id="ptitle"></h2>
+      <div class="people" id="people"></div>
+      <div class="tools">
+        <label>系列でしぼる<select id="kei"></select></label>
+        <label>並べ替え<select id="sort">
+          <option value="new">新しい順</option><option value="old">古い順</option><option value="name">お名前順</option><option value="kei">系列順</option>
+        </select></label>
+      </div>
+    </div>
+    <div class="now" id="now"></div>
+    <div id="list"></div>
+    <button type="button" class="next" id="next" hidden>続きの感想を見る</button>
+    <div class="foot">Skyarc内だけの場所です。外部への共有はしないでください。</div>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(id){ return document.getElementById(id); };
+  var st={ ym:'', kei:'', who:'', sort:'new' }, R=null, shown=0, req=0, peopleAll=false, lastSep='';
+  var KN={ '👏':'すばらしい', '🔥':'熱い', '💖':'心にひびいた', '🙌':'いっしょにがんばろう' };
+  var COL=['#6E5FB5','#3F7FB8','#2F8F7B','#B8643F','#A84C86','#5E7D2F','#8A5FBF','#B04A5A'];
+  function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
+  function ymT(s){ var m=/^(\d{4})\/(\d{2})/.exec(s||''); return m?m[1]+'年'+(+m[2])+'月':''; }
+  function dayT(s){ var m=/^(\d{4})\/(\d{2})\/(\d{2})/.exec(s||''); if(!m) return ''; var w='日月火水木金土'.charAt(new Date(+m[1],+m[2]-1,+m[3]).getDay()); return (+m[2])+'月'+(+m[3])+'日（'+w+'）'; }
+  function ava(name,key){ var h=0,s=String(key||name); for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; var a=el('span','ava',Array.from(String(name||'？').trim())[0]||'？'); a.style.background=COL[h%COL.length]; return a; }
+
+  /* 提出された文章を、質問と答えに分けます */
+  function parse(t){
+    var out=[]; String(t||'').split(/(?=【質問\d+】)/).forEach(function(b){
+      var m=/^【質問\d+】([\s\S]*?)\n?【回答】([\s\S]*)$/.exec(b); if(m) out.push({ q:m[1].trim(), a:m[2].trim() });
+    });
+    return out.length?out:[{ q:'', a:String(t||'').trim() }];
+  }
+  /* 質問の見出し（たたんでいるとき）。かざりの記号を外して、1行で見せます */
+  function shortQ(q){ return q.replace(/^[\s　※✅⚫︎◉【】《》『』❶-❿①-⑳]+/,'').replace(/[【】]/g,'').replace(/\s+/g,' '); }
+
+  function drawMonths(){
+    var h=$('months'); h.innerHTML='';
+    R.months.forEach(function(m){
+      var b=el('button',m.ym===R.ym?'on':'',ymT(m.ym)); b.type='button';
+      b.onclick=function(){ if(st.ym===m.ym) return; st.ym=m.ym; st.who=''; peopleAll=false; load(); };
+      h.appendChild(b); if(m.ym===R.ym) setTimeout(function(){ h.scrollLeft=Math.max(0,b.offsetLeft-60); },0);
+    });
+  }
+  function drawPeople(){
+    var ps=R.people.filter(function(p){ return !st.kei||p.kei===st.kei; });
+    $('ptitle').textContent=ymT(R.ym)+'にBAMを受けて、感想を書いた人'+(st.kei?'（'+st.kei+'：'+ps.length+'人）':'（'+ps.length+'人）');
+    var h=$('people'); h.innerHTML='';
+    var lim=peopleAll?ps.length:10;
+    ps.forEach(function(p,i){
+      if(i>=lim && p.k!==st.who) return;
+      var b=el('button',p.k===st.who?'on':''); b.type='button'; b.setAttribute('aria-pressed',p.k===st.who);
+      b.appendChild(ava(p.name,p.k)); b.appendChild(el('span','',p.name)); b.appendChild(el('small','',p.all?'🎉 完走':p.n+'日目'));
+      b.onclick=function(){ st.who=st.who===p.k?'':p.k; load(); };
+      h.appendChild(b);
+    });
+    if(ps.length>lim){ var mo=el('button','more','ほか'+(ps.length-lim)+'人も見る'); mo.type='button'; mo.onclick=function(){ peopleAll=true; drawPeople(); }; h.appendChild(mo); }
+  }
+  function drawTools(){
+    var c={}, s=$('kei'); R.people.forEach(function(p){ if(p.kei) c[p.kei]=(c[p.kei]||0)+1; });
+    s.innerHTML=''; var o=el('option','','すべての系列'); o.value=''; s.appendChild(o);
+    Object.keys(c).sort(function(a,b){ return a.localeCompare(b,'ja'); }).forEach(function(k){ var x=el('option','',k+'（'+c[k]+'人）'); x.value=k; s.appendChild(x); });
+    s.value=st.kei; $('sort').value=st.sort;
+  }
+  function drawNow(){
+    var n=$('now'); n.innerHTML=''; var who=R.people.filter(function(p){ return p.k===st.who; })[0];
+    n.appendChild(el('span','','感想 '+R.total+'件'+(st.kei?'／'+st.kei+' だけ':'')+(who?'／'+who.name+' さんだけ':'')));
+    if(st.kei||who){ var b=el('button','','全員の感想に戻す'); b.type='button'; b.onclick=function(){ st.kei=''; st.who=''; load(); }; n.appendChild(b); }
+  }
+  function cheerRow(p){
+    var box=el('div'), msg=el('div','emsg'); msg.hidden=true;
+    function draw(){
+      box.innerHTML=''; var row=el('div','cheer'), names=[], any=false;
+      p.r.forEach(function(c){
+        if(c.n) any=true;
+        c.names.forEach(function(x){ if(names.indexOf(x)<0) names.push(x); });
+        if(p.mine){ if(!c.n) return; var s=el('span'); s.appendChild(el('i','',c.e)); s.appendChild(document.createTextNode(c.n)); row.appendChild(s); return; }
+        var b=el('button',c.me?'on':''); b.type='button'; b.title=KN[c.e]||''; b.setAttribute('aria-label',(KN[c.e]||'応援')+' '+c.n+'人'); b.setAttribute('aria-pressed',!!c.me);
+        b.appendChild(el('i','',c.e)); if(c.n) b.appendChild(document.createTextNode(c.n));
+        b.onclick=function(){ send(c); };
+        row.appendChild(b);
+      });
+      if(row.childNodes.length) box.appendChild(row);
+      if(any){ var t=names.slice(0,3).map(function(x){ return x+'さん'; }).join('、')+(names.length>3?' ほか'+(names.length-3)+'人':'')+'が応援しています'; box.appendChild(el('div','names',t)); }
+      box.appendChild(msg);
+    }
+    var busy=false;
+    function send(c){
+      if(busy) return;
+      if(BAMX.admin()){ msg.hidden=false; msg.textContent='管理者モード（すべて見る）では、応援は書き込みません。管理者モードをオフにすると押せます。'; return; }
+      busy=true; msg.hidden=true; var on=!c.me, before=JSON.stringify(p.r), me=(BAMX.me()||{}).name||'あなた';
+      c.me=on; c.n+=on?1:-1; if(on) c.names.push(me); else c.names=c.names.filter(function(x){ return x!==me; });
+      draw(); var b=box.querySelectorAll('.cheer button')[p.r.indexOf(c)]; if(on&&b){ b.classList.add('pop'); setTimeout(function(){ b.classList.remove('pop'); },170); }
+      var bad=function(t){ p.r=JSON.parse(before); msg.hidden=false; msg.textContent=t; draw(); };
+      BAMX.call({ action:'bamCheer', k:p.k, day:p.d, e:c.e, on:on?1:0 },true).then(function(j){ busy=false; if(j&&j.ok){ p.r=j.r; draw(); } else bad('応援を送れませんでした。もう一度お試しください。'); })
+        .catch(function(){ busy=false; bad('応援を送れませんでした。電波のよい場所で、もう一度お試しください。'); });
+    }
+    draw(); return box;
+  }
+  function postEl(p){
+    var w=el('article','post'+(p.mine?' mine':'')); w.appendChild(ava(p.name,p.k));
+    var col=el('div','col'); w.appendChild(col);
+    col.appendChild(el('div','who',p.name+(p.kei?' / '+p.kei:'')+(p.mine?'（あなた）':'')));
+    var b=el('div','bub fold'); col.appendChild(b); b.appendChild(el('span','dayt',p.d+'日目のフィードバック'));
+    var qa=parse(p.text), FOLD=2, long=qa.length>FOLD||qa.some(function(x){ return x.a.length>90||x.a.split('\n').length>4; });
+    qa.forEach(function(x,i){
+      var d=el('div','qa'+(i>=FOLD?' x':'')), q=null;
+      if(x.q){ q=el('div','q',shortQ(x.q)); q._s=shortQ(x.q); q._l=x.q; d.appendChild(q); }
+      d.appendChild(el('div','a',x.a)); b.appendChild(d);
+    });
+    if(long||qa[0].q){
+      var t=qa.length>FOLD?'もっと見る（あと'+(qa.length-FOLD)+'個の答え）':'全部見る', f=el('button','full',t); f.type='button';
+      f.onclick=function(){ var open=b.classList.toggle('fold')===false; b.querySelectorAll('.q').forEach(function(q){ q.textContent=open?q._l:q._s; }); f.textContent=open?'たたむ':t; if(!open&&w.getBoundingClientRect().top<0) w.scrollIntoView({block:'start'}); };
+      b.appendChild(f);
+    }
+    col.appendChild(el('div','time',(st.sort==='name'||st.sort==='kei'?dayT(p.at)+' ':'')+p.at.slice(11,16)));
+    col.appendChild(cheerRow(p));
+    return w;
+  }
+  function addPosts(ps){
+    var h=$('list');
+    ps.forEach(function(p){
+      var s=st.sort==='kei'?(p.kei||'系列なし'):st.sort==='name'?p.name:dayT(p.at);
+      if(s!==lastSep){ lastSep=s; var d=el('div','sep'); d.appendChild(el('span','',s)); h.appendChild(d); }
+      h.appendChild(postEl(p));
+    });
+    shown+=ps.length; $('next').hidden=shown>=R.total;
+  }
+  function empty(){
+    var d=el('div','panel empty'); d.appendChild(el('div','big','💬')); d.appendChild(el('p','','まだ感想がありません。BAMレクチャーのフィードバックを提出すると、ここに並びます。'));
+    var a=el('a','','≡ BAMの目次へ'); a.href='index.html'; d.appendChild(a); return d;
+  }
+  function load(more){
+    var my=++req; $('list').classList.toggle('busy',!more); $('next').disabled=true;
+    if(!R&&typeof window.skyLoading==='function') window.skyLoading('みんなの感想を読み込んでいます','');
+    return BAMX.call({ action:'bamWall', ym:st.ym, kei:st.kei, who:st.who, sort:st.sort, off:more?shown:0 }).then(function(j){
+      if(typeof window.skyLoadingDone==='function') window.skyLoadingDone();
+      if(my!==req) return;
+      $('next').disabled=false; $('list').classList.remove('busy');
+      if(!j||!j.ok) return fail(j);
+      $('mount').innerHTML=''; $('app').hidden=false; R=j; st.ym=j.ym;
+      /* 切りかえた先の月に、えらんだ系列の方がいないときは、しぼり込みを外します */
+      if(st.kei&&!j.people.some(function(p){ return p.kei===st.kei; })){ st.kei=''; st.who=''; return load(); }
+      if(!more){ shown=0; lastSep=''; $('list').innerHTML=''; drawMonths(); drawPeople(); drawTools(); drawNow(); }
+      var none=!j.people.length; document.querySelector('.panel').hidden=none; $('now').hidden=none; $('trial').hidden=none;
+      if(none){ $('list').appendChild(empty()); $('next').hidden=true; return; }
+      addPosts(j.posts);
+    }).catch(function(e){ if(typeof window.skyLoadingDone==='function') window.skyLoadingDone(); if(my===req){ $('next').disabled=false; $('list').classList.remove('busy'); console.error('BAMWALL',e); fail(); } });
+  }
+  function fail(j){
+    var h=$('mount'); h.innerHTML='';
+    var d=el('div','panel empty'), login=j&&(j.error==='pin'||j.error==='nomember'||j.error==='missing');
+    d.appendChild(el('p','',login?'ログインの情報が古くなっています。もう一度ログインしてください。':j&&j.error==='unknown_action'?'ただいま準備中です。もう少しお待ちください。':'読み込めませんでした。電波のよい場所で、もう一度お試しください。'));
+    var b=el('button','next',login?'ログインする':'もう一度読み込む'); b.type='button';
+    b.onclick=function(){ if(login&&typeof window.skyLoginRequired==='function') window.skyLoginRequired(function(){ location.reload(); }); else load(); };
+    d.appendChild(b); h.appendChild(d); window.scrollTo(0,0);
+  }
+  $('kei').onchange=function(){ st.kei=this.value; st.who=''; peopleAll=false; load(); };
+  $('sort').onchange=function(){ st.sort=this.value; load(); };
+  $('reload').onclick=function(){ if(BAMX.me()) load(); };
+  $('next').onclick=function(){ load(true); };
+  window.BAMWALL={ load:load, st:st };
+  if(!BAMX.me()){ BAMX.boot($('mount'),function(){}); return; }
+  if(BAMX.admin()) $('adm').appendChild(el('div','adm','🛠 管理者モード（すべて見る）：見るだけです。応援はスプレッドシートに書きません。'));
+  load();
+})();
+</script>
+</body>
+</html>
