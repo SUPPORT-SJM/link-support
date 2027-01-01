@@ -209,7 +209,9 @@
     var out=[]; String(t||'').split(/(?=【質問\d+】)/).forEach(function(b){
       var m=/^【質問\d+】([\s\S]*?)\n?【回答】([\s\S]*)$/.exec(b); if(m) out.push({ q:m[1].trim(), a:m[2].trim() });
     });
-    return out.length?out:[{ q:'', a:String(t||'').trim() }];
+    if(!out.length) return [{ q:'', a:String(t||'').trim() }];
+    /* 空けたままの質問は、見出しも出しません（数にも入れません。v1.2.293） */
+    out=out.filter(function(x){ return x.a; }); return out.length?out:[{ q:'', a:'' }];
   }
   /* 質問の見出し（たたんでいるとき）。かざりの記号を外して、1行で見せます */
   function shortQ(q){ return q.replace(/^[\s　※✅⚫︎◉【】《》『』❶-❿①-⑳]+/,'').replace(/[【】《》『』]/g,'').replace(/\s+/g,' '); }
