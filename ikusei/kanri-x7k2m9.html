@@ -3828,7 +3828,7 @@ BK_REASON.nochange = "変わるところがありません";
 BK_REASON.notfound = "見られる範囲に、該当する方はいません";
 BK_WARN.namemismatch = "表のお名前と、名簿のお名前が合いません";
 BK_REASON.nochangeblank = "足せる空欄がありません（入っている値は変えません）";
-BK_REASON.noid = "会員番号がありません。新しく登録するには、会員番号がかならず要ります";   /* v1.2.282：代理の登録でも、会員番号は必須 */
+BK_REASON.noid = "会員番号がありません。新しく登録するには、会員番号がかならず要ります";   /* v1.2.283：代理の登録でも、会員番号は必須 */
 BK_REASON.idused = "この会員番号では登録できません";
 /* 入会日の列が、LINKに入会した日かを、確かめる前に1回だけおたずねします */
 let bkJoinOk = false, bkAskCb = null;
@@ -3908,7 +3908,7 @@ async function bulkRun(mode){
   }
   /* 系列に問題のある行は送らずに、とばす行としてお見せします */
   const sendIdx = [], local = [];
-  /* v1.2.282：会員番号がなく、名簿にもいない方は登録しません（「確かめる」で分かった行を、登録のときは送りません） */
+  /* v1.2.283：会員番号がなく、名簿にもいない方は登録しません（「確かめる」で分かった行を、登録のときは送りません） */
   const noId = new Set(mode === "write" ? (bkLastCheck || []).filter(x=>x.reason === "noid").map(x=>x.i) : []);
   bkRows.forEach((r, i)=>{
     if(noId.has(i)) local.push({ i: i, name: r.name || r.realName || "", id: "", keiretsu: r.keiretsu || "", status:"skip", reason:"noid" });
