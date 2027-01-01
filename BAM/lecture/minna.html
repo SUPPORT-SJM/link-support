@@ -12,7 +12,7 @@
 <script src="../../login.js"></script>
 <script src="../../nickname.js"></script>
 <script src="bam-pass.js?v=20270101-2"></script>
-<script src="bam-core.js?v=20270101-279"></script>
+<script src="bam-core.js?v=20270101-285"></script>
 <link rel="stylesheet" href="../../beta.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -205,6 +205,41 @@
   var closePick=null;
   document.addEventListener('pointerdown',function(e){ if(closePick&&!e.target.closest('.pick,.face')) closePick(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&closePick) closePick(); });
+  /* リアクションの保存。1つの絵文字につき1つの仕事（J）にまとめます
+     ・保存の返事を待つ間に何度押しても、画面はすぐ変わり、返事のあとに「最後の状態」だけを送ります
+     ・返事で直すのは、その絵文字の数だけ。まだ押し直しが残っているときは、画面に手を付けません
+     ・つながらないときは1回だけ送り直し、それでもだめなら、最後に保存できた状態に戻して知らせます */
+  var J={};
+  function face1(p,e){ return p.r.filter(function(c){ return c.e===e; })[0]; }
+  function setMe(p,e,on){ var c=face1(p,e); if(c&&c.me!==on){ c.me=on; c.n=Math.max(0,c.n+(on?1:-1)); return true; } return false; }
+  function cheerJob(p,e,on){
+    var k=p.k+'|'+p.d+'|'+e, j=J[k]; if(!j||j.end) j=J[k]={ saved:!on, e:e };
+    j.p=p; j.want=on; if(!j.fly) fly(j);
+  }
+  function cheerCall(j,on){ return BAMX.call({ action:'bamCheer', k:j.p.k, day:j.p.d, e:j.e, on:on?1:0 },true,true); }
+  function fly(j,again){
+    var on=j.want; j.fly=true; j.sent=on;
+    var t=null, late=new Promise(function(_,ng){ t=setTimeout(function(){ ng(new Error('late')); },25000); });
+    Promise.race([cheerCall(j,on),late]).then(function(r){
+      clearTimeout(t);
+      if(!r||!r.ok){ var er=new Error('ng'); er.stop=!(r&&r.error==='busy'); throw er; }
+      j.saved=on; if(j.want!==on) return fly(j);
+      j.fly=false; j.end=Date.now();
+      var s=face1(r,j.e), c=face1(j.p,j.e); if(s&&c&&(c.n!==s.n||c.me!==s.me)){ c.n=s.n; c.me=s.me; j.p._draw(); }
+    }).catch(function(er){
+      clearTimeout(t);
+      if(!again&&!er.stop) return void setTimeout(function(){ fly(j,true); },1200);
+      j.fly=false; j.end=Date.now(); j.want=j.saved; setMe(j.p,j.e,j.saved); j.p._draw();
+      j.p._err('応援を保存できなかったので、元に戻しました。電波のよい場所で、もう一度お試しください。');
+    });
+  }
+  /* 更新で受け取った一覧に、保存の途中（または読み込みの間に保存が終わった）リアクションを重ねます */
+  function keepJobs(ps,t0){
+    Object.keys(J).forEach(function(k){ var j=J[k]; if(j.end&&j.end<t0){ delete J[k]; return; }
+      ps.forEach(function(p){ if(p.d&&k===p.k+'|'+p.d+'|'+j.e){ j.p=p; setMe(p,j.e,j.want); } }); });
+  }
+  /* ページを移動するとき：最後に押した状態がまだ送られていなければ、送っておきます */
+  window.addEventListener('pagehide',function(){ Object.keys(J).forEach(function(k){ var j=J[k]; if(!j.end&&j.want!==j.sent){ j.sent=j.want; cheerCall(j,j.want).catch(function(){}); } }); });
   /* リアクション：line＝吹き出しと横の印が入る行。返すのは、吹き出しの下に付く部分 */
   function cheerRow(p,line){
     var box=el('div'), under=el('div','under'), msg=el('div','emsg'), says=el('div'), form=el('div'); msg.hidden=true;
@@ -259,17 +294,14 @@
       g.onclick=function(){ g.disabled=true; g.textContent='送っています…'; post({ text:t.value.trim() },function(){ g.disabled=false; g.textContent='送る'; }); };
       r.appendChild(n); r.appendChild(c); r.appendChild(g); f.appendChild(t); f.appendChild(r); form.appendChild(f); t.focus();
     }
-    var busy=false;
+    /* 押した瞬間に画面を切りかえて、保存は裏で追いかけます（上の cheerJob） */
     function send(c){
-      if(busy) return;
       if(stopAdm()) return;
-      busy=true; msg.hidden=true; var on=!c.me, before=JSON.stringify(p.r);
-      c.me=on; c.n+=on?1:-1;
-      draw(); var b=[].filter.call(under.children,function(x){ return x._c===c.e; })[0]; if(on&&b){ b.classList.add('pop'); setTimeout(function(){ b.classList.remove('pop'); },170); }
-      var bad=function(t){ p.r=JSON.parse(before); msg.hidden=false; msg.textContent=t; draw(); };
-      BAMX.call({ action:'bamCheer', k:p.k, day:p.d, e:c.e, on:on?1:0 },true).then(function(j){ busy=false; if(j&&j.ok){ p.r=j.r; draw(); } else bad('応援を送れませんでした。もう一度お試しください。'); })
-        .catch(function(){ busy=false; bad('応援を送れませんでした。電波のよい場所で、もう一度お試しください。'); });
+      msg.hidden=true; c.me=!c.me; c.n+=c.me?1:-1; draw();
+      var b=[].filter.call(under.children,function(x){ return x._c===c.e; })[0]; if(c.me&&b){ b.classList.add('pop'); setTimeout(function(){ b.classList.remove('pop'); },170); }
+      cheerJob(p,c.e,c.me);
     }
+    p._draw=draw; p._err=function(t){ msg.hidden=false; msg.textContent=t; };
     draw(); drawSays(); return box;
   }
   /* 参加のお知らせ（1日目を始めた方） */
@@ -327,13 +359,14 @@
     $('waitTip').textContent='💡 '+TIPS[i%TIPS.length]; $('wait').hidden=false;
   }
   function load(more){
-    var my=++req; more=more===true; $('list').classList.toggle('busy',!more); $('next').disabled=$('prev').disabled=true;
+    var my=++req, t0=Date.now(); more=more===true; $('list').classList.toggle('busy',!more); $('next').disabled=$('prev').disabled=true;
     if(!R){ if(typeof window.skyLoading==='function') window.skyLoading('みんなの感想を読み込んでいます',''); } else waitOn();
     return BAMX.call({ action:'bamWall', kei:st.kei, q:st.q, sort:st.sort, off:more?items.length:0 }).then(function(j){
       if(typeof window.skyLoadingDone==='function') window.skyLoadingDone();
       if(my!==req) return;
       $('wait').hidden=true; $('next').disabled=$('prev').disabled=false; $('list').classList.remove('busy');
       if(!j||!j.ok) return fail(j);
+      keepJobs(j.posts,t0);
       $('mount').innerHTML=''; $('app').hidden=false; R=j;
       if(more){
         /* さかのぼって足すときは、いま見ている所が動かないようにします */

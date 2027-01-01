@@ -10,10 +10,11 @@
   function me() {
     try { var m = JSON.parse(localStorage.getItem(KEY) || "null"); return m && m.id && m.pin ? m : null; } catch (e) { return null; }
   }
-  function call(params, post) {
+  /* keep=true：ページを移動しても、送っている途中のものを最後まで送ります */
+  function call(params, post, keep) {
     var m = me(), u = window.SKY_GAS_URL;
     var body = Object.assign({ id: m.id, pin: m.pin }, params);
-    var p = post ? fetch(u, { method: "POST", body: new URLSearchParams(body) })
+    var p = post ? fetch(u, { method: "POST", body: new URLSearchParams(body), keepalive: !!keep })
                  : fetch(u + "?" + new URLSearchParams(body).toString());
     return p.then(function (r) { return r.json(); });
   }
