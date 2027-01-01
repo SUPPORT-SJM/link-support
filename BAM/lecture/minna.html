@@ -291,7 +291,7 @@
     var b=el('button','next','全員の感想に戻す'); b.type='button'; b.onclick=reset; d.appendChild(b); return d;
   }
   /* 新しいものが下のときは、いちばん下（最新）から見せます */
-  function toEnd(){ var go=function(){ window.scrollTo(0,st.sort==='old'&&items.length?document.documentElement.scrollHeight:0); }; go(); requestAnimationFrame(go); }
+  function toEnd(){ var go=function(){ window.scrollTo(0,st.sort==='old'&&items.length?$('list').getBoundingClientRect().bottom+window.pageYOffset-window.innerHeight+56:0); }; go(); requestAnimationFrame(go); }
   /* 待っている間に出す、BAMのTips（1回に1つ、順ぐりに）。文は元のまま使っています：
      「10個のBAMルール」の8番・9番（viewer.html の RULES）と、BAMを開くときの案内（bam-core.js の TIPS） */
   var TIPS=['他者のフィードバックフォームも沢山読み、リアクションボタンを押していこう。お互いの書き込みに、賛同し合いましょう。','僕のレクチャーや書き込みは読んだり見たら、【必ずリアクションボタンを押すこと】それにより進行状態を見て、会を進めます。'].concat(BAMX.tips||[]);
