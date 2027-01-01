@@ -118,7 +118,7 @@ body{font-family:"Zen Kaku Gothic New",sans-serif;background:radial-gradient(ell
 
 
 
-<script src="../BAM/lecture/bam-pass.js?v=20270101-1"></script>
+<script src="../BAM/lecture/bam-pass.js?v=20270101-2"></script>
 <script src="../track.js"></script>
 <script src="../menu.js"></script>
 <script>
@@ -151,17 +151,7 @@ document.querySelectorAll(".bub[data-pop]").forEach(b=>b.addEventListener("click
 function bamPaint(){
   const up = BAMPASS.crieUp(), go = up || BAMPASS.has();
   $("#bamGo").hidden = !go; $("#bamPass").hidden = go; $("#bamArcBox").hidden = !up;
-  if(!go && !$("#bamPassForm").firstChild){ BAMPASS.form($("#bamPassForm"), bamPaint); bamKnown(); }
-}
-/* もうBAMを始めている方（0日目を了承ずみなど）には、別の端末でも、パスワードを聞きません */
-function bamKnown(){
-  try{
-    const m = JSON.parse(localStorage.getItem("skyarc_member") || "null");
-    if(!m || !m.id || !m.pin || !window.SKY_GAS_URL) return;
-    fetch(window.SKY_GAS_URL + "?" + new URLSearchParams({ id:m.id, pin:m.pin, action:"bamGet" })).then(r=>r.json()).then(j=>{
-      if(j && j.ok && BAMPASS.started(j.days)){ BAMPASS.passed(); bamPaint(); }
-    }).catch(()=>{});
-  }catch(e){}
+  if(!go && !$("#bamPassForm").firstChild){ BAMPASS.form($("#bamPassForm"), bamPaint); }
 }
 document.querySelectorAll('.bub[data-pop="popBam"]').forEach(b=>b.addEventListener("click", bamPaint));
 /* v1.2.148：あなた専用ページから、ポップアップを直接開けるように（例：#popGodo） */

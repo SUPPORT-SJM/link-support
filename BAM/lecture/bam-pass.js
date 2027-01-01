@@ -2,8 +2,8 @@
    BAMレクチャー：入口のパスワード（クリエーターズ以上ではない方・まだ登録していない方）
    ----------------------------------------------------------------
    ・クリエーターズ以上の方は、パスワードなしで入れます
-   ・それ以外の方は、アップクリエーターズから聞いたパスワードを入れます（1回通れば、この端末では次から聞きません）
-   ・すでに0日目を了承している方・BAMをクリアしている方には、聞きません（別の端末でも）
+   ・それ以外の方は、アップクリエーターズから聞いたパスワードを入れます（1回通れば、この端末では次から聞きません。印がない端末では、もう一度聞きます）
+   ・順番は「ログインか登録 → パスワード」。BAMレクチャーのどのページを直接開いても同じです（v1.2.276）
    ・パスワードそのものは、ここには書いていません。入れた文字から計算した値だけをくらべます
      （大文字・小文字、全角・半角、前後の空白は、どれでも通ります）
    ・使うページ：BAM/lecture/（bam-core.js から）と、first-support/skyarc.html（BAMの丸）
@@ -38,7 +38,13 @@
     return false;
   }
   function has() { return read(KEY); }
-  function need(days) { return !crieUp() && !has() && !started(days); }
+  function need() { return !crieUp() && !has(); }
+  /* 中身を読みこむ前に使うページ（使い方・Tips集・エンディング）：ログインかパスワードがまだなら、目次に移します */
+  function guard() {
+    var m = member();
+    if (!m || !m.pin || need()) { location.replace("index.html"); return false; }
+    return true;
+  }
   /* はじめに「使い方・進め方」を読んでもらう方か（パスワードで入った方が、まだ0日目を了承していないとき） */
   function needGuide(days) { return !crieUp() && !started(days) && !read(GUIDE); }
 
@@ -88,6 +94,6 @@
       });
     });
   }
-  window.BAMPASS = { crieUp: crieUp, has: has, need: need, needGuide: needGuide, started: started, form: form,
-                     passed: function () { mark(KEY); }, guideRead: function () { mark(GUIDE); } };
+  window.BAMPASS = { crieUp: crieUp, has: has, need: need, needGuide: needGuide, form: form, guard: guard,
+                     guideRead: function () { mark(GUIDE); } };
 })();

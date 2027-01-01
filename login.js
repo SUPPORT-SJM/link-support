@@ -83,7 +83,7 @@
       +       '<button type="button" class="sl-g" id="slJG"><b style="color:#4285F4;">G</b> Googleアカウントでつなぐ</button>'
       +       '<div class="sl-or">または</div><input id="slJMail" type="email" inputmode="email" autocomplete="email" placeholder="メールアドレス"></div>'
       +     '<div class="sl-f"><label for="slJPin">パスコード<small>数字4桁</small></label><input id="slJPin" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"></div>'
-      +     '<div class="sl-f"><label for="slJId">会員番号<small>分かれば</small></label><input id="slJId" inputmode="numeric" autocomplete="off"></div>'
+      +     '<div class="sl-f"><label for="slJId">会員番号<small>頭の「000」も入れてください</small></label><input id="slJId" inputmode="numeric" autocomplete="off" placeholder="00012345"></div>'
       +     '<button type="submit" class="sl-go" id="slJGo">はじめる</button>'
       +   '</form>'
       +   '<form id="slL" novalidate hidden>'
@@ -237,7 +237,8 @@
             : !mail ? "Googleアカウントをつなぐか、メールアドレスを入れてください。"
             : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail) ? ERR.bademail
             : !/^\d{4}$/.test(pin) ? ERR.badpin
-            : pin === "1111" ? ERR.pin1111 : "";
+            : pin === "1111" ? ERR.pin1111
+            : !id ? "会員番号を入れてください。<br>わからないときは、紹介してくれた方に聞いてください。" : "";   /* v1.2.276：会員番号も、かならず入れてもらいます */
     if (bad) { msg(bad); return; }
     msg("");
     var btn = $("slJGo"); btn.disabled = true;

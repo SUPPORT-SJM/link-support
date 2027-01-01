@@ -507,8 +507,8 @@ body.on-mine .top{padding-right:120px;}   /* v1.2.177：あなた専用ページ
           <input id="jPin" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password">
         </div>
         <div class="f">
-          <label for="jId">会員番号<small>分かれば</small></label>
-          <input id="jId" inputmode="numeric" autocomplete="off">
+          <label for="jId">会員番号<small>頭の「000」も入れてください</small></label>
+          <input id="jId" inputmode="numeric" autocomplete="off" placeholder="00012345">
         </div>
         <button type="submit" class="go-btn" id="jGo">はじめる</button>
       </form>
@@ -2331,6 +2331,7 @@ $("#jForm").addEventListener("submit", async e=>{
             : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail) ? ERR.bademail
             : !/^\d{4}$/.test(pin) ? ERR.badpin
             : pin === "1111" ? ERR.pin1111
+            : !id ? "会員番号を入れてください。<br>わからないときは、紹介してくれた方に聞いてください。"   /* v1.2.276：会員番号も、かならず入れてもらいます */
             : "";
   if(bad){ msg(bad); return; }
   msg("");

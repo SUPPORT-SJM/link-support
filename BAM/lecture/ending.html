@@ -11,8 +11,8 @@
 <script src="../../tips.js"></script>
 <script src="bam-tips.js?v=20261221-1"></script>
 <script src="../../login.js"></script>
-<script src="bam-pass.js?v=20270101-1"></script>
-<script src="bam-core.js?v=20270101-1"></script>
+<script src="bam-pass.js?v=20270101-2"></script>
+<script src="bam-core.js?v=20270101-2"></script>
 <script src="ending-data.js?v=20261221-1"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -192,8 +192,8 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;-webkit-user-se
   /* ---- 見られる人：9日目のフィードバックを提出した人（?preview=1 を付けると試しに見られます） ---- */
   var gate=document.getElementById('gate');
   function deny(m){ document.getElementById('gmsg').textContent=m; gate.style.display='flex'; document.getElementById('gprev').style.display='inline-block'; }
+  if(!BAMPASS.guard()) return;   /* v1.2.276：プレビューも、ログインとパスワードのあとに見られます */
   if(preview){ var m0=BAMX.me(); if(m0&&m0.name) name=m0.name; return; }
-  if(!BAMX.me()){ deny('エンディングを見るには、ログインが必要です。'); return; }
   BAMX.boot(host,function(S){
     var me=BAMX.me(); if(me&&me.name) name=me.name;
     if(BAMX.admin && BAMX.admin()) return;   /* v1.2.270：管理者モードの「すべて見る」のときは見られます（見るだけ。アーカイブの合言葉の印も付けません） */
