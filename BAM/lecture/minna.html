@@ -294,7 +294,7 @@
       f.appendChild(el('p','',p.only?'仮の表示への返事なので、あなただけに見えます。':'あなたのお名前・系列といっしょに、ログインした会員のみなさんに見えます。')); t.setAttribute('aria-label','返事'); t.value=text||''; c.type=g.type='button';
       t.oninput=function(){ var L=Array.from(t.value.trim()).length; n.textContent=L+' / '+SAYMAX+(L>SAYMAX?'（長すぎます）':''); g.disabled=!L||L>SAYMAX; };
       c.onclick=function(){ form.innerHTML=''; msg.hidden=true; };
-      g.onclick=function(){ var v=t.value.trim(); form.innerHTML=''; msg.hidden=true; sendReply(p,v,function(er){ openForm(v,er); box.scrollIntoView({block:'center'}); }); };
+      g.onclick=function(){ var v=t.value.trim(); form.innerHTML=''; msg.hidden=true; sendReply(p,v); };
       r.appendChild(n); r.appendChild(c); r.appendChild(g); f.appendChild(t); f.appendChild(r); form.appendChild(f); t.oninput(); t.focus();
     }
     /* 押した瞬間に画面を切りかえて、保存は裏で追いかけます（上の cheerJob） */
@@ -304,7 +304,7 @@
       var b=[].filter.call(under.children,function(x){ return x._c===want; })[0]; if(b){ b.classList.add('pop'); setTimeout(function(){ b.classList.remove('pop'); },170); }
       cheerJob(p,was,want);
     }
-    p._draw=draw; p._err=function(t){ msg.hidden=false; msg.textContent=t; };
+    p._open=openForm; p._draw=draw; p._err=function(t){ msg.hidden=false; msg.textContent=t; };
     draw(); return box;
   }
   /* 返事を送る：すぐに、いちばん下へ薄い吹き出しで出し、保存できたら本物と入れかえます。
@@ -314,20 +314,20 @@
   function lead(p){ return (p.d?parse(p.text).map(function(x){ return x.a; }).join(' '):p.text).replace(/\s+/g,' ').trim(); }
   function at(no){ for(var i=0;i<items.length;i++) if(pid(items[i])===no) return i; return -1; }
   function elOf(id){ return [].filter.call($('list').children,function(x){ return x._id===id; })[0]; }
-  function sendReply(p,text,bad){
+  function sendReply(p,text){
     var me=BAMX.me()||{}, no=newNo(), old=st.sort==='old', again=false, last=items.length?items[items.length-1].at:'', n=now();
     if(p.only&&n.slice(0,10)<last.slice(0,10)) n=last.slice(0,10)+n.slice(10);
     var tmp={ id:no, n:no, pend:true, name:me.name||'', kei:me.keiretsu||me.kei||'', d:0, at:n, mine:true, text:text, r:[], to:{ id:pid(p), name:p.name, kei:p.kei, text:lead(p) } };
-    if(old){ items.push(tmp); R.total++; drawList(); var w=elOf(no); if(w) w.scrollIntoView({block:'center',behavior:'smooth'}); } else waitOn();
+    if(old){ items.push(tmp); R.total++; var h=$('list'), w=itemEl(tmp); if(dayT(last)!==dayT(n)) h.appendChild(sepEl(dayT(n))); h.appendChild(w); w.scrollIntoView({block:'center',behavior:'smooth'}); } else waitOn();
     var q={ action:'bamSay', k:p.k||'', day:p.d||'', n:p.n||'', text:text, no:no };
     var go=function(){ return inTime(BAMX.call(q,true,true)).then(function(j){ if(!j||!j.ok){ var e=new Error('ng'); e.j=j||{}; throw e; } return j; }); };
     go().catch(function(e){ if(e.j&&e.j.error!=='busy') throw e; return new Promise(function(r){ setTimeout(r,1200); }).then(go); }).then(function(j){
       if(!old||st.sort!=='old') return load(false,no);
       var i=at(no); if(i>=0) items[i]=j.post; else { items.push(j.post); R.total++; } swap(no,j.post);
     }).catch(function(e){
-      $('wait').hidden=true; var i=at(no); if(i>=0&&items[i].pend){ items.splice(i,1); R.total--; drawList(); }
+      $('wait').hidden=true; var i=at(no); if(i>=0&&items[i].pend){ items.splice(i,1); R.total--; var w=elOf(no); if(w) w.remove(); }
       var er=e.j&&e.j.error==='nopost'?'元の投稿が見つからないため、返事を送れませんでした。「↻ 更新」を押して、確かめてください。':'返事を保存できませんでした。電波のよい場所で、もう一度「送る」を押してください。';
-      if(p._box&&document.contains(p._box)) bad(er); else alertBox(er,text);
+      if(p._box&&document.contains(p._box)){ p._open(text,er); p._box.scrollIntoView({block:'center'}); } else alertBox(er,text);
     });
   }
   /* 薄い吹き出しを、本物と入れかえます（見ている所は動かしません） */
@@ -358,6 +358,7 @@
     if(p.pend){ var s=el('div','side'); s.appendChild(el('div','time','送信中')); line.appendChild(s); } else col.appendChild(p._box=cheerRow(p,line));
     return w;
   }
+  function sepEl(s){ var d=el('div','sep'); d.appendChild(el('span','',s)); return d; }
   function itemEl(p){ var e=p.n?replyEl(p):p.d?postEl(p):joinEl(p); e._id=pid(p); return e; }
   /* 参加のお知らせ（1日目を始めた方） */
   function joinEl(p){
@@ -390,7 +391,7 @@
     var h=$('list'), last=''; h.innerHTML='';
     items.forEach(function(p){
       var s=st.sort==='kei'?(p.kei||'系列なし'):st.sort==='name'?p.name:dayT(p.at);
-      if(s!==last){ last=s; var d=el('div','sep'); d.appendChild(el('span','',s)); h.appendChild(d); }
+      if(s!==last){ last=s; h.appendChild(sepEl(s)); }
       h.appendChild(itemEl(p));
     });
     var more=items.length<R.total; $('prev').hidden=!(more&&st.sort==='old'); $('next').hidden=!(more&&st.sort!=='old');
