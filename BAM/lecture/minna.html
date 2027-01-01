@@ -31,7 +31,7 @@
         --f-head:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
         --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;overflow-x:hidden}
+  html,body{margin:0;padding:0;overflow-x:hidden;overflow-x:clip}   /* clip：上の帯と検索の欄が、画面の上に残るように */
   body{background:var(--mist);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;min-height:100vh}
   button,select{font-family:inherit}
   [hidden]{display:none!important}
@@ -56,6 +56,7 @@
   .sep{text-align:center;margin:16px 0 12px}
   .sep span{display:inline-block;background:#DFD8F3;color:#5a4fa0;font-size:12px;font-weight:700;border-radius:20px;padding:4px 13px}
   .post{display:flex;gap:8px;align-items:flex-start;margin:0 0 20px}
+  .ava{flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:50%;font-weight:700;font-family:var(--f-head)}
   /* 丸いしるしは、虹色のふちで明るく見せます */
   .post>.ava{width:42px;height:42px;font-size:16px;margin-top:0;border:3px solid transparent;color:#4a4362;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from 210deg,#FF8A8A,#FFC27A,#FFE97A,#9BE3A0,#8CC8FF,#B9A2FF,#FF9ED2,#FF8A8A) border-box}
   .post .col{flex:1;min-width:0}
