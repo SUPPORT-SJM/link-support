@@ -817,7 +817,7 @@ window.__bamMain=function(S){
       d.insertBefore(admNote(), d.querySelector('.lc-link'));
       return d;
     }
-    d.innerHTML='<h3>フィードバックフォームを記入する</h3><p class="lc-lead">上のフォームの内容を、ここに記入して提出します。</p><p class="lc-share">💬 提出した内容は、お名前・系列といっしょに「みんなの感想」に並び、ログインした会員のみなさんが読めます。'+(day===6?'「LINKでは誰に相談しますか」の答えだけは、ほかの方のお名前が入るため、並びません。':'')+'</p>'
+    d.innerHTML='<h3>フィードバックフォームを記入する</h3><p class="lc-lead">上のフォームの内容を、ここに記入して提出します。</p><p class="lc-share">💬 提出した内容は、お名前・系列といっしょに「みんなの感想」に並び、ログインした会員のみなさんが読めます。</p>'
       +'<div class="lc-prog" id="fbProg"></div><button type="button" class="lc-go" id="fbOpen">フォームを開く</button><div class="lc-msg" id="fbOpenMsg"></div><div id="fbBody" hidden></div>';
     var prog=d.querySelector('#fbProg'), open=d.querySelector('#fbOpen'), body=d.querySelector('#fbBody');
     var draft=[]; try{ draft=JSON.parse(localStorage.getItem(DKEY)||'[]'); }catch(e){}
