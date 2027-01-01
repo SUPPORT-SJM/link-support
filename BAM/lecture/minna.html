@@ -10,11 +10,12 @@
 <script src="../../tips.js"></script>
 <script src="bam-tips.js?v=20261221-1"></script>
 <script src="../../login.js"></script>
-<script src="bam-core.js?v=20261223-1"></script>
+<script src="bam-pass.js?v=20270101-1"></script>
+<script src="bam-core.js?v=20270101-1"></script>
 <link rel="stylesheet" href="../../beta.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<!-- BAMの「みんなの感想」（v1.2.273）
+<!-- BAMの「みんなの感想」（v1.2.274）
      ・BAMレクチャーで提出されたフィードバックが、オープンチャットのように並びます
      ・年月は「0日目を了承した月」。月の切り替え・系列でしぼる・並べ替え・お名前でしぼる ができます
      ・応援（👏🔥💖🙌）は、スプレッドシートの「BAM応援」タブに残ります
@@ -27,11 +28,12 @@
   html,body{margin:0;padding:0;overflow-x:hidden}
   body{background:var(--mist);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;min-height:100vh}
   button,select{font-family:inherit}
+  [hidden]{display:none!important}
   #bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;background:var(--deep);color:#fff;
        padding:calc(env(safe-area-inset-top,0px) + 9px) 10px 9px}
   #bar a,#bar button{flex:0 0 auto;color:#fff;background:rgba(255,255,255,.17);border:0;border-radius:10px;padding:9px 11px;font-size:13px;font-weight:700;line-height:1.1;text-decoration:none;cursor:pointer;white-space:nowrap}
   #bar b{flex:1;min-width:0;text-align:center;font-family:var(--f-head);font-size:16px;line-height:1.3}
-  .wrap{max-width:600px;margin:0 auto;padding:14px 12px calc(env(safe-area-inset-bottom,0px) + 110px)}
+  .wrap{max-width:600px;margin:0 auto;min-height:100vh;background:rgba(240,237,249,.94);padding:14px 12px calc(env(safe-area-inset-bottom,0px) + 110px)}
   .panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 4px 14px rgba(60,42,110,.07)}
   .trial{display:flex;gap:8px;align-items:flex-start;background:#FFF7E3;border:1px solid #F0D48A;color:#6B4E00;border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:13px;line-height:1.65}
   .months{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}
@@ -53,7 +55,7 @@
   .now{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--sub);margin:2px 4px 12px}
   .now button{border:0;background:var(--btn);color:#fff;border-radius:16px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer}
   .sep{text-align:center;margin:16px 0 12px}
-  .sep span{display:inline-block;background:rgba(110,95,181,.14);color:#5a4fa0;font-size:12px;font-weight:700;border-radius:20px;padding:4px 13px}
+  .sep span{display:inline-block;background:#DFD8F3;color:#5a4fa0;font-size:12px;font-weight:700;border-radius:20px;padding:4px 13px}
   .post{display:flex;gap:8px;align-items:flex-start;margin:0 0 20px}
   .post>.ava{width:38px;height:38px;font-size:16px;margin-top:2px}
   .post .col{flex:1;min-width:0}
@@ -267,9 +269,11 @@
   $('reload').onclick=function(){ if(BAMX.me()) load(); };
   $('next').onclick=function(){ load(true); };
   window.BAMWALL={ load:load, st:st };
-  if(!BAMX.me()){ BAMX.boot($('mount'),function(){}); return; }
-  if(BAMX.admin()) $('adm').appendChild(el('div','adm','🛠 管理者モード（すべて見る）：見るだけです。応援はスプレッドシートに書きません。'));
-  load();
+  /* ログインと、入口のパスワードの決まりは、BAMレクチャーのほかのページと同じです（bam-core.js の boot） */
+  BAMX.boot($('mount'),function(){
+    if(BAMX.admin()) $('adm').appendChild(el('div','adm','🛠 管理者モード（すべて見る）：見るだけです。応援はスプレッドシートに書きません。'));
+    load();
+  });
 })();
 </script>
 </body>
