@@ -52,11 +52,27 @@
   function card(host, html) { addCss(); host.innerHTML = '<div class="lc">' + html + "</div>"; }
   function showLogin(host, msg) {
     card(host, "<p><b>" + (msg || "BAMを見るには、ログインが必要です。") + '</b></p>'
-      + '<div class="need">初めての方は「はじめての方」、登録ずみの方は「登録ずみの方」を選んでください。<br>登録に必要なのは、<b>お名前・系列・Googleアカウントかメールアドレス・パスコード（数字4桁）</b>と、分かれば<b>会員番号</b>です。<br>ログインすると、BAMの進捗が、あなた自身の記録として残っていきます。</div>'
+      + '<div class="need">初めての方は「はじめての方」、登録ずみの方は「登録ずみの方」を選んでください。<br>登録に必要なのは、<b>お名前・系列・Googleアカウントかメールアドレス・パスコード（ご自分で決める数字4桁）</b>と、分かれば<b>会員番号</b>です。<br>ログインすると、BAMの進捗が、あなた自身の記録として残っていきます。</div>'
       + '<button type="button" id="bamLoginBtn">ログイン・登録する</button>');
     var go = function () { if (typeof window.skyLoginRequired === "function") window.skyLoginRequired(function () { location.reload(); }); };
     document.getElementById("bamLoginBtn").onclick = go;
     setTimeout(go, 250);   /* 開いたらすぐ、ログインの画面を出します */
+  }
+  /* v1.2.273：クリエーターズ以上ではない方・まだ登録していない方の、入口のパスワードの画面
+     not＝まだログインしていない（合ったあと、登録・ログインの画面へ。登録ずみの方は、先にログインもできます） */
+  function showPass(host, not, done) {
+    document.body.classList.add("bamgate");
+    card(host, '<p style="font-size:17px;font-weight:700;margin-bottom:6px">📕 BAMをはじめる</p>'
+      + '<p>パスワードを入力してください。<br><b>パスワードは、<br>アップクリエーターズに聞いてください。</b></p>'
+      + '<div id="bamPassHost"></div>'
+      + (not ? '<div style="margin-top:22px;padding-top:16px;border-top:2px dashed #E4E0F0"><p style="margin-bottom:10px"><b>サポートサイトに登録ずみの方</b><br>先にログインしてください。</p><button type="button" class="sub" id="bamPassLogin">ログインする</button></div>' : ""));
+    window.BAMPASS.form(document.getElementById("bamPassHost"), done);
+    var lb = document.getElementById("bamPassLogin");
+    if (lb) lb.onclick = function () {
+      if (typeof window.skyLoginRequired !== "function") return;
+      window.skyLoginRequired(function () { location.reload(); });
+      var t = document.querySelector('#slSeg button[data-m="login"]'); if (t) t.click();   /* 「登録ずみの方」を開いておきます */
+    };
   }
   function showErr(host, j) {
     var t = (j && j.error === "unknown_action") ? "まだしくみが用意できていません（GASの更新待ちです）。" : "読み込めませんでした。電波のよい場所で、もう一度お試しください。";
@@ -95,15 +111,33 @@
   function cachePut(days) { try { sessionStorage.setItem(ckey(), JSON.stringify({ days: days, t: Date.now() })); } catch (e) {} }
   function wait(msg, sub) { if (typeof window.skyLoading === "function") window.skyLoading(msg, sub); }
   function waitDone() { if (typeof window.skyLoadingDone === "function") window.skyLoadingDone(); }
-  function boot(host, cb) {
-    if (!me()) { showLogin(host); return; }
+  /* here=true は目次のページ。パスワードの画面は目次だけで出し、ほかのページからは目次に移します */
+  function boot(host, cb, here) {
+    var P = window.BAMPASS;
+    if (!me()) {
+      if (P && !P.has()) {
+        if (!here) { location.replace("index.html"); return; }
+        showPass(host, true, function () { showLogin(host, "パスワードを確認しました。つぎは、サポートサイトへの登録です。"); });
+        return;
+      }
+      showLogin(host); return;
+    }
+    var open = function (days) {
+      if (P && P.need(days)) {
+        if (!here) { location.replace("index.html"); return; }
+        showPass(host, false, function () { open(days); });
+        return;
+      }
+      document.body.classList.remove("bamgate");
+      host.innerHTML = ""; cb({ days: days });
+    };
     var c = cacheGet();
-    if (c) { host.innerHTML = ""; cb({ days: c }); return; }
+    if (c) { open(c); return; }
     if (typeof window.skyLoading === "function") { host.innerHTML = ""; wait("進捗を読み込んでいます", "あなたの記録を、スプレッドシートから読んでいます"); }
     else loading(host);
     call({ action: "bamGet" }).then(function (j) {
       waitDone();
-      if (j && j.ok && j.days) { cachePut(j.days); host.innerHTML = ""; cb({ days: j.days }); return; }
+      if (j && j.ok && j.days) { cachePut(j.days); open(j.days); return; }
       if (j && (j.error === "pin" || j.error === "nomember" || j.error === "missing")) { showLogin(host, "ログインの情報が古くなっています。もう一度ログインしてください。"); return; }
       showErr(host, j);
     }).catch(function (e) { waitDone(); console.error("BAMERR", e && e.stack || e); showErr(host); });

@@ -83,18 +83,21 @@ body{font-family:"Zen Kaku Gothic New",sans-serif;background:radial-gradient(ell
   <button type="button" class="closeb">← 戻る</button>
 </div></div>
 
-<!-- BAM（ポップアップ・準備中。v1.2.259） -->
+<!-- BAM（ポップアップ。v1.2.259／v1.2.273 でパスワードの入力欄） -->
 <div class="sheet" id="popBam" hidden><div class="pop" role="dialog" aria-modal="true">
   <h2>📕 BAM</h2>
-  <div class="coming" id="bamSoon">🚧 準備中です</div>
-  <!-- v1.2.267：クリエイターズ以上（クリエイターズ・アドバンス・系列代表・チーム代表・管理者）の方だけ、ここからBAMレクチャーへ -->
+  <div id="bamPass">
+    <p>パスワードを入力してください。<br><b>パスワードは、<br>アップクリエーターズに聞いてください。</b></p>
+    <div id="bamPassForm"></div>
+  </div>
+  <!-- v1.2.267：クリエーターズ以上の方と、パスワードが合った方は、ここからBAMレクチャーへ -->
   <div id="bamGo" hidden>
     <p>🎉 ここから、2026年12月期のBAMと同じ内容のものが受けられます。✨</p>
     <p>⭐ しっかりと、初日の0日目のルールを読んだ上で、それをやりきるという気持ちで受けてください。</p>
     <p>🌟 その気持ちが、学びの質を上げ、あなたの夢に近づいていきます。🎊</p>
     <a class="gob" href="../BAM/lecture/index.html">わかりました</a>
     <!-- v1.2.268：BAMを受け終わっている方へ（BAMアーカイブサイトへ。入口の合言葉のクイズはそのまま出ます） -->
-    <div class="bamArc">
+    <div class="bamArc" id="bamArcBox">
       <p class="bamArcT">📚 BAMを受け終わっている方へ</p>
       <p>過去のBAMの一部を保存した「BAMアーカイブサイト」も見られます。</p>
       <a class="gob arc" id="bamArcGo" href="../BAM/index.html">📚 BAMアーカイブサイトを見る</a>
@@ -115,6 +118,7 @@ body{font-family:"Zen Kaku Gothic New",sans-serif;background:radial-gradient(ell
 
 
 
+<script src="../BAM/lecture/bam-pass.js?v=20270101-1"></script>
 <script src="../track.js"></script>
 <script src="../menu.js"></script>
 <script>
@@ -141,23 +145,27 @@ document.querySelectorAll("a.back-btn").forEach(a=>a.addEventListener("click", e
 let popOpen = false;
 function closePops(){ document.querySelectorAll(".sheet").forEach(s=>s.hidden = true); popOpen = false; }
 document.querySelectorAll(".bub[data-pop]").forEach(b=>b.addEventListener("click", ()=>{ $("#" + b.dataset.pop).hidden = false; popOpen = true; }));
-/* v1.2.267：BAMの丸は、クリエイターズ以上の方には案内と「わかりました」（BAMレクチャーへ）、それ以外の方には「準備中です」 */
-function bamCrieUp(){
+/* v1.2.267：BAMの丸は、クリエーターズ以上の方には案内と「わかりました」（BAMレクチャーへ）
+   v1.2.273：それ以外の方には、パスワードの入力欄。合っていれば、同じ案内と「わかりました」を出します（アーカイブへのボタンは、クリエーターズ以上の方だけ）
+   くわしくは BAM/lecture/bam-pass.js */
+function bamPaint(){
+  const up = BAMPASS.crieUp(), go = up || BAMPASS.has();
+  $("#bamGo").hidden = !go; $("#bamPass").hidden = go; $("#bamArcBox").hidden = !up;
+  if(!go && !$("#bamPassForm").firstChild){ BAMPASS.form($("#bamPassForm"), bamPaint); bamKnown(); }
+}
+/* もうBAMを始めている方（0日目を了承ずみなど）には、別の端末でも、パスワードを聞きません */
+function bamKnown(){
   try{
     const m = JSON.parse(localStorage.getItem("skyarc_member") || "null");
-    if(!m || !m.id) return false;
-    /* 管理者の方は、ふだんは表示の上で「管理者」が外れているので、本当の役職でも見ます（管理者モードで別の立場を試しているときは、その立場のとおり） */
-    const sd = window.skyDebug, dbg = sd && sd.get ? sd.get() : null;
-    if(dbg && dbg.mode === "admin") return true;
-    if(!dbg && sd && sd.realAdmin && sd.realAdmin()) return true;
-    return m.crie === true || m.crie === "true" || /管理者|アドバンス|系列代表|チーム代表/.test(String(m.role || ""));
-  }catch(e){ return false; }
+    if(!m || !m.id || !m.pin || !window.SKY_GAS_URL) return;
+    fetch(window.SKY_GAS_URL + "?" + new URLSearchParams({ id:m.id, pin:m.pin, action:"bamGet" })).then(r=>r.json()).then(j=>{
+      if(j && j.ok && BAMPASS.started(j.days)){ BAMPASS.passed(); bamPaint(); }
+    }).catch(()=>{});
+  }catch(e){}
 }
-function bamPaint(){ const up = bamCrieUp(); $("#bamGo").hidden = !up; $("#bamSoon").hidden = up; }
-bamPaint();
 document.querySelectorAll('.bub[data-pop="popBam"]').forEach(b=>b.addEventListener("click", bamPaint));
 /* v1.2.148：あなた専用ページから、ポップアップを直接開けるように（例：#popGodo） */
-(function(){ const h = location.hash.slice(1), el = h && document.getElementById(h); if(el && el.classList.contains("sheet")){ el.hidden = false; popOpen = true; } })();
+(function(){ const h = location.hash.slice(1), el = h && document.getElementById(h); if(el && el.classList.contains("sheet")){ if(h === "popBam") bamPaint(); el.hidden = false; popOpen = true; } })();
 document.querySelectorAll(".sheet").forEach(s=>{
   s.addEventListener("click", e=>{ if(e.target === s) closePops(); });
   s.querySelector(".closeb").addEventListener("click", closePops);

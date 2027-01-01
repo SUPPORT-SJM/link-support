@@ -10,7 +10,8 @@
 <script src="../../tips.js"></script>
 <script src="bam-tips.js?v=20261221-1"></script>
 <script src="../../login.js"></script>
-<script src="bam-core.js?v=20261223-1"></script>
+<script src="bam-pass.js?v=20270101-1"></script>
+<script src="bam-core.js?v=20270101-1"></script>
 <link rel="stylesheet" href="../../beta.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -51,6 +52,7 @@
   .done .num{background:var(--deep);color:#fff}
   .reset{display:block;margin:26px auto 0;background:var(--mist);color:var(--deep);border:0;border-radius:20px;
          padding:9px 18px;font-size:13px;font-family:inherit;cursor:pointer}
+  body.bamgate #about,body.bamgate .guidelink{display:none}   /* パスワードの画面のあいだは、入力欄がすぐ見えるように */
   .ver{margin:26px 0 8px;text-align:center;font-size:11px;color:var(--sub)}
 </style>
 </head>
@@ -76,7 +78,7 @@
 
   <div id="mount"></div>
 </div>
-<script>window.BAM_V='20261224-1';</script>
+<script>window.BAM_V='20270101-1';</script>
 <script>document.write('<script src="../data/2026-12/manifest.js?v='+window.BAM_V+'"><\/script>');</script>
 <script>
 (function(){
@@ -84,6 +86,8 @@
   function verTag(){ var v=document.createElement('div'); v.className='ver'; v.textContent='Skyarc LINKサポートサイト　バージョン '+window.BAM_V; return v; }
   BAMX.who(document.getElementById('bamWhoHost'));
   BAMX.boot(mount,function(S){
+    /* v1.2.273：パスワードで入った方は、はじめに「使い方・進め方」を読んでから、0日目に進みます */
+    if(BAMPASS.needGuide(S.days)){ location.replace('guide.html?first=1'); return; }
     var ul=document.createElement('ul'), hidden=0;
     /* v1.2.269：管理者モードの「すべて見る」のときは、全日程を開いて、見るだけにします */
     if(BAMX.admin()){ var an=document.createElement('p'); an.className='sub'; an.style.cssText='margin:0 0 12px;padding:10px 12px;background:#FFF3E0;border:1px solid #FFCC80;border-radius:12px;color:#8A4B00;line-height:1.7'; an.textContent='🛠 管理者モード（すべて見る）：全日程を開いています。見るだけで、了承・フィードバック・読んだ記録はスプレッドシートに書きません。'; mount.appendChild(an); }
@@ -110,7 +114,7 @@
       var ar=document.createElement('a'); ar.className='card done'; ar.href='../index.html'; ar.style.marginTop='12px'; ar.innerHTML='<div class="num">📚</div><div class="body"><div class="ttl">BAMアーカイブ</div><div class="state">9月期〜12月期・過去のレクチャー・トライアル情報・受賞者の感想など</div></div>'; mount.appendChild(ar); }
     if(hidden>0){ var n=document.createElement('p'); n.className='sub'; n.style.margin='14px 4px 0'; n.textContent='次の日は、今日のフィードバックを提出すると開放されます。'; mount.appendChild(n); }
     mount.appendChild(verTag());
-  });
+  },true);
   if(!BAMX.me()) mount.appendChild(verTag());
 })();
 </script>

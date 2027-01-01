@@ -35,6 +35,7 @@
   .box{background:var(--mist);border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0 0}
   .cap{font-size:12.5px;color:var(--sub);margin:-2px 0 10px}
   a.go{display:block;text-align:center;background:var(--dark);color:#fff;text-decoration:none;font-weight:700;border-radius:24px;padding:14px;margin:22px 0 0;box-shadow:0 3px 10px rgba(91,75,168,.3)}
+  .first{background:#FFF8E1;border:2px solid #FFD54F;border-radius:14px;padding:12px 14px;margin:0 0 16px;font-size:14px}
   .ver{text-align:center;font-size:11.5px;color:var(--sub);margin-top:22px}
 </style>
 </head>
@@ -43,6 +44,9 @@
   <div class="crumbs"><a href="index.html">≡ 目次に戻る</a><a href="tips.html">💡 Tips集（7つ）</a></div>
   <h1>BAMレクチャーの使い方</h1>
   <p class="lead">このページの画像は、見本の画面です（お名前などは、見本の「山田 太郎」です）。上から順に、1つずつ読んでください。</p>
+
+  <!-- v1.2.273：パスワードで入った方が、はじめに読むとき（guide.html?first=1）だけ出ます -->
+  <p class="first" id="firstNote" hidden>🌱 <b>はじめに、この使い方を<br>最後まで読んでください。</b><br>いちばん下のボタンから、0日目が始まります。</p>
 
   <section class="step">
     <h2><span class="n">1</span>ログインして、0日目から始める</h2>
@@ -114,8 +118,19 @@
     </div>
   </section>
 
-  <a class="go" href="index.html">≡ 目次に戻って、0日目を始める</a>
+  <a class="go" id="goBtn" href="index.html">≡ 目次に戻って、0日目を始める</a>
   <div class="ver">Skyarc LINKサポートサイト　バージョン 20261218-38</div>
 </div>
+<script src="../../config.js"></script>
+<script src="bam-pass.js?v=20270101-1"></script>
+<script>
+(function(){
+  if(new URLSearchParams(location.search).get('first')!=='1') return;
+  document.getElementById('firstNote').hidden=false;
+  document.querySelector('.crumbs').innerHTML='<a href="../../index.html">⌂ サポートサイトに戻る</a>';
+  var g=document.getElementById('goBtn'); g.textContent='使い方を読みました。0日目を始める'; g.href='viewer.html?day=0';
+  g.addEventListener('click',function(){ BAMPASS.guideRead(); });
+})();
+</script>
 </body>
 </html>
