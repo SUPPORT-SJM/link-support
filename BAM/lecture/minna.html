@@ -212,7 +212,7 @@
   function drawNow(){
     var n=$('now'); n.innerHTML=''; var who=R.people.filter(function(p){ return p.k===st.who; })[0];
     n.appendChild(el('span','','感想 '+R.count+'件'+(st.kei?'／'+st.kei+' だけ':'')+(who?'／'+who.name+' さんだけ':'')+(st.q?'／「'+st.q+'」でさがしています':'')));
-    if(st.kei||who||st.q){ var b=el('button','','全員の感想に戻す'); b.type='button'; b.onclick=reset; n.appendChild(b); }
+    if(R.total&&(st.kei||who||st.q)){ var b=el('button','','全員の感想に戻す'); b.type='button'; b.onclick=reset; n.appendChild(b); }
   }
   function cheerRow(p){
     var box=el('div'), msg=el('div','emsg'), says=el('div'), form=el('div'); msg.hidden=true;
@@ -227,7 +227,7 @@
         b.onclick=function(){ send(c); };
         row.appendChild(b);
       });
-      if(!p.mine&&(R.can||BAMX.admin())){ var w=el('button','w','✏️ ひとこと'); w.type='button'; w.onclick=openForm; row.appendChild(w); }
+      if(!p.mine&&(R.can||BAMX.admin())){ var w=el('button','w','ひとこと'); w.type='button'; w.onclick=openForm; row.appendChild(w); }
       if(row.childNodes.length) box.appendChild(row);
       if(any){ var mn=p.r.some(function(c){ return c.me; })?(BAMX.me()||{}).name:null; names.sort(function(x,y){ return (y===mn)-(x===mn); });
         var t=names.slice(0,3).map(function(x){ return x===mn?'あなた':x+'さん'; }).join('、')+(names.length>3?' ほか'+(names.length-3)+'人':'')+'が応援しています'; box.appendChild(el('div','names',t)); }
