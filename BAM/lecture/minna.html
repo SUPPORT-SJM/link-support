@@ -23,7 +23,7 @@
      ・1日目を始めると「🌈お名前/系列 が参加しました」が流れに入ります（v1.2.277）
      ・お名前の出し方は、オープンチャットの名前づくり（nickname.js）と同じ決まりです（🌈お名前/Skyarc＋系列）
      ・only が付いた感想・参加は、ご本人のログインの時だけGASが返す、仮の表示です
-     ・マークは、だれでも押せます。ひとことは、BAMをクリアした方だけが書けます（自分の分は消せます）
+     ・マークは、だれでも押せます（顔の印 → 絵文字の候補 → 感想の下に付く）。ひとことは、BAMをクリアした方だけが書けます（自分の分は消せます）
      ・参加・マーク・ひとことは、スプレッドシートの「BAM応援」タブに残ります
      ・管理者モードの「すべて見る」のときは、見るだけです（応援は書き込みません） -->
 <style>
@@ -76,18 +76,30 @@
   .bub.fold .qa.hit .a{display:block;overflow:visible}
   .bub:not(.fold) .qa .q{white-space:pre-wrap;overflow:visible}
   .full{display:block;width:100%;margin-top:10px;border:0;border-top:1px solid var(--line);background:none;color:var(--btn);font-size:13.5px;font-weight:700;padding:10px 0 0;cursor:pointer}
-  .time{font-size:11px;color:var(--sub);margin:4px 6px 0}
-  .mine .time{text-align:right}
-  .cheer{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:330px;margin:7px 0 0}
-  .mine .cheer{margin-left:auto}
-  .cheer button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:40px;border-radius:20px;border:1px solid #D8D1EE;background:#fff;color:var(--btn);font-size:13px;font-weight:700;padding:0 8px;transition:transform .15s,background .15s}
-  .cheer button{cursor:pointer}
-  .cheer button:active{background:#E9E3FB}
-  .cheer i{font-style:normal;font-size:18px;line-height:1}
-  .cheer button.on{background:var(--btn);border-color:var(--btn);color:#fff}
-  .cheer button.pop{transform:scale(1.13)}
-  .cheer button:disabled{opacity:.6}
-  .cheer .w{background:#F0EDF9;font-size:12px;padding:0 4px;white-space:nowrap}
+  /* 吹き出しの横の下に、小さな顔の印と時刻。押すと、絵文字の候補が横1列で浮きます（v1.2.284） */
+  .line{position:relative;display:flex;align-items:flex-end;gap:2px}
+  .mine .line{flex-direction:row-reverse}
+  .line .bub{flex:1;min-width:0}
+  .side{flex:0 0 34px;text-align:center}
+  .face{display:flex;align-items:center;justify-content:center;width:34px;height:40px;padding:0;border:0;background:none;color:#A39CB8;cursor:pointer}
+  .face svg{width:22px;height:22px;display:block}
+  .face:hover,.face[aria-expanded=true]{color:var(--btn)}
+  .time{font-size:10.5px;line-height:1.3;color:var(--sub)}
+  .pick{position:absolute;z-index:15;bottom:56px;right:0;display:flex;background:#fff;border:1px solid var(--line);border-radius:26px;padding:4px 5px;box-shadow:0 6px 22px rgba(42,36,56,.24);animation:pick .14s ease-out;transform-origin:100% 100%}
+  .mine .pick{right:auto;left:0;transform-origin:0 100%}
+  .pick.dn{bottom:auto;top:calc(100% + 2px)}
+  @keyframes pick{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+  .pick button{width:38px;height:42px;padding:0;border:0;border-radius:20px;background:none;font-size:23px;line-height:1;cursor:pointer}
+  .pick button:hover{background:var(--mist)}
+  .pick button.on{background:#DDD5F7}
+  .under{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:5px 0 0}
+  .under:empty{display:none}
+  .mine .under{justify-content:flex-end;margin-left:36px}
+  .chip{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--sub);font-size:12.5px;font-weight:700;cursor:pointer;transition:transform .15s}
+  .chip i{font-style:normal;font-size:16px;line-height:1}
+  .chip.on{background:#EAE4FB;border-color:#B9ABE8;color:var(--btn)}
+  .chip.pop{transform:scale(1.2)}
+  .under .w{height:32px;border:0;background:none;color:var(--btn);font-size:12.5px;font-weight:700;padding:0 6px;cursor:pointer}
   .join{text-align:center;margin:0 0 16px}
   .join span{display:inline-block;max-width:100%;background:#fff;border:1px solid #D8D1EE;border-radius:20px;padding:7px 15px;font-size:13.5px;font-weight:700;line-height:1.55;color:#4a4362;overflow-wrap:anywhere}
   .join small{display:block;font-weight:500;font-size:11px;color:var(--sub)}
@@ -142,7 +154,7 @@
       </div>
       <div class="now" id="now" hidden></div>
     </div>
-    <div class="trial" id="trial"><span>🌱</span><span><b>応援は、いまテスト運用中です。</b><br>感想の下のマークを押すと、応援が届きます（もう一度押すと取り消し）。<br>9日目まで終わった方は「ひとこと」も書けます。</span></div>
+    <div class="trial" id="trial"><span>🌱</span><span><b>応援は、いまテスト運用中です。</b><br>感想の横の小さな顔の印を押すと、絵文字で応援できます（付いた絵文字をもう一度押すと取り消し）。<br>9日目まで終わった方は「ひとこと」も書けます。</span></div>
     <div id="adm"></div>
     <button type="button" class="next" id="prev" hidden>↑ 前の感想を見る</button>
     <div id="list"></div>
@@ -188,19 +200,35 @@
     n.appendChild(el('span','',(st.kei?st.kei+' だけ':'')+(st.kei&&st.q?'／':'')+(st.q?'「'+st.q+'」でさがしています':'')));
     var b=el('button','','全員の感想に戻す'); b.type='button'; b.onclick=reset; n.appendChild(b);
   }
-  function cheerRow(p){
-    var box=el('div'), msg=el('div','emsg'), says=el('div'), form=el('div'); msg.hidden=true;
+  /* 顔の印（丸と目と口だけの、自分で描いた絵） */
+  var FACE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 14.2c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4"/><path d="M9 9.3v.9M15 9.3v.9" stroke-width="2.1"/></svg>';
+  var closePick=null;
+  document.addEventListener('pointerdown',function(e){ if(closePick&&!e.target.closest('.pick,.face')) closePick(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&closePick) closePick(); });
+  /* リアクション：line＝吹き出しと横の印が入る行。返すのは、吹き出しの下に付く部分 */
+  function cheerRow(p,line){
+    var box=el('div'), under=el('div','under'), msg=el('div','emsg'), says=el('div'), form=el('div'); msg.hidden=true;
+    box.appendChild(under); box.appendChild(msg); box.appendChild(says); box.appendChild(form);
+    var side=el('div','side'), face=el('button','face'); face.type='button'; face.innerHTML=FACE; face.title='絵文字で応援する'; face.setAttribute('aria-label','絵文字で応援する'); face.setAttribute('aria-expanded','false');
+    side.appendChild(face); side.appendChild(el('div','time',p.at.slice(11,16))); line.appendChild(side);
+    face.onclick=function(){
+      var mine=line.querySelector('.pick'); if(closePick) closePick(); if(mine) return;
+      var k=el('div','pick');
+      p.r.forEach(function(c){ var b=el('button',c.me?'on':'',c.e); b.type='button'; b.title=KN[c.e]||''; b.setAttribute('aria-label',(KN[c.e]||'応援')+(c.me?'（取り消す）':'')); b.onclick=function(){ closePick(); send(c); }; k.appendChild(b); });
+      line.appendChild(k); face.setAttribute('aria-expanded','true');
+      if(k.getBoundingClientRect().top<$('ctl').getBoundingClientRect().bottom+4) k.classList.add('dn');   /* 上の欄にかくれるときは、下に出します */
+      closePick=function(){ k.remove(); face.setAttribute('aria-expanded','false'); closePick=null; };
+    };
+    /* 付いた絵文字だけを、小さく並べます。もう一度押すと取り消し */
     function draw(){
-      box.innerHTML=''; var row=el('div','cheer');
+      under.innerHTML='';
       p.r.forEach(function(c){
-        var b=el('button',c.me?'on':''); b.type='button'; b.title=KN[c.e]||''; b.setAttribute('aria-label',(KN[c.e]||'応援')+' '+c.n+'人'); b.setAttribute('aria-pressed',!!c.me);
-        b.appendChild(el('i','',c.e)); if(c.n) b.appendChild(document.createTextNode(c.n));
-        b.onclick=function(){ send(c); };
-        row.appendChild(b);
+        if(!c.n) return;
+        var b=el('button','chip'+(c.me?' on':'')); b.type='button'; b._c=c.e; b.setAttribute('aria-label',(KN[c.e]||'応援')+' '+c.n+'人'+(c.me?'（押すと取り消し）':'')); b.setAttribute('aria-pressed',!!c.me);
+        b.appendChild(el('i','',c.e)); if(c.n>1) b.appendChild(document.createTextNode(c.n));
+        b.onclick=function(){ send(c); }; under.appendChild(b);
       });
-      if(!p.mine&&(R.can||BAMX.admin())){ var w=el('button','w','ひとこと'); w.type='button'; w.onclick=openForm; row.appendChild(w); }
-      box.appendChild(row);
-      box.appendChild(msg); box.appendChild(says); box.appendChild(form);
+      if(!p.mine&&(R.can||BAMX.admin())){ var w=el('button','w','✏️ ひとこと'); w.type='button'; w.onclick=openForm; under.appendChild(w); }
     }
     /* ひとこと（文字は textContent で入れるので、書かれた記号はそのまま文字として出ます） */
     function drawSays(){
@@ -237,7 +265,7 @@
       if(stopAdm()) return;
       busy=true; msg.hidden=true; var on=!c.me, before=JSON.stringify(p.r);
       c.me=on; c.n+=on?1:-1;
-      draw(); var b=box.querySelectorAll('.cheer button')[p.r.indexOf(c)]; if(on&&b){ b.classList.add('pop'); setTimeout(function(){ b.classList.remove('pop'); },170); }
+      draw(); var b=[].filter.call(under.children,function(x){ return x._c===c.e; })[0]; if(on&&b){ b.classList.add('pop'); setTimeout(function(){ b.classList.remove('pop'); },170); }
       var bad=function(t){ p.r=JSON.parse(before); msg.hidden=false; msg.textContent=t; draw(); };
       BAMX.call({ action:'bamCheer', k:p.k, day:p.d, e:c.e, on:on?1:0 },true).then(function(j){ busy=false; if(j&&j.ok){ p.r=j.r; draw(); } else bad('応援を送れませんでした。もう一度お試しください。'); })
         .catch(function(){ busy=false; bad('応援を送れませんでした。電波のよい場所で、もう一度お試しください。'); });
@@ -254,7 +282,7 @@
     var col=el('div','col'); w.appendChild(col);
     col.appendChild(el('div','who',nick(p)+(p.mine?'（あなた）':'')));
     if(p.only) col.appendChild(el('div','only',ONLY));
-    var b=el('div','bub fold'); col.appendChild(b); b.appendChild(el('span','dayt',p.d+'日目のフィードバック'));
+    var line=el('div','line'), b=el('div','bub fold'); col.appendChild(line); line.appendChild(b); b.appendChild(el('span','dayt',p.d+'日目のフィードバック'+(st.sort==='name'||st.sort==='kei'?'　'+dayT(p.at):'')));
     /* 言葉でさがしたときは、その言葉がある答えを先に見せます */
     var qa=parse(p.text), FOLD=2, k=norm(st.q), hits=[]; if(k&&norm(p.name+p.kei).indexOf(k)<0) qa.forEach(function(x,i){ if(norm(x.a).indexOf(k)>=0) hits.push(i); });
     var seen=hits.length?hits.slice(0,FOLD):[0,1], long=qa.length>FOLD||qa.some(function(x){ return x.a.length>90||x.a.split('\n').length>4; });
@@ -268,8 +296,7 @@
       f.onclick=function(){ var open=b.classList.toggle('fold')===false; b.querySelectorAll('.q').forEach(function(q){ q.textContent=open?q._l:q._s; }); f.textContent=open?'たたむ':t; if(!open&&w.getBoundingClientRect().top<0) w.scrollIntoView({block:'start'}); };
       b.appendChild(f);
     }
-    col.appendChild(el('div','time',(st.sort==='name'||st.sort==='kei'?dayT(p.at)+' ':'')+p.at.slice(11,16)));
-    col.appendChild(cheerRow(p));
+    col.appendChild(cheerRow(p,line));
     return w;
   }
   function drawList(){
