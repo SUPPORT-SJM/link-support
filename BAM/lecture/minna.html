@@ -19,7 +19,9 @@
 <!-- BAMの「みんなの感想」（v1.2.275）
      ・BAMレクチャーで提出されたフィードバックが、オープンチャットのように、上から下へ1本で並びます（新しいものが下。月では分けず、ずっと残ります。v1.2.279）
      ・開いたときは、いちばん下（最新）から。上の「前の感想を見る」でさかのぼります
-     ・検索（お名前・感想の中の言葉）・系列でしぼる・並べ替え ができます。人数・件数・だれが応援したかは出しません
+     ・上のカード：系列でしぼる／メンバーを探す（名前 →「この人ですか？」→ その方の分だけが1日目から並ぶ）／キーワード検索（感想と返事の中の言葉）。並べ替えはありません（v1.2.287）。
+     ・人の見分けは会員ごとの鍵で行います。会員番号は、画面にもデータにも出しません。
+      人数・件数・だれが応援したかは出しません
      ・1日目を始めると「🌈お名前/系列 が参加しました」が流れに入ります（v1.2.277）
      ・お名前の出し方は、オープンチャットの名前づくり（nickname.js）と同じ決まりです（🌈お名前/Skyarc＋系列）
      ・only が付いた感想・参加は、ご本人のログインの時だけGASが返す、仮の表示です
@@ -46,14 +48,29 @@
   #ctl{position:sticky;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:20;padding:10px 12px;margin:0 0 14px}
   .panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 4px 14px rgba(60,42,110,.07)}
   .trial{display:flex;gap:8px;align-items:flex-start;background:#FFF7E3;border:1px solid #F0D48A;color:#6B4E00;border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:13px;line-height:1.65}
-  .find{display:flex;gap:8px}
+  .row1{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .row1 select{display:block;width:100%;min-width:0;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #D8D1EE;border-radius:12px;padding:9px 8px;height:44px}
+  .row1 button{min-width:0;height:44px;border:0;border-radius:12px;background:var(--btn);color:#fff;font-size:14px;font-weight:700;padding:0 6px;cursor:pointer;white-space:nowrap}
+  .find{display:flex;gap:8px;margin-top:8px}
   .find input{flex:1;min-width:0;font-family:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #D8D1EE;border-radius:12px;padding:9px 12px;height:44px}
-  .find input:focus,.tools select:focus,.write textarea:focus{outline:none;border-color:var(--btn)}
+  .find input:focus,.row1 select:focus,.write textarea:focus{outline:none;border-color:var(--btn)}
   .find button{flex:0 0 auto;border:0;border-radius:12px;background:var(--btn);color:#fff;font-size:14px;font-weight:700;padding:0 16px;height:44px;cursor:pointer}
-  .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-  .tools select{display:block;width:100%;min-width:0;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #D8D1EE;border-radius:12px;padding:9px 8px;height:44px}
-  .now{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--sub);margin:8px 2px 0}
-  .now button{border:0;background:var(--btn);color:#fff;border-radius:16px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .now{display:flex;gap:8px;align-items:center;font-size:12.5px;line-height:1.5;color:var(--ink);margin:8px 2px 0}
+  .now span{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+  .now button{flex:0 0 auto;border:0;background:var(--btn);color:#fff;border-radius:16px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
+  /* メンバーを探す（文字を打つときにかくれないよう、画面の上の方に出します） */
+  #who{position:fixed;inset:0;z-index:70;background:rgba(42,36,56,.5);padding:calc(env(safe-area-inset-top,0px) + 56px) 14px 14px}
+  #who>div{max-width:460px;max-height:min(560px,100%);margin:0 auto;display:flex;flex-direction:column;background:#fff;border-radius:20px;padding:16px;box-shadow:0 14px 40px rgba(42,36,56,.35)}
+  #who h2{display:flex;align-items:center;margin:0;font-family:var(--f-head);font-size:17px;line-height:1.5}
+  #who h2 span{flex:1}
+  #who h2 button{border:0;border-radius:14px;background:var(--mist);color:var(--btn);font-size:13px;font-weight:700;padding:8px 13px;cursor:pointer}
+  #whoOut{flex:1;min-height:0;overflow-y:auto;margin:0 -4px;padding:0 4px}
+  #whoOut p{margin:12px 2px 4px;font-size:14px;font-weight:700;line-height:1.7}
+  #whoOut button{display:flex;align-items:center;gap:10px;width:100%;border:1.5px solid #D8D1EE;border-radius:14px;background:#fff;color:var(--ink);padding:9px 12px;margin:8px 0 0;text-align:left;font-size:14.5px;font-weight:700;line-height:1.5;cursor:pointer}
+  #whoOut button:hover{background:var(--mist)}
+  #whoOut button>span:last-child{flex:1;min-width:0;overflow-wrap:anywhere}
+  #whoOut .ava{width:38px;height:38px;font-size:15px;border:3px solid transparent;color:#4a4362;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from 210deg,#FF8A8A,#FFC27A,#FFE97A,#9BE3A0,#8CC8FF,#B9A2FF,#FF9ED2,#FF8A8A) border-box}
+  #whoOut small{display:block;font-size:12px;font-weight:500;color:var(--sub)}
   .sep{text-align:center;margin:16px 0 12px}
   .sep span{display:inline-block;background:#DFD8F3;color:#5a4fa0;font-size:12px;font-weight:700;border-radius:20px;padding:4px 13px}
   .post{display:flex;gap:8px;align-items:flex-start;margin:0 0 20px}
@@ -152,24 +169,23 @@
 <body>
 <header id="bar"><a href="index.html">≡ 目次に戻る</a><b>みんなの感想<small>🌱 応援はテスト運用中</small></b><button type="button" id="reload">↻ 更新</button></header>
 <div id="wait" role="status" hidden><div><i></i>読み込んでいます。<br>少しお待ちください<p id="waitTip"></p></div></div>
+<div id="who" role="dialog" aria-modal="true" aria-label="メンバーを探す" hidden><div>
+  <h2><span>🔍 メンバーを探す</span><button type="button" id="whoX">閉じる</button></h2>
+  <form class="find" id="whoF"><input id="whoQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="名前を入れてください" aria-label="探すメンバーの名前"><button type="submit">探す</button></form>
+  <div id="whoOut" aria-live="polite"></div>
+</div></div>
 <div class="wrap">
   <div id="mount"></div>
   <div id="app" hidden>
     <div class="panel" id="ctl">
-      <form class="find" id="find"><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="🔍 名前や言葉でさがす" aria-label="名前や感想の中の言葉でさがす"><button type="submit">さがす</button></form>
-      <div class="tools">
-        <select id="kei" aria-label="系列でしぼる"></select>
-        <select id="sort" aria-label="並べ替え">
-          <option value="old">新しいものが下</option><option value="new">新しいものが上</option><option value="name">お名前順</option><option value="kei">系列順</option>
-        </select>
-      </div>
+      <div class="row1"><select id="kei" aria-label="系列でしぼる"></select><button type="button" id="whoBtn">🔍 メンバーを探す</button></div>
+      <form class="find" id="find"><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="キーワード検索" aria-label="キーワード検索（感想や返事の中の言葉）"><button type="submit">探す</button></form>
       <div class="now" id="now" hidden></div>
     </div>
     <div class="trial" id="trial"><span>🌱</span><span><b>応援は、いまテスト運用中です。</b><br>吹き出しの横の、小さな顔の印を押すと絵文字を1つ付けられます（同じ絵文字をもう一度押すと取り消し）。<br>その上の矢印の印を押すと、だれでも返事を書けます。</span></div>
     <div id="adm"></div>
     <button type="button" class="next" id="prev" hidden>↑ 前の感想を見る</button>
     <div id="list"></div>
-    <button type="button" class="next" id="next" hidden>続きを見る</button>
     <div class="foot">Skyarc内だけの場所です。外部への共有はしないでください。</div>
   </div>
 </div>
@@ -177,7 +193,7 @@
 (function(){
   "use strict";
   var $=function(id){ return document.getElementById(id); };
-  var st={ kei:'', q:'', sort:'old' }, R=null, items=[], req=0;
+  var st={ kei:'', q:'', who:null }, R=null, items=[], req=0;
   var KN={ '👍':'いいね', '💖':'ハート', '⭐':'星', '💪':'応援してるよ', '👏':'すばらしい', '🔥':'熱い', '🙌':'いっしょにがんばろう' };
   var SAYMAX=200;
   function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
@@ -203,13 +219,34 @@
     var s=$('kei'), c=(window.SKY_KEIRETSU||[]).slice(); (R.keis||[]).concat(st.kei||[]).forEach(function(k){ if(c.indexOf(k)<0) c.push(k); });
     s.innerHTML=''; var o=el('option','','すべての系列'); o.value=''; s.appendChild(o);
     c.forEach(function(k){ var x=el('option','',k); x.value=k; s.appendChild(x); });
-    s.value=st.kei; $('sort').value=st.sort;
+    s.value=st.kei;
   }
-  function reset(){ st.kei=''; st.q=''; $('q').value=''; load(); }
+  function clear(){ st.kei=''; st.q=''; st.who=null; $('q').value=''; }
+  function reset(){ clear(); load(); }
   function drawNow(){
-    var n=$('now'), on=!!R.total&&!!(st.kei||st.q); n.innerHTML=''; n.hidden=!on; if(!on) return;
-    n.appendChild(el('span','',(st.kei?st.kei+' だけ':'')+(st.kei&&st.q?'／':'')+(st.q?'「'+st.q+'」でさがしています':'')));
-    var b=el('button','','全員の感想に戻す'); b.type='button'; b.onclick=reset; n.appendChild(b);
+    var n=$('now'), t=[]; n.innerHTML='';
+    if(st.who) t.push(nick(st.who)+' さんの感想だけ'); if(st.kei) t.push(st.kei+' だけ'); if(st.q) t.push('「'+st.q+'」が入ったものだけ');
+    n.hidden=!t.length; if(!t.length) return;
+    n.appendChild(el('span','',t.join('／'))); var b=el('button','','全員に戻す'); b.type='button'; b.onclick=reset; n.appendChild(b);
+  }
+  /* メンバーを探す：名前を入れる → 「この人ですか？」 → 選んだ方の分だけを見ます。
+     お名前も系列も同じ方がいるときだけ、始めた日と、何日目まで進んだかを添えて見分けます（会員番号は出しません） */
+  var wreq=0;
+  function whoOpen(){ $('who').hidden=false; $('whoOut').innerHTML=''; $('whoQ').value=''; $('whoQ').focus(); }
+  function whoClose(){ wreq++; $('who').hidden=true; }
+  function whoFind(){
+    var v=$('whoQ').value.trim(), h=$('whoOut'), my=++wreq, say=function(t){ h.innerHTML=''; h.appendChild(el('p','',t)); };
+    if(!v) return say('名前を入れてください。'); $('whoQ').blur(); say('探しています…');
+    inTime(BAMX.call({ action:'bamWall', who:v })).then(function(j){
+      if(my!==wreq) return; if(!j||!j.ok||!j.who) throw 0;
+      if(!j.who.length) return say('「'+v+'」さんは見つかりませんでした。名前の一部だけでも探せます。ここに出るのは、BAMレクチャーの1日目を始めた方です。');
+      say(j.who.length>1?'この中の、どの人ですか？':'この人ですか？');
+      j.who.forEach(function(p){
+        var b=el('button'), t=el('span','',nick(p)+(p.mine?'（あなた）':'')), same=j.who.filter(function(x){ return nick(x)===nick(p); }).length>1; b.type='button';
+        if(same) t.appendChild(el('small','',(p.from?dayT(p.from)+'に開始':'')+(p.last?'・'+p.last+'日目まで提出':'')));
+        b.appendChild(ava(p.name)); b.appendChild(t); b.onclick=function(){ whoClose(); clear(); st.who=p; load(); }; h.appendChild(b);
+      });
+    }).catch(function(){ if(my===wreq) say('探せませんでした。電波のよい場所で、もう一度お試しください。'); });
   }
   /* 顔の印（丸と目と口だけの、自分で描いた絵） */
   var FACE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 14.2c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4"/><path d="M9 9.3v.9M15 9.3v.9" stroke-width="2.1"/></svg>';
@@ -315,17 +352,16 @@
   function at(no){ for(var i=0;i<items.length;i++) if(pid(items[i])===no) return i; return -1; }
   function elOf(id){ return [].filter.call($('list').children,function(x){ return x._id===id; })[0]; }
   function sendReply(p,text){
-    var me=BAMX.me()||{}, no=newNo(), old=st.sort==='old', again=false, last=items.length?items[items.length-1].at:'', n=now();
+    var me=BAMX.me()||{}, no=newNo(), last=items.length?items[items.length-1].at:'', n=now();
     if(p.only&&n.slice(0,10)<last.slice(0,10)) n=last.slice(0,10)+n.slice(10);
     var tmp={ id:no, n:no, pend:true, name:me.name||'', kei:me.keiretsu||me.kei||'', d:0, at:n, mine:true, text:text, r:[], to:{ id:pid(p), name:p.name, kei:p.kei, text:lead(p) } };
-    if(old){ items.push(tmp); R.total++; var h=$('list'), w=itemEl(tmp); if(dayT(last)!==dayT(n)) h.appendChild(sepEl(dayT(n))); h.appendChild(w); w.scrollIntoView({block:'center',behavior:'smooth'}); } else waitOn();
+    items.push(tmp); R.total++; var h=$('list'), w=itemEl(tmp); if(dayT(last)!==dayT(n)) h.appendChild(sepEl(dayT(n))); h.appendChild(w); w.scrollIntoView({block:'center',behavior:'smooth'});
     var q={ action:'bamSay', k:p.k||'', day:p.d||'', n:p.n||'', text:text, no:no };
     var go=function(){ return inTime(BAMX.call(q,true,true)).then(function(j){ if(!j||!j.ok){ var e=new Error('ng'); e.j=j||{}; throw e; } return j; }); };
     go().catch(function(e){ if(e.j&&e.j.error!=='busy') throw e; return new Promise(function(r){ setTimeout(r,1200); }).then(go); }).then(function(j){
-      if(!old||st.sort!=='old') return load(false,no);
       var i=at(no); if(i>=0) items[i]=j.post; else { items.push(j.post); R.total++; } swap(no,j.post);
     }).catch(function(e){
-      $('wait').hidden=true; var i=at(no); if(i>=0&&items[i].pend){ items.splice(i,1); R.total--; var w=elOf(no); if(w) w.remove(); }
+      var i=at(no); if(i>=0&&items[i].pend){ items.splice(i,1); R.total--; var w=elOf(no); if(w) w.remove(); }
       var er=e.j&&e.j.error==='nopost'?'元の投稿が見つからないため、返事を送れませんでした。「↻ 更新」を押して、確かめてください。':'返事を保存できませんでした。電波のよい場所で、もう一度「送る」を押してください。';
       if(p._box&&document.contains(p._box)){ p._open(text,er); p._box.scrollIntoView({block:'center'}); } else alertBox(er,text);
     });
@@ -343,7 +379,7 @@
   function jump(id){
     var w=elOf(id); if(w){ w.scrollIntoView({block:w.offsetHeight>window.innerHeight-200?'start':'center',behavior:'smooth'}); w.classList.remove('flash'); void w.offsetWidth; w.classList.add('flash'); return; }
     if(items.length<R.total) return load(true,id);
-    if(st.kei||st.q){ st.kei=''; st.q=''; $('q').value=''; load(false,id); }
+    if(st.kei||st.q||st.who){ clear(); load(false,id); }
   }
   /* 返事の吹き出し */
   function replyEl(p){
@@ -353,7 +389,6 @@
     var line=el('div','line'), b=el('div','bub rep'), q=el('button','quo'), t=el('span'); q.type='button'; col.appendChild(line); line.appendChild(b); b.appendChild(q);
     if(p.to.gone){ q.disabled=true; q.appendChild(t); t.appendChild(el('i','','元の返事は消されました')); }
     else { q.setAttribute('aria-label','元の投稿を見る'); q.appendChild(ava(p.to.name)); q.appendChild(t); t.appendChild(el('b','',nick(p.to))); t.appendChild(el('i','',p.to.text)); q.onclick=function(){ jump(p.to.id); }; }
-    if(st.sort==='name'||st.sort==='kei') b.appendChild(el('div','dayt',dayT(p.at))).style.margin='8px 0 0 12px';
     b.appendChild(el('div','retext',p.text));
     if(p.pend){ var s=el('div','side'); s.appendChild(el('div','time','送信中')); line.appendChild(s); } else col.appendChild(p._box=cheerRow(p,line));
     return w;
@@ -363,16 +398,16 @@
   /* 参加のお知らせ（1日目を始めた方） */
   function joinEl(p){
     var d=el('div','join'), s=el('span','',nick(p)+' が参加しました');
-    s.appendChild(el('small','',(st.sort==='name'||st.sort==='kei'?dayT(p.at)+' ':'')+p.at.slice(11,16)+'　1日目スタート')); d.appendChild(s); if(p.only){ d.appendChild(el('br')); d.appendChild(el('div','only',ONLY)); } return d;
+    s.appendChild(el('small','',p.at.slice(11,16)+'　1日目スタート')); d.appendChild(s); if(p.only){ d.appendChild(el('br')); d.appendChild(el('div','only',ONLY)); } return d;
   }
   function postEl(p){
     var w=el('article','post'+(p.mine?' mine':'')); w.appendChild(ava(p.name));
     var col=el('div','col'); w.appendChild(col);
     col.appendChild(el('div','who',nick(p)+(p.mine?'（あなた）':'')));
     if(p.only) col.appendChild(el('div','only',ONLY));
-    var line=el('div','line'), b=el('div','bub fold'); col.appendChild(line); line.appendChild(b); b.appendChild(el('span','dayt',p.d+'日目のフィードバック'+(st.sort==='name'||st.sort==='kei'?'　'+dayT(p.at):'')));
+    var line=el('div','line'), b=el('div','bub fold'); col.appendChild(line); line.appendChild(b); b.appendChild(el('span','dayt',p.d+'日目のフィードバック'));
     /* 言葉でさがしたときは、その言葉がある答えを先に見せます */
-    var qa=parse(p.text), FOLD=2, k=norm(st.q), hits=[]; if(k&&norm(p.name+p.kei).indexOf(k)<0) qa.forEach(function(x,i){ if(norm(x.a).indexOf(k)>=0) hits.push(i); });
+    var qa=parse(p.text), FOLD=2, k=norm(st.q), hits=[]; if(k) qa.forEach(function(x,i){ if(norm(x.a).indexOf(k)>=0) hits.push(i); });
     var seen=hits.length?hits.slice(0,FOLD):[0,1], long=qa.length>FOLD||qa.some(function(x){ return x.a.length>90||x.a.split('\n').length>4; });
     qa.forEach(function(x,i){
       var d=el('div','qa'+(seen.indexOf(i)<0?' x':hits.length?' hit':'')), q=null;
@@ -390,11 +425,11 @@
   function drawList(){
     var h=$('list'), last=''; h.innerHTML='';
     items.forEach(function(p){
-      var s=st.sort==='kei'?(p.kei||'系列なし'):st.sort==='name'?p.name:dayT(p.at);
+      var s=dayT(p.at);
       if(s!==last){ last=s; h.appendChild(sepEl(s)); }
       h.appendChild(itemEl(p));
     });
-    var more=items.length<R.total; $('prev').hidden=!(more&&st.sort==='old'); $('next').hidden=!(more&&st.sort!=='old');
+    $('prev').hidden=items.length>=R.total;
   }
   function empty(){
     var d=el('div','panel empty'); d.appendChild(el('div','big','💬')); d.appendChild(el('p','','BAMレクチャーのフィードバックを提出すると、ここに並んでいきます。どしどしフィードバックを書いて、みんなでやりたいことを叶えていきましょう！'));
@@ -402,11 +437,11 @@
   }
   /* 検索やしぼり込みで、合う感想がないとき */
   function nohit(){
-    var d=el('div','panel empty'); d.appendChild(el('div','big','🔍')); d.appendChild(el('p','','合う感想が見つかりませんでした。'));
-    var b=el('button','next','全員の感想に戻す'); b.type='button'; b.onclick=reset; d.appendChild(b); return d;
+    var d=el('div','panel empty'); d.appendChild(el('div','big','🔍')); d.appendChild(el('p','',st.q?'「'+st.q+'」が入ったものは、見つかりませんでした。':(st.kei||'')+' の感想は、まだありません。'));
+    var b=el('button','next','全員に戻す'); b.type='button'; b.onclick=reset; d.appendChild(b); return d;
   }
-  /* 新しいものが下のときは、いちばん下（最新）から見せます */
-  function toEnd(){ var go=function(){ window.scrollTo(0,st.sort==='old'&&items.length?$('list').getBoundingClientRect().bottom+window.pageYOffset-window.innerHeight+56:0); }; go(); requestAnimationFrame(go); }
+  /* いつもは、いちばん下（最新）から見せます。1人だけを見るときは、1日目から下へ */
+  function toEnd(){ var go=function(){ var b=$('list').getBoundingClientRect(), y=window.pageYOffset; window.scrollTo(0,st.who?y+b.top-$('ctl').offsetHeight-$('bar').offsetHeight-14:items.length?y+b.bottom-window.innerHeight+56:0); }; go(); requestAnimationFrame(go); }
   /* 待っている間に出す、BAMのTips（1回に1つ、順ぐりに）。文は元のまま使っています：
      「10個のBAMルール」の8番・9番（viewer.html の RULES）と、BAMを開くときの案内（bam-core.js の TIPS） */
   var TIPS=['他者のフィードバックフォームも沢山読み、リアクションボタンを押していこう。お互いの書き込みに、賛同し合いましょう。','僕のレクチャーや書き込みは読んだり見たら、【必ずリアクションボタンを押すこと】それにより進行状態を見て、会を進めます。'].concat(BAMX.tips||[]);
@@ -416,26 +451,25 @@
   }
   /* more：さかのぼって足す／till：この投稿が入る所まで読んで、そこへ動く */
   function load(more,till){
-    var my=++req, t0=Date.now(); more=more===true; $('list').classList.toggle('busy',!more); $('next').disabled=$('prev').disabled=true;
+    var my=++req, t0=Date.now(); more=more===true; $('list').classList.toggle('busy',!more); $('prev').disabled=true;
     if(!R){ if(typeof window.skyLoading==='function') window.skyLoading('みんなの感想を読み込んでいます',''); } else waitOn();
-    return BAMX.call({ action:'bamWall', kei:st.kei, q:st.q, sort:st.sort, off:more?items.length:0, till:till||'' }).then(function(j){
+    return BAMX.call({ action:'bamWall', kei:st.kei, w:st.q, k:st.who?st.who.k:'', off:more?items.length:0, till:till||'' }).then(function(j){
       if(typeof window.skyLoadingDone==='function') window.skyLoadingDone();
       if(my!==req) return;
-      $('wait').hidden=true; $('next').disabled=$('prev').disabled=false; $('list').classList.remove('busy');
+      $('wait').hidden=true; $('prev').disabled=false; $('list').classList.remove('busy');
       if(!j||!j.ok) return fail(j);
       keepJobs(j.posts,t0);
       $('mount').innerHTML=''; $('app').hidden=false; R=j;
       if(more){
         /* さかのぼって足すときは、いま見ている所が動かないようにします */
-        var H=document.documentElement, below=H.scrollHeight-window.pageYOffset, up=st.sort==='old', y=window.pageYOffset;
-        
+        var H=document.documentElement, below=H.scrollHeight-window.pageYOffset;
         var add=j.posts.filter(function(p){ return at(pid(p))<0; });   /* 読んでいる間に新しい投稿が入ると、同じものがもう一度届くので、のぞきます */
-        items=up?add.concat(items):items.concat(add); drawList(); window.scrollTo(0,up?H.scrollHeight-below:y); if(till) jump2(till); return;
+        items=add.concat(items); drawList(); window.scrollTo(0,H.scrollHeight-below); if(till) jump2(till); return;
       }
       items=j.posts; drawTools(); drawNow(); drawList();
-      if(!j.total) $('list').appendChild(st.kei||st.q?nohit():empty());
+      if(!j.total) $('list').appendChild(st.kei||st.q||st.who?nohit():empty());
       if(till) jump2(till); else toEnd();
-    }).catch(function(e){ if(typeof window.skyLoadingDone==='function') window.skyLoadingDone(); if(my===req){ $('wait').hidden=true; $('next').disabled=$('prev').disabled=false; $('list').classList.remove('busy'); console.error('BAMWALL',e); fail(); } });
+    }).catch(function(e){ if(typeof window.skyLoadingDone==='function') window.skyLoadingDone(); if(my===req){ $('wait').hidden=true; $('prev').disabled=false; $('list').classList.remove('busy'); console.error('BAMWALL',e); fail(); } });
   }
   function jump2(id){ if(elOf(id)) requestAnimationFrame(function(){ jump(id); }); }
   function fail(j){
@@ -446,12 +480,14 @@
     b.onclick=function(){ if(login&&typeof window.skyLoginRequired==='function') window.skyLoginRequired(function(){ location.reload(); }); else load(); };
     d.appendChild(b); h.appendChild(d); window.scrollTo(0,0);
   }
-  $('kei').onchange=function(){ st.kei=this.value; load(); };
+  $('kei').onchange=function(){ st.kei=this.value; st.who=null; load(); };
+  $('whoBtn').onclick=whoOpen; $('whoX').onclick=whoClose; $('whoF').onsubmit=function(e){ e.preventDefault(); whoFind(); };
+  $('who').onclick=function(e){ if(e.target===this) whoClose(); };
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') whoClose(); });
   $('find').onsubmit=function(e){ e.preventDefault(); st.q=$('q').value.trim(); $('q').blur(); load(); };
   $('q').addEventListener('search',function(){ if(!this.value&&st.q){ st.q=''; load(); } });
-  $('sort').onchange=function(){ st.sort=this.value; load(); };
   $('reload').onclick=function(){ if(BAMX.me()) load(); };
-  $('next').onclick=$('prev').onclick=function(){ load(true); };
+  $('prev').onclick=function(){ load(true); };
   window.BAMWALL={ load:load, st:st };
   /* ログインと、入口のパスワードの決まりは、BAMレクチャーのほかのページと同じです（bam-core.js の boot） */
   BAMX.boot($('mount'),function(){
