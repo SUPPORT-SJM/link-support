@@ -1,5 +1,5 @@
 (async()=>{
-const raw=await fetch('https://raw.githubusercontent.com/SUPPORT-SJM/link-support/test-286/BAM/lecture/minna.html',{cache:'no-store'}).then(r=>r.text());
+const raw=await fetch('https://raw.githubusercontent.com/SUPPORT-SJM/link-support/34c6306ac65088d3e15d947f5c7d321c2186647a/BAM/lecture/minna.html',{cache:'no-store'}).then(r=>r.text());
 const mock=`<script>(function(){
 var K=['👍','💖','⭐','💪','👏','🔥','🙌'],W=Date.now(),L=window.LOG=[];window.DELAY=3000;window.FAIL='';
 function R(o,me){return K.map(function(e){return{e:e,n:(o||{})[e]||0,me:me===e,names:[]}})}
