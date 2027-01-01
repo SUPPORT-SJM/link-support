@@ -856,7 +856,7 @@
     <div id="bkStep1">
       <p class="lead">名簿のスプレッドシートで範囲をえらんでコピーし、下に貼りつけてください。<br>
         CSVやExcelのファイルをえらぶこともできます。<br>
-        <b>お名前</b>が分かれば入れられます。会員番号がない方には仮の番号が付き、パスコードは <b>1111</b> になります。<br>
+        新しく登録する方は、<b>会員番号とお名前</b>がかならず要ります。会員番号がない方は登録しません。パスコードは <b>1111</b> になります。<br>
         すでに名簿にいる方は、入会日・紹介者などの<b>空欄に足す</b>か<b>上書き</b>ができます（次の画面でえらびます）。<br>
         たとえば「会員番号」と「入会日」の2列だけの表でも、すでにいる方の入会日を入れられます。</p>
       <div class="bk-kei">
@@ -3828,6 +3828,7 @@ BK_REASON.nochange = "変わるところがありません";
 BK_REASON.notfound = "見られる範囲に、該当する方はいません";
 BK_WARN.namemismatch = "表のお名前と、名簿のお名前が合いません";
 BK_REASON.nochangeblank = "足せる空欄がありません（入っている値は変えません）";
+BK_REASON.noid = "会員番号がありません。新しく登録するには、会員番号がかならず要ります";   /* v1.2.282：代理の登録でも、会員番号は必須 */
 BK_REASON.idused = "この会員番号では登録できません";
 /* 入会日の列が、LINKに入会した日かを、確かめる前に1回だけおたずねします */
 let bkJoinOk = false, bkAskCb = null;
@@ -3907,8 +3908,11 @@ async function bulkRun(mode){
   }
   /* 系列に問題のある行は送らずに、とばす行としてお見せします */
   const sendIdx = [], local = [];
+  /* v1.2.282：会員番号がなく、名簿にもいない方は登録しません（「確かめる」で分かった行を、登録のときは送りません） */
+  const noId = new Set(mode === "write" ? (bkLastCheck || []).filter(x=>x.reason === "noid").map(x=>x.i) : []);
   bkRows.forEach((r, i)=>{
-    if(r._bad) local.push({ i: i, name: r.name || r.realName || "", id: r.id || "", keiretsu: r.keiretsu || "", status:"skip", reason: r._bad });
+    if(noId.has(i)) local.push({ i: i, name: r.name || r.realName || "", id: "", keiretsu: r.keiretsu || "", status:"skip", reason:"noid" });
+    else if(r._bad) local.push({ i: i, name: r.name || r.realName || "", id: r.id || "", keiretsu: r.keiretsu || "", status:"skip", reason: r._bad });
     else sendIdx.push(i);
   });
   const sendRows = sendIdx.map(i=>{ const o = Object.assign({}, bkRows[i]); delete o._bad; return o; });
@@ -3936,29 +3940,38 @@ async function bulkRun(mode){
           busy:"いま混み合っています。少しおいてお試しください" })[j && j.error] || "うまくいきませんでした", "err");
         return;
       }
-      j.results.forEach(x=>{ x.i = sendIdx[x.i + k]; all.push(x); });
-      added += j.added; updated += j.updated || 0;
+      let noIdN = 0;
+      j.results.forEach(x=>{
+        x.i = sendIdx[x.i + k];
+        if(mode === "check" && x.status === "add" && x.temp){ x.status = "skip"; x.reason = "noid"; x.temp = false; noIdN++; }   /* 仮の番号では登録しません */
+        all.push(x);
+      });
+      added += j.added - noIdN; updated += j.updated || 0;
       rootCount = j.rootCount || 0; rootHits += j.rootHits || 0;
     }
     if(typeof skyLoadingDone === "function") skyLoadingDone();
     local.forEach(x=>all.push(x));
     all.sort((a,b)=>a.i - b.i);
     bkLastCheck = all;
-    const temp = all.filter(x=>x.status === "add" && x.temp).length;
     const picks = all.filter(x=>x.status === "pick").length;
     const skip = all.length - added - updated - picks;
     bulkShow(3);
     document.getElementById("bkSum").textContent = (mode === "check")
-      ? `${all.length}行のうち、登録できる方 ${added}名（うち仮の番号 ${temp}名）／更新できる方 ${updated}名／`
+      ? `${all.length}行のうち、登録できる方 ${added}名／更新できる方 ${updated}名／`
         + (picks ? `候補からえらんでいただく方 ${picks}名／` : "") + `とばす方 ${skip}名`
-      : "✅ " + [added ? `${added}名を名簿に登録しました（うち仮の番号 ${temp}名。パスコードは 1111 です）` : "",
+      : "✅ " + [added ? `${added}名を名簿に登録しました（パスコードは 1111 です）` : "",
                  updated ? `${updated}名を更新しました` : ""].filter(Boolean).join("。") + "。";
-    const badKei = local.length;
+    const badKei = local.filter(x=>x.reason !== "noid").length;
+    const noIdAll = all.filter(x=>x.reason === "noid").length;
     const alertBox = document.getElementById("bkMsg3");
     const notes = [];
     if(badKei){
       notes.push(`⚠️ 系列が書かれていない・一覧にない行が <b>${badKei}行</b> あります。この行は登録しません。<br>`
         + `元の名簿に正しい系列名を記入してから、もう一度貼りつけてください。`);
+    }
+    if(noIdAll){
+      notes.push(`⚠️ 会員番号がない方が <b>${noIdAll}名</b> います。この方々は登録しません。<br>`
+        + `元の名簿に会員番号を記入してから、もう一度貼りつけてください。`);
     }
     if(rootHits){
       notes.push(`🌳 紹介者をたどって、ほかの系列の方を <b>${rootHits}名</b> 見分けました。この方々は登録しません。`);
