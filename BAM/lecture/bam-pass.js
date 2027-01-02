@@ -10,7 +10,7 @@
 ================================================================ */
 (function () {
   var KEY = "bam-pass-ok-v1", GUIDE = "bam-guide-read-v1";
-  var SALT = "2214ff74432703a16f374331", TURNS = 200000, ANSWER = "b99f01670aaa0ef0131de768e73ce4f9d78f9be15dce83d145964cd65357bdb6";
+  var SALT = "960516c692a5c1f91fb38a9e", TURNS = 200000, ANSWER = "161b61f7f3964c6ae0de1579f3d1fa048587a104495e6fc699e5c2a21d51716e";
 
   function member() { try { var m = JSON.parse(localStorage.getItem("skyarc_member") || "null"); return m && m.id ? m : null; } catch (e) { return null; } }
   function dbg() { var sd = window.skyDebug; return sd && sd.get ? sd.get() : null; }
