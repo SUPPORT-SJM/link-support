@@ -139,6 +139,8 @@
     return call({ action: "bamSave", day: day, kind: kind, text: text || "" }, true, keep).then(function (j) {
       if (!quiet) waitDone();
       if (j && j.ok && j.days) cachePut(j.days);
+      /* 自分の感想を出したとき：「みんなの感想」がとってある1時間分を、次に開いたときに読み直します（v1.2.297） */
+      if (j && j.ok && /^fb/.test(kind)) { try { localStorage.setItem("skyarc_bamwall_new", Date.now()); } catch (e) {} }
       return j;
     }, function (e) { if (!quiet) waitDone(); throw e; });
   }

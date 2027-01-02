@@ -12,7 +12,7 @@
 <script src="../../login.js"></script>
 <script src="../../nickname.js"></script>
 <script src="bam-pass.js?v=20270102-2"></script>
-<script src="bam-core.js?v=20270102-2"></script>
+<script src="bam-core.js?v=20270102-3"></script>
 <link rel="stylesheet" href="../../beta.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -28,6 +28,9 @@
      ・絵文字は、1つの投稿に1人1個だけ（顔の印 → 候補 → 吹き出しの下に付く。別の絵文字を選ぶと入れかわり、同じものを押すと外れる。v1.2.286）
      ・返事は、矢印の印から、だれでも書けます。上に元の投稿の引用が入った新しい吹き出しとして、時刻の順に並びます（自分の分は消せます。v1.2.286）
      ・参加・絵文字・返事は、スプレッドシートの「BAM応援」タブに残ります
+     ・付いた絵文字を押すと、だれが押したかが小窓で出ます（10人まで、あとは「ほか○人」。取り消しは、顔の印から同じ絵文字。v1.2.297）
+     ・一度読んだら、1時間は読み直しません（この端末に、会員ごとにとっておきます。ログアウトで消えます）。系列・メンバー・言葉での検索と、さかのぼりも、
+       とってあるものの中で行います。自分の絵文字・返事は、とってあるものにも入れます。自分の感想を出したあとは、次に開いたときに読み直します（v1.2.297）
      ・管理者モードの「すべて見る」のときは、見るだけです（応援は書き込みません） -->
 <style>
   :root{--ink:#2A2438;--sub:#6F6888;--deep:#6E5FB5;--btn:#5B4BA8;--mist:#F0EDF9;--line:#E4E0F0;
@@ -59,17 +62,29 @@
   .now span{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
   .now button{flex:0 0 auto;border:0;background:var(--btn);color:#fff;border-radius:16px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
   /* メンバーを探す（文字を打つときにかくれないよう、画面の上の方に出します） */
-  #who{position:fixed;inset:0;z-index:70;background:rgba(42,36,56,.5);padding:calc(env(safe-area-inset-top,0px) + 56px) 14px 14px}
-  #who>div{max-width:460px;max-height:min(560px,100%);margin:0 auto;display:flex;flex-direction:column;background:#fff;border-radius:20px;padding:16px;box-shadow:0 14px 40px rgba(42,36,56,.35)}
-  #who h2{display:flex;align-items:center;margin:0;font-family:var(--f-head);font-size:17px;line-height:1.5}
-  #who h2 span{flex:1}
+  #who,#rx{position:fixed;inset:0;z-index:70;background:rgba(42,36,56,.5);padding:calc(env(safe-area-inset-top,0px) + 56px) 14px 14px}
+  #who>div,#rx>div{max-width:460px;max-height:min(560px,100%);margin:0 auto;display:flex;flex-direction:column;background:#fff;border-radius:20px;padding:16px;box-shadow:0 14px 40px rgba(42,36,56,.35)}
+  #who h2,#rx h2{display:flex;align-items:center;margin:0;font-family:var(--f-head);font-size:17px;line-height:1.5}
+  #who h2 span,#rx h2 span{flex:1}
   #who h2 button{border:0;border-radius:14px;background:var(--mist);color:var(--btn);font-size:13px;font-weight:700;padding:8px 13px;cursor:pointer}
+  /* だれが絵文字を押したか（付いた絵文字を押すと出る小窓） */
+  #rx{display:flex;align-items:center;justify-content:center;padding-bottom:56px}
+  #rx>div{width:100%;max-width:380px;max-height:min(560px,100%);margin:0;padding:12px 8px 10px 16px}
+  #rx h2 button{width:44px;height:44px;border:0;background:none;color:var(--sub);font-size:26px;line-height:1;padding:0;cursor:pointer}
+  #rxOut{flex:1;min-height:0;overflow-y:auto;padding:0 8px 4px 0}
+  #rxOut>div{display:flex;align-items:center;gap:10px;padding:8px 0}
+  #rxOut span.n{flex:1;min-width:0;font-size:14.5px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+  #rxOut i{flex:0 0 auto;font-style:normal;font-size:25px;line-height:1.2}
+  #rxOut p{margin:6px 0 4px;font-size:13px;color:var(--sub);text-align:center}
+  /* いつの読み込みか と、最新にするボタン */
+  .stamp{text-align:center;margin:0 0 14px;font-size:13px;line-height:1.6;color:#4a4362}
+  .stamp button{display:block;margin:6px auto 0;border:0;border-radius:20px;background:var(--btn);color:#fff;font-size:14px;font-weight:700;padding:11px 26px;cursor:pointer}
   #whoOut{flex:1;min-height:0;overflow-y:auto;margin:0 -4px;padding:0 4px}
   #whoOut p{margin:12px 2px 4px;font-size:14px;font-weight:700;line-height:1.7}
   #whoOut button{display:flex;align-items:center;gap:10px;width:100%;border:1.5px solid #D8D1EE;border-radius:14px;background:#fff;color:var(--ink);padding:9px 12px;margin:8px 0 0;text-align:left;font-size:14.5px;font-weight:700;line-height:1.5;cursor:pointer}
   #whoOut button:hover{background:var(--mist)}
   #whoOut button>span:last-child{flex:1;min-width:0;overflow-wrap:anywhere}
-  #whoOut .ava{width:38px;height:38px;font-size:15px;border:3px solid transparent;color:#4a4362;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from 210deg,#FF8A8A,#FFC27A,#FFE97A,#9BE3A0,#8CC8FF,#B9A2FF,#FF9ED2,#FF8A8A) border-box}
+  #whoOut .ava,#rxOut .ava{width:38px;height:38px;font-size:15px;border:3px solid transparent;color:#4a4362;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from 210deg,#FF8A8A,#FFC27A,#FFE97A,#9BE3A0,#8CC8FF,#B9A2FF,#FF9ED2,#FF8A8A) border-box}
   #whoOut small{display:block;font-size:12px;font-weight:500;color:var(--sub)}
   .sep{text-align:center;margin:16px 0 12px}
   .sep span{display:inline-block;background:#DFD8F3;color:#5a4fa0;font-size:12px;font-weight:700;border-radius:20px;padding:4px 13px}
@@ -174,6 +189,10 @@
   <form class="find" id="whoF"><input id="whoQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="名前を入れてください" aria-label="探すメンバーの名前"><button type="submit">探す</button></form>
   <div id="whoOut" aria-live="polite"></div>
 </div></div>
+<div id="rx" role="dialog" aria-modal="true" aria-labelledby="rxT" hidden><div>
+  <h2><span id="rxT"></span><button type="button" id="rxX" aria-label="閉じる">×</button></h2>
+  <div id="rxOut"></div>
+</div></div>
 <div class="wrap">
   <div id="mount"></div>
   <div id="app" hidden>
@@ -182,7 +201,8 @@
       <form class="find" id="find"><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="キーワード検索" aria-label="キーワード検索（感想や返事の中の言葉）"><button type="submit">探す</button></form>
       <div class="now" id="now" hidden></div>
     </div>
-    <div class="trial" id="trial"><span>🌱</span><span><b>応援は、いまテスト運用中です。</b><br>吹き出しの横の、小さな顔の印を押すと絵文字を1つ付けられます（同じ絵文字をもう一度押すと取り消し）。<br>その上の矢印の印を押すと、だれでも返事を書けます。</span></div>
+    <div class="trial" id="trial"><span>🌱</span><span><b>応援は、いまテスト運用中です。</b><br>吹き出しの横の、小さな顔の印を押すと絵文字を1つ付けられます（同じ絵文字をもう一度選ぶと取り消し）。<br>付いた絵文字を押すと、だれが押したかが見られます。<br>その上の矢印の印を押すと、だれでも返事を書けます。</span></div>
+    <div class="stamp"><span id="stamp"></span><button type="button" id="fresh">↻ 最新にする</button></div>
     <div id="adm"></div>
     <button type="button" class="next" id="prev" hidden>↑ 前の感想を見る</button>
     <div id="list"></div>
@@ -239,7 +259,7 @@
   function whoFind(){
     var v=$('whoQ').value.trim(), h=$('whoOut'), my=++wreq, say=function(t){ h.innerHTML=''; h.appendChild(el('p','',t)); };
     if(!v) return say('名前を入れてください。'); $('whoQ').blur(); say('探しています…');
-    inTime(BAMX.call({ action:'bamWall', who:v })).then(function(j){
+    (B&&B.full?Promise.resolve({ ok:true, who:localWho(v) }):inTime(BAMX.call({ action:'bamWall', who:v }))).then(function(j){
       if(my!==wreq) return; if(!j||!j.ok||!j.who) throw 0;
       if(!j.who.length) return say('「'+v+'」さんは見つかりませんでした。名前の一部だけでも探せます。ここに出るのは、「参加しました」が出た方です。');
       say(j.who.length>1?'この中の、どの人ですか？':'この人ですか？');
@@ -263,10 +283,21 @@
   var J={};
   function pid(p){ return p.id||(p.id=p.n||p.k+'|'+p.d); }
   function myE(p){ var c=(p.r||[]).filter(function(c){ return c.me; })[0]; return c?c.e:''; }
-  function setMy(p,e){ (p.r||[]).forEach(function(c){ var on=c.e===e; if(c.me!==on){ c.me=on; c.n=Math.max(0,c.n+(on?1:-1)); } }); }
+  function setMy(p,e){ var me=BAMX.me()||{}; (p.r||[]).forEach(function(c){ var on=c.e===e; if(c.me!==on){ c.me=on; c.n=Math.max(0,c.n+(on?1:-1));
+    c.names=(c.names||[]).filter(function(x){ return !x.me; }); if(on) c.names.push({ name:me.name||'', kei:me.keiretsu||me.kei||'', i:1e9, me:true }); } }); }
+  /* だれが押したか：自分を先に、あとは押した順に10人まで。一覧といっしょに受け取ってあるので、読み込みはしません */
+  function rxOpen(p){
+    var a=[], n=0, h=$('rxOut'); (p.r||[]).forEach(function(c){ n+=c.n; (c.names||[]).forEach(function(x){ a.push({ x:x, e:c.e }); }); });
+    a.sort(function(s,t){ return (t.x.me?1:0)-(s.x.me?1:0)||s.x.i-t.x.i; }); a=a.slice(0,10);
+    $('rxT').textContent='リアクション '+n; h.innerHTML='';
+    a.forEach(function(o){ var d=el('div'), e=el('i','',o.e); e.setAttribute('role','img'); e.setAttribute('aria-label',KN[o.e]||'絵文字'); d.appendChild(ava(o.x.name)); d.appendChild(el('span','n',nick(o.x)+(o.x.me?'（あなた）':''))); d.appendChild(e); h.appendChild(d); });
+    if(n>a.length) h.appendChild(el('p','','ほか'+(n-a.length)+'人'));
+    $('rx').hidden=false; h.scrollTop=0; $('rxX').focus({preventScroll:true});
+  }
+  function rxClose(){ $('rx').hidden=true; }
   function cheerJob(p,was,want){
     var k=pid(p), j=J[k]; if(!j||j.end) j=J[k]={ saved:was };
-    j.p=p; j.want=want; if(!j.fly) fly(j);
+    j.p=p; j.want=want; if(!j.fly) fly(j); keep(p);
   }
   function cheerCall(j,e){ var p=j.p; return BAMX.call({ action:'bamCheer', k:p.k||'', day:p.d||'', n:p.n||'', e:e||j.saved||'👍', on:e?1:0 },true,true); }
   function inTime(pr){ return new Promise(function(ok,ng){ var t=setTimeout(function(){ ng(new Error('late')); },25000); pr.then(function(v){ clearTimeout(t); ok(v); },function(e){ clearTimeout(t); ng(e); }); }); }
@@ -276,10 +307,11 @@
       if(!r||!r.ok){ var er=new Error('ng'); er.stop=!(r&&r.error==='busy'); throw er; }
       j.saved=e; if(j.want!==e) return fly(j);
       j.fly=false; j.end=Date.now();
-      if(JSON.stringify(r.r)!==JSON.stringify(j.p.r)){ j.p.r=r.r; j.p._draw(); }
+      if(JSON.stringify(r.r)!==JSON.stringify(j.p.r)){ j.p.r=r.r; if(j.p._draw) j.p._draw(); }
+      keep(j.p);
     }).catch(function(er){
       if(!again&&!er.stop) return void setTimeout(function(){ fly(j,true); },1200);
-      j.fly=false; j.end=Date.now(); j.want=j.saved; setMy(j.p,j.saved); j.p._draw();
+      j.fly=false; j.end=Date.now(); j.want=j.saved; setMy(j.p,j.saved); keep(j.p); if(!j.p._draw) return; j.p._draw();
       j.p._err('絵文字を保存できなかったので、元に戻しました。電波のよい場所で、もう一度お試しください。');
     });
   }
@@ -289,7 +321,7 @@
       ps.forEach(function(p){ if(pid(p)===k){ j.p=p; setMy(p,j.want); } }); });
   }
   /* ページを移動するとき：最後に押した状態がまだ送られていなければ、送っておきます */
-  window.addEventListener('pagehide',function(){ Object.keys(J).forEach(function(k){ var j=J[k]; if(!j.end&&j.want!==j.sent){ j.sent=j.want; cheerCall(j,j.want).catch(function(){}); } }); });
+  window.addEventListener('pagehide',function(){ Object.keys(J).forEach(function(k){ var j=J[k]; if(!j.end&&j.want!==j.sent){ j.sent=j.want; cheerCall(j,j.want).catch(function(){}); } }); put(); });
   function isAdm(msg){ if(!BAMX.admin()) return false; msg.hidden=false; msg.textContent='管理者モード（すべて見る）では、絵文字や返事は書き込みません。管理者モードをオフにすると使えます。'; return true; }
   /* 絵文字と返事：line＝吹き出しと横の印が入る行。返すのは、吹き出しの下に付く部分 */
   function cheerRow(p,line){
@@ -311,9 +343,9 @@
       under.innerHTML='';
       p.r.forEach(function(c){
         if(!c.n) return;
-        var b=el('button','chip'+(c.me?' on':'')); b.type='button'; b._c=c.e; b.setAttribute('aria-label',(KN[c.e]||'絵文字')+' '+c.n+'人'+(c.me?'（押すと取り消し）':'')); b.setAttribute('aria-pressed',!!c.me);
+        var b=el('button','chip'+(c.me?' on':'')); b.type='button'; b._c=c.e; b.setAttribute('aria-label',(KN[c.e]||'絵文字')+' '+c.n+'人'+(c.me?'（あなたも押しています）':'')+'。だれが押したかを見る'); b.setAttribute('aria-haspopup','dialog');
         b.appendChild(el('i','',c.e)); if(c.n>1) b.appendChild(document.createTextNode(c.n));
-        b.onclick=function(){ send(c); }; under.appendChild(b);
+        b.onclick=function(){ rxOpen(p); }; under.appendChild(b);
       });
       if(p.n&&p.mine){ var del=el('button','del','消す'); del.type='button'; under.appendChild(del);
         del.onclick=function(){
@@ -359,10 +391,13 @@
     var tmp={ id:no, n:no, pend:true, name:me.name||'', kei:me.keiretsu||me.kei||'', d:0, at:n, mine:true, text:text, r:[], to:{ id:pid(p), name:p.name, kei:p.kei, text:lead(p) } };
     items.push(tmp); R.total++; var h=$('list'), w=itemEl(tmp); if(dayT(last)!==dayT(n)) h.appendChild(sepEl(dayT(n))); h.appendChild(w); w.scrollIntoView({block:'center',behavior:'smooth'});
     var q={ action:'bamSay', k:p.k||'', day:p.d||'', n:p.n||'', text:text, no:no };
+    saying++; put();
     var go=function(){ return inTime(BAMX.call(q,true,true)).then(function(j){ if(!j||!j.ok){ var e=new Error('ng'); e.j=j||{}; throw e; } return j; }); };
     go().catch(function(e){ if(e.j&&e.j.error!=='busy') throw e; return new Promise(function(r){ setTimeout(r,1200); }).then(go); }).then(function(j){
-      var i=at(no); if(i>=0) items[i]=j.post; else { items.push(j.post); R.total++; } swap(no,j.post);
-    }).catch(function(e){
+      saying--; var i=at(no); if(i>=0) items[i]=j.post; else { items.push(j.post); R.total++; }
+      if(B){ var k=inB(no); if(k>=0) B.posts[k]=j.post; else { B.posts.push(j.post); B.total++; } } keep(); swap(no,j.post);
+    },function(e){
+      saying--; keep();
       var i=at(no); if(i>=0&&items[i].pend){ items.splice(i,1); R.total--; var w=elOf(no); if(w) w.remove(); }
       var er=e.j&&e.j.error==='nopost'?'元の投稿が見つからないため、返事を送れませんでした。「↻ 更新」を押して、確かめてください。':'返事を保存できませんでした。電波のよい場所で、もう一度「送る」を押してください。';
       if(p._box&&document.contains(p._box)){ p._open(text,er); p._box.scrollIntoView({block:'center'}); } else alertBox(er,text);
@@ -374,7 +409,8 @@
   function alertBox(er,text){ var h=$('adm'), d=el('div','adm',er+'\n書いた返事：'+text); d.style.whiteSpace='pre-wrap'; h.appendChild(d); window.scrollTo(0,0); }
   function dropReply(no){
     var i=at(no); if(i>=0){ items.splice(i,1); R.total--; }
-    items.forEach(function(p){ if(p.to&&p.to.id===no) p.to={ gone:true }; });
+    if(B){ i=inB(no); if(i>=0){ B.posts.splice(i,1); B.total--; } }
+    items.concat(B?B.posts:[]).forEach(function(p){ if(p.to&&p.to.id===no) p.to={ gone:true }; }); keep();
     var y=window.pageYOffset; drawList(); window.scrollTo(0,y);
   }
   /* 引用を押したとき：元の投稿まで動きます。まだ読んでいない所や、しぼり込みの外にあるときは、読み込みます */
@@ -453,11 +489,73 @@
   }
   /* 管理者モードの「すべて見る」や、ほかの権限の見え方を試しているときは、参加のお知らせを残しません */
   function looking(){ var sd=window.skyDebug; return BAMX.admin()||!!(sd&&sd.get&&sd.get()); }
-  /* more：さかのぼって足す／till：この投稿が入る所まで読んで、そこへ動く */
-  function load(more,till){
-    var my=++req, t0=Date.now(); more=more===true; $('list').classList.toggle('busy',!more); $('prev').disabled=true;
-    if(!R){ if(typeof window.skyLoading==='function') window.skyLoading('みんなの感想を読み込んでいます',''); } else waitOn();
-    return BAMX.call({ action:'bamWall', kei:st.kei, w:st.q, k:st.who?st.who.k:'', off:more?items.length:0, till:till||'', enter:!R&&!looking()?1:'' }).then(function(j){
+  /* ---------- 読み込んだ一覧を、1時間とっておく（v1.2.297） ----------
+     B＝とってある一覧：id＝会員番号／t＝読み込んだ時刻／en＝参加のお知らせを残す読み方をしたか／full＝全部そろっているか／posts＝新しいものが下
+     ・会員番号がちがう・1時間たった・自分の感想を出したあと、のときは使わずに読み直します
+     ・d＝絵文字や返事の保存の返事を待たずに、ページを離れた時刻。次に開いたとき、少し待ってから裏で1回だけ確かめます
+     ・置き場所の名前が skyarc_ で始まるので、ログアウトするといっしょに消えます */
+  var BOX='skyarc_bamwall', HOUR=36e5, B=null, putT=0, saying=0;
+  function usable(b){
+    var m=BAMX.me(), n=0; try{ n=+localStorage.getItem(BOX+'_new')||0; }catch(e){}
+    return !!(b&&b.v===1&&m&&b.id===m.id&&b.posts&&Date.now()-b.t<HOUR&&b.t<Date.now()+6e4&&b.t>n&&(b.en||looking()));
+  }
+  function take(){ try{ var b=JSON.parse(localStorage.getItem(BOX)||'null'); if(usable(b)) return b; if(b) localStorage.removeItem(BOX); }catch(e){} return null; }
+  function put(){
+    clearTimeout(putT); putT=0; if(!B) return; var w=saying>0||Object.keys(J).some(function(k){ return !J[k].end; }); B.d=w?Date.now():0;
+    try{ localStorage.setItem(BOX,JSON.stringify(B,function(k,v){ return k.charAt(0)==='_'?undefined:v; })); }catch(e){ try{ localStorage.removeItem(BOX); }catch(x){} }
+  }
+  function inB(id){ for(var i=0;i<B.posts.length;i++) if(pid(B.posts[i])===id) return i; return -1; }
+  /* 絵文字・返事を、とってある一覧にも入れます */
+  function keep(p){ if(!B) return; if(p){ var i=inB(pid(p)); if(i>=0&&B.posts[i]!==p) B.posts[i].r=p.r; } clearTimeout(putT); putT=setTimeout(put,250); }
+  function stamp(){ var d=new Date(B.t+9*36e5); $('stamp').textContent='🕒 '+(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日 '+d.getUTCHours()+'時'+('0'+d.getUTCMinutes()).slice(-2)+'分時点の読み込みです'; }
+  function readAll(){
+    var t0=Date.now(), look=looking(), m=BAMX.me();
+    return BAMX.call({ action:'bamWall', full:1, enter:look?'':1 }).then(function(j){
+      if(!j||!j.ok) return j;
+      keepJobs(j.posts,t0); B={ v:1, id:m.id, t:t0, en:!look, full:j.posts.length>=j.total, keis:j.keis, total:j.total, posts:j.posts }; put(); stamp(); return j;
+    });
+  }
+  /* とってある一覧の中で、しぼり込み・検索・さかのぼりをします（決まりはGASの apiBamWall と同じ）。全部はそろっていなくて答えられないときは null */
+  function local(o){
+    var q=norm(o.w), a=B.posts, PAGE=20;
+    if(!B.full&&(o.kei||q||o.k)) return null;
+    if(o.kei) a=a.filter(function(x){ return x.kei===o.kei; });
+    if(q) a=a.filter(function(x){ return x.n?norm(x.text).indexOf(q)>=0:!!x.d&&norm(parse(x.text).map(function(y){ return y.a; }).join('')).indexOf(q)>=0; });
+    if(o.k){
+      a=a.filter(function(x){ return (x.n?x.a:x.k)===o.k; });
+      a=a.map(function(x,i){ return { x:x, i:i, c:x.n?1:0, at:x.d?a.reduce(function(m,y){ return y.d>x.d&&y.at<m?y.at:m; },x.at):x.at }; })
+         .sort(function(s,t){ return s.at<t.at?-1:s.at>t.at?1:s.c-t.c||(s.c?0:s.x.d-t.x.d)||s.i-t.i; }).map(function(s){ return s.x; });
+    }
+    var find=function(id){ for(var i=0;i<a.length;i++) if(pid(a[i])===id) return i; return -1; }, to=a.length, from, i;
+    if(o.before){ i=find(o.before); if(i>=0) to=i; if(!B.full&&(i<0||!to)) return null; }
+    from=o.k?0:Math.max(0,to-PAGE);
+    if(o.till){ i=find(o.till); if(i>=0) from=Math.min(from,Math.max(0,i-2)); else if(!B.full) return null; }
+    return { ok:true, keis:B.keis, posts:a.slice(from,to), total:B.full?a.length:B.total };
+  }
+  function localWho(v){
+    var m={}, out=[], q=norm(v); B.posts.forEach(function(x){
+      if(x.n) return; var w=m[x.k]; if(!w) out.push(w=m[x.k]={ k:x.k, name:x.name, kei:x.kei, mine:x.mine, from:'', last:0 });
+      if(!x.d||!w.from) w.from=x.at; w.last=Math.max(w.last,x.d);
+    });
+    return out.filter(function(w){ return norm(w.name).indexOf(q)>=0; }).sort(function(a,b){ return a.name.localeCompare(b.name,'ja')||a.kei.localeCompare(b.kei,'ja'); }).slice(0,30);
+  }
+  function want(till){ return { kei:st.kei, w:st.q, k:st.who?st.who.k:'', till:till||'' }; }
+  /* 裏で確かめる（前に離れたときに、保存の途中だった分だけ）。画面を見ている所は動かしません */
+  function quiet(){
+    readAll().then(function(j){
+      if(!j||!j.ok||saying||closePick||document.querySelector('.write')||!items.length) return;
+      var L=local(want(pid(items[0]))), y=window.pageYOffset; if(!L) return; items=L.posts; R=L; drawList(); window.scrollTo(0,y);
+    }).catch(function(){});
+  }
+  /* more：さかのぼって足す／till：この投稿が入る所まで読んで、そこへ動く／fresh：とってあるものを使わずに、読み直す */
+  function load(more,till,fresh){
+    var my=++req, t0=Date.now(), o=want(till); more=more===true; if(more&&items.length) o.before=pid(items[0]);
+    var L=B&&!fresh?local(o):null, far=function(){ return BAMX.call({ action:'bamWall', kei:o.kei, w:o.w, k:o.k, off:more?items.length:0, till:o.till }); };
+    if(!L){
+      $('list').classList.toggle('busy',!more); $('prev').disabled=true;
+      if(!R){ if(typeof window.skyLoading==='function') window.skyLoading('みんなの感想を読み込んでいます',''); } else waitOn();
+    }
+    return (L?Promise.resolve(L):B&&!fresh?far():readAll().then(function(j){ return j&&j.ok?local(o)||far():j; })).then(function(j){
       if(typeof window.skyLoadingDone==='function') window.skyLoadingDone();
       if(my!==req) return;
       $('wait').hidden=true; $('prev').disabled=false; $('list').classList.remove('busy');
@@ -481,23 +579,29 @@
     var d=el('div','panel empty'), login=j&&(j.error==='pin'||j.error==='nomember'||j.error==='missing');
     d.appendChild(el('p','',login?'ログインの情報が古くなっています。もう一度ログインしてください。':j&&j.error==='unknown_action'?'ただいま準備中です。もう少しお待ちください。':'読み込めませんでした。電波のよい場所で、もう一度お試しください。'));
     var b=el('button','next',login?'ログインする':'もう一度読み込む'); b.type='button';
-    b.onclick=function(){ if(login&&typeof window.skyLoginRequired==='function') window.skyLoginRequired(function(){ location.reload(); }); else load(); };
+    b.onclick=function(){ if(login&&typeof window.skyLoginRequired==='function') window.skyLoginRequired(function(){ location.reload(); }); else load(false,'',true); };
     d.appendChild(b); h.appendChild(d); window.scrollTo(0,0);
   }
   $('kei').onchange=function(){ st.kei=this.value; st.who=null; load(); };
   $('whoBtn').onclick=whoOpen; $('whoX').onclick=whoClose; $('whoF').onsubmit=function(e){ e.preventDefault(); whoFind(); };
   $('who').onclick=function(e){ if(e.target===this) whoClose(); };
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape') whoClose(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ whoClose(); rxClose(); } });
   $('find').onsubmit=function(e){ e.preventDefault(); st.q=$('q').value.trim(); $('q').blur(); load(); };
   $('q').addEventListener('search',function(){ if(!this.value&&st.q){ st.q=''; load(); } });
-  $('reload').onclick=function(){ if(BAMX.me()) load(); };
+  $('reload').onclick=$('fresh').onclick=function(){ if(BAMX.me()) load(false,'',true); };
+  $('rxX').onclick=rxClose; $('rx').onclick=function(e){ if(e.target===this) rxClose(); };
   $('prev').onclick=function(){ load(true); };
   window.BAMWALL={ load:load, st:st };
-  /* ログインと、入口のパスワードの決まりは、BAMレクチャーのほかのページと同じです（bam-core.js の boot） */
-  BAMX.boot($('mount'),function(){
+  /* 「戻る」で、前の画面のまま出てきたとき：1時間たっていたり、自分の感想を出したあとなら、読み直します */
+  window.addEventListener('pageshow',function(e){ var m=BAMX.me(); if(!e.persisted||!B) return; if(!m||m.id!==B.id) location.reload(); else if(!usable(B)) load(false,'',true); });
+  function start(){
     if(BAMX.admin()) $('adm').appendChild(el('div','adm','🛠 管理者モード（すべて見る）：見るだけです。絵文字や返事は、スプレッドシートに書きません。'));
+    B=take(); if(B){ stamp(); if(B.d) setTimeout(quiet,Math.max(0,B.d+12e3-Date.now())); }
     load();
-  });
+  }
+  /* ログインと、入口のパスワードの決まりは、BAMレクチャーのほかのページと同じです（bam-core.js の boot）。
+     どちらも済んでいる方は、進捗を読まずに、そのまま一覧を出します（このページでは進捗を使わないため） */
+  if(BAMX.me()&&!(window.BAMPASS&&window.BAMPASS.need())) start(); else BAMX.boot($('mount'),start);
 })();
 </script>
 </body>
