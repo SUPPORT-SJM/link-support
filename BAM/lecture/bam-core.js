@@ -134,9 +134,9 @@
     }).catch(function (e) { waitDone(); console.error("BAMERR", e && e.stack || e); showErr(host); });
   }
   /* quiet=true のときは、待ち時間のご案内（Tips）を出しません（○を押した記録を、裏で保存するとき） */
-  function save(day, kind, text, quiet) {
+  function save(day, kind, text, quiet, keep) {
     if (!quiet) wait(kind === "fb" ? "提出しています" : "保存しています", "スプレッドシートに書き込んでいます");
-    return call({ action: "bamSave", day: day, kind: kind, text: text || "" }, true).then(function (j) {
+    return call({ action: "bamSave", day: day, kind: kind, text: text || "" }, true, keep).then(function (j) {
       if (!quiet) waitDone();
       if (j && j.ok && j.days) cachePut(j.days);
       return j;

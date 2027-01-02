@@ -10,8 +10,8 @@
 <script src="../../tips.js"></script>
 <script src="bam-tips.js?v=20261221-1"></script>
 <script src="../../login.js"></script>
-<script src="bam-pass.js?v=20270102-1"></script>
-<script src="bam-core.js?v=20270101-2"></script>
+<script src="bam-pass.js?v=20270102-2"></script>
+<script src="bam-core.js?v=20270102-2"></script>
 <link rel="stylesheet" href="../../beta.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -91,7 +91,19 @@
   var mount=document.getElementById('mount'), mf=window.BAM_MANIFEST||[];
   function verTag(){ var v=document.createElement('div'); v.className='ver'; v.textContent='Skyarc LINKサポートサイト　バージョン '+window.BAM_V; return v; }
   BAMX.who(document.getElementById('bamWhoHost'));
+  /* v1.2.296：「わかりました」を押した記録を、スプレッドシートにも残します（裏で1回だけ。送れなかったときは、次に開いたときにもう一度） */
+  function sendOk(S){
+    if(!BAMPASS.okUnsent(S.days)) return;
+    var SK='bam-start-ok-sent-'+((BAMX.me()||{}).id||'x');
+    try{ if(sessionStorage.getItem(SK)==='1') return; sessionStorage.setItem(SK,'1'); }catch(e){}
+    BAMX.save(0,'part',BAMPASS.okText(),true,true).catch(function(){});
+  }
   BAMX.boot(mount,function(S){
+    /* v1.2.296：LINK活用法で「わかりました」を押していない方（目次のURLを直接開いた方）には、先に案内を出します */
+    if(BAMPASS.needOk(S.days)) BAMPASS.okPop(function(){ sendOk(S); start(S); });
+    else { sendOk(S); start(S); }
+  },true);
+  function start(S){
     /* v1.2.273：パスワードで入った方は、はじめに「使い方・進め方」を読んでから、0日目に進みます */
     if(BAMPASS.needGuide(S.days)){ location.replace('guide.html?first=1'); return; }
     var ul=document.createElement('ul'), hidden=0;
@@ -120,7 +132,7 @@
       var ar=document.createElement('a'); ar.className='card done'; ar.href='../index.html'; ar.style.marginTop='12px'; ar.innerHTML='<div class="num">📚</div><div class="body"><div class="ttl">BAMアーカイブ</div><div class="state">9月期〜12月期・過去のレクチャー・トライアル情報・受賞者の感想など</div></div>'; mount.appendChild(ar); }
     if(hidden>0){ var n=document.createElement('p'); n.className='sub'; n.style.margin='14px 4px 0'; n.textContent='次の日は、今日のフィードバックを提出すると開放されます。'; mount.appendChild(n); }
     mount.appendChild(verTag());
-  },true);
+  }
   if(!BAMX.me()) mount.appendChild(verTag());
 })();
 </script>

@@ -94,6 +94,51 @@
       });
     });
   }
+  /* ---------- v1.2.296：「ここから、BAMと同じ内容のものが受けられます → わかりました」の案内 ----------
+     ・LINK活用法のBAMの丸で「わかりました」を押した方には、もう出しません。目次のURLを直接開いた方にだけ、1回出します
+     ・押した記録は、この端末（会員番号ごと）と、スプレッドシート「BAM進捗」の今ある「途中の進捗」の列（0日目のところ）に残します
+     ・どちらかに記録がある方と、もうBAMを始めている方には出しません */
+  var OK = "bam-start-ok-v1-";
+  function okKey() { var m = member(); return OK + (m ? m.id : "guest"); }
+  function okMark() { mark(okKey()); }
+  function okHere() {
+    if (read(okKey())) return true;
+    if (member() && read(OK + "guest")) { okMark(); try { box().removeItem(OK + "guest"); } catch (e) {} return true; }   /* ログインの前に押していた方 */
+    return false;
+  }
+  /* スプレッドシートに、押した記録か、BAMを始めた記録があるか */
+  function okSheet(days) {
+    if (!days) return false;
+    if (days.clear && String(days.clear).trim()) return true;
+    for (var i = 0; i <= 9; i++) { var d = days[i]; if (d && (d.ack || d.read || d.fb || d.part)) return true; }
+    return false;
+  }
+  function viewAll() { var d = dbg(); return !!(d && d.mode === "admin"); }   /* 管理者モードの「すべて見る」は、見るだけなので出しません */
+  function needOk(days) { return !viewAll() && !okHere() && (trying() || !okSheet(days)); }
+  /* スプレッドシートにまだ書いていないか（この端末では押してあるとき） */
+  function okUnsent(days) { return !dbg() && okHere() && !okSheet(days); }
+  function okText() {
+    var d = new Date(), z = function (n) { return ("0" + n).slice(-2); };
+    return JSON.stringify({ p: 0, c: [], ok: d.getFullYear() + "/" + z(d.getMonth() + 1) + "/" + z(d.getDate()) + " " + z(d.getHours()) + ":" + z(d.getMinutes()) });
+  }
+  /* 案内のポップアップ（文面は first-support/skyarc.html の #bamGo と同じ。直すときは両方） */
+  function okPop(done) {
+    var ov = document.createElement("div"); ov.id = "bamOkPop";
+    ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", "bamOkT");
+    ov.style.cssText = "position:fixed;inset:0;z-index:8500;background:rgba(42,36,56,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit";
+    var p = '<p style="margin:0 0 10px;font-size:14.5px;line-height:1.9;color:#2A2438;text-wrap:pretty">';
+    ov.innerHTML = '<div id="bamOkBox" tabindex="-1" style="outline:none;width:100%;max-width:420px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border-radius:20px;padding:20px 18px 18px;box-shadow:0 18px 40px rgba(0,0,0,.3)">'
+      + '<h2 id="bamOkT" style="margin:0 0 12px;padding-bottom:6px;font-size:18px;font-weight:900;color:#5B4BA8;border-bottom:3px solid #E4DEF6">📕 BAM</h2>'
+      + p + '🎉 ここから、2026年12月期のBAMと同じ内容のものが受けられます。✨</p>'
+      + p + '⭐ しっかりと、初日の0日目のルールを読んだ上で、それをやりきるという気持ちで受けてください。</p>'
+      + p + '🌟 その気持ちが、学びの質を上げ、あなたの夢に近づいていきます。🎊</p>'
+      + '<button type="button" id="bamOkBtn" style="display:block;width:100%;margin:16px 0 0;padding:14px;border:0;border-radius:24px;background:#5B4BA8;color:#fff;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer">わかりました</button></div>';
+    document.body.appendChild(ov);
+    var b = ov.querySelector("#bamOkBtn");
+    b.addEventListener("click", function () { okMark(); ov.remove(); done(); });
+    try { ov.querySelector("#bamOkBox").focus({ preventScroll: true }); } catch (e) {}
+  }
   window.BAMPASS = { crieUp: crieUp, has: has, need: need, needGuide: needGuide, form: form, guard: guard,
+                     okMark: okMark, needOk: needOk, okUnsent: okUnsent, okText: okText, okPop: okPop,
                      guideRead: function () { mark(GUIDE); } };
 })();

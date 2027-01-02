@@ -95,7 +95,7 @@ body{font-family:"Zen Kaku Gothic New",sans-serif;background:radial-gradient(ell
     <p>🎉 ここから、2026年12月期のBAMと同じ内容のものが受けられます。✨</p>
     <p>⭐ しっかりと、初日の0日目のルールを読んだ上で、それをやりきるという気持ちで受けてください。</p>
     <p>🌟 その気持ちが、学びの質を上げ、あなたの夢に近づいていきます。🎊</p>
-    <a class="gob" href="../BAM/lecture/index.html">わかりました</a>
+    <a class="gob" id="bamOkGo" href="../BAM/lecture/index.html">わかりました</a>
     <!-- v1.2.268：BAMを受け終わっている方へ（BAMアーカイブサイトへ。入口の合言葉のクイズはそのまま出ます） -->
     <div class="bamArc" id="bamArcBox">
       <p class="bamArcT">📚 BAMを受け終わっている方へ</p>
@@ -118,7 +118,7 @@ body{font-family:"Zen Kaku Gothic New",sans-serif;background:radial-gradient(ell
 
 
 
-<script src="../BAM/lecture/bam-pass.js?v=20270102-1"></script>
+<script src="../BAM/lecture/bam-pass.js?v=20270102-2"></script>
 <script src="../track.js"></script>
 <script src="../menu.js"></script>
 <script>
@@ -154,6 +154,7 @@ function bamPaint(){
   if(!go && !$("#bamPassForm").firstChild){ BAMPASS.form($("#bamPassForm"), bamPaint); }
 }
 document.querySelectorAll('.bub[data-pop="popBam"]').forEach(b=>b.addEventListener("click", bamPaint));
+$("#bamOkGo").addEventListener("click", ()=>BAMPASS.okMark());   /* v1.2.296：押した記録を残して、BAMレクチャーの目次で同じ案内が出ないように */
 /* v1.2.148：あなた専用ページから、ポップアップを直接開けるように（例：#popGodo） */
 (function(){ const h = location.hash.slice(1), el = h && document.getElementById(h); if(el && el.classList.contains("sheet")){ if(h === "popBam") bamPaint(); el.hidden = false; popOpen = true; } })();
 document.querySelectorAll(".sheet").forEach(s=>{
